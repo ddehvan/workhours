@@ -170,6 +170,8 @@
                  margin-top: 6px; background: #ffe3e3; color: #a61e1e; }
   .btn.danger { background: #ffe3e3; color: #a61e1e; border: 2px solid #e5a3a3; }
   .btn.danger:disabled { opacity: .45; cursor: default; }
+  .dangerZone { border: 2px solid #e5a3a3; background: #fff7f7; }
+  .dangerZone h2 { color: #a61e1e; }
   .mapLink { color: #0b5560; font-weight: bold; }
   #photoOverlay { display: none; position: fixed; inset: 0; z-index: 100;
                   background: rgba(0,0,0,.88); padding: 18px; text-align: center; }
@@ -191,7 +193,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.4</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.5</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -386,6 +388,12 @@
     <div class="hint" id="photoStorageLabel" style="margin-top:14px"></div>
     <button type="button" class="btn danger" id="deleteAllPhotosBtn">Delete all photos</button>
 </div>
+<div class="card dangerZone" id="dangerCard">
+    <h2 id="dangerTitle">Danger zone</h2>
+    <div class="hint" id="dangerHint"></div>
+    <button type="button" class="btn danger" id="clearAllDataBtn">Clear all data</button>
+    <button type="button" class="btn danger" id="resetSettingsBtn">Reset to default settings</button>
+</div>
 
 </section>
 
@@ -426,7 +434,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 3.4", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 3.5", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -506,10 +514,18 @@ fa: {
   confirmDeletePhoto:"این عکس فقط از داخل برنامه حذف شود؟ ساعت ورود و خروج، موقعیت و حقوق سر جایش می‌ماند. نسخه‌ای که در گالری گوشی ذخیره شده حذف نمی‌شود.",
   inAppPhotos:"عکس‌های داخل برنامه: {count} عکس، حدود {size}",
   deleteAllPhotos:"حذف همه عکس‌ها",
-  confirmDeleteAllPhotos:"همه {count} عکس داخل برنامه (حدود {size}) حذف شوند؟ فقط نسخه‌های داخل برنامه حذف می‌شوند؛ ساعت ورود و خروج، موقعیت و حقوق سر جایش می‌ماند. نسخه‌هایی که در گالری گوشی ذخیره شده‌اند حذف نمی‌شوند."
+  confirmDeleteAllPhotos:"همه {count} عکس داخل برنامه (حدود {size}) حذف شوند؟ فقط نسخه‌های داخل برنامه حذف می‌شوند؛ ساعت ورود و خروج، موقعیت و حقوق سر جایش می‌ماند. نسخه‌هایی که در گالری گوشی ذخیره شده‌اند حذف نمی‌شوند.",
+  dangerZone:"منطقه خطر", dangerHint:"این دو دکمه جدا از هم‌اند: پاکسازی کل دیتا فقط رکوردها را پاک می‌کند و تنظیمات می‌ماند؛ برگشت به تنظیمات اولیه فقط تنظیمات را به حالت اول برمی‌گرداند و رکوردها می‌مانند.",
+  clearAllData:"پاکسازی کل دیتا",
+  confirmClearAllData1:"همه رکوردها پاک شوند؟ ساعت‌های ورود و خروج، فروش‌ها، کسورات، اضافات و عکس‌های داخل برنامه حذف می‌شوند. تنظیمات و زبان برنامه می‌ماند. عکس‌هایی که در گالری گوشی ذخیره شده‌اند حذف نمی‌شوند. اگر لازم دارید، اول از منوی پشتیبان یک پشتیبان بگیرید.",
+  confirmClearAllData2:"مطمئنید؟ پاکسازی کل دیتا برگشت ندارد، مگر اینکه قبلاً پشتیبان گرفته باشید.",
+  clearAllDataDone:"کل دیتا پاک شد؛ تنظیمات و زبان برنامه سر جایش ماند.",
+  resetSettings:"برگشت به تنظیمات اولیه",
+  confirmResetSettings:"تنظیمات به حالت اولیه برگردد؟ زبان برنامه و زبان گزارش اکسل و عکس انگلیسی می‌شود، نرخ ساعتی و درصد پورسانت صفر، نرخ تکس ۱۳٪، شروع هفته دوشنبه و شروع دوره دو هفته‌ای امروز می‌شود؛ عکس، موقعیت و ذخیره در گالری روشن و ذخیره عکس در خود برنامه خاموش می‌شود. رکوردها (ساعت‌ها، فروش‌ها، کسورات، اضافات و عکس‌های داخل برنامه) حذف نمی‌شوند و سر جایشان می‌مانند.",
+  resetSettingsDone:"Settings were reset to defaults; your records were kept."
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 3.4", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 3.5", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -589,10 +605,18 @@ en: {
   confirmDeletePhoto:"Delete this photo from inside the app only? Your clock-in/out times, location and pay stay as they are. The copy saved in your phone gallery is NOT deleted.",
   inAppPhotos:"Photos inside the app: {count} photos, about {size}",
   deleteAllPhotos:"Delete all photos",
-  confirmDeleteAllPhotos:"Delete all {count} photos inside the app (about {size})? Only the in-app copies are deleted; your clock-in/out times, locations and pay stay as they are. Copies saved in your phone gallery are NOT deleted."
+  confirmDeleteAllPhotos:"Delete all {count} photos inside the app (about {size})? Only the in-app copies are deleted; your clock-in/out times, locations and pay stay as they are. Copies saved in your phone gallery are NOT deleted.",
+  dangerZone:"Danger zone", dangerHint:"These two buttons are separate: Clear all data deletes only your records and keeps your settings; Reset to default settings resets only the settings and keeps your records.",
+  clearAllData:"Clear all data",
+  confirmClearAllData1:"Delete all records? Clock-in/out times, sales, deductions, additions and photos inside the app will be deleted. Your settings and app language stay. Photos saved in your phone gallery are NOT deleted. If you may need this data, take a backup first from the Backup menu.",
+  confirmClearAllData2:"Are you sure? Clearing all data cannot be undone unless you took a backup first.",
+  clearAllDataDone:"All data was cleared; your settings and app language were kept.",
+  resetSettings:"Reset to default settings",
+  confirmResetSettings:"Reset settings to defaults? App language and Excel report and photo language become English, hourly rate and commission percent become 0, tax rate becomes 13%, the week starts on Monday and the two-week period starts today; photo, location and save-to-gallery turn on and save-photo-inside-the-app turns off. Your records (times, sales, deductions, additions and in-app photos) are NOT deleted and stay as they are.",
+  resetSettingsDone:"Settings were reset to defaults; your records were kept."
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.4", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.5", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -672,7 +696,15 @@ tr: {
   confirmDeletePhoto:"Bu fotoğraf yalnızca uygulama içinden silinsin mi? Giriş/çıkış saatleriniz, konum ve maaşınız aynen kalır. Telefon galerisine kaydedilen kopya silinmez.",
   inAppPhotos:"Uygulama içindeki fotoğraflar: {count} fotoğraf, yaklaşık {size}",
   deleteAllPhotos:"Tüm fotoğrafları sil",
-  confirmDeleteAllPhotos:"Uygulama içindeki {count} fotoğrafın tamamı (yaklaşık {size}) silinsin mi? Yalnızca uygulama içi kopyalar silinir; giriş/çıkış saatleriniz, konumlar ve maaşınız aynen kalır. Telefon galerisine kaydedilen kopyalar silinmez."
+  confirmDeleteAllPhotos:"Uygulama içindeki {count} fotoğrafın tamamı (yaklaşık {size}) silinsin mi? Yalnızca uygulama içi kopyalar silinir; giriş/çıkış saatleriniz, konumlar ve maaşınız aynen kalır. Telefon galerisine kaydedilen kopyalar silinmez.",
+  dangerZone:"Tehlikeli alan", dangerHint:"Bu iki düğme ayrıdır: Tüm verileri temizle yalnızca kayıtlarınızı siler ve ayarlarınızı korur; Varsayılan ayarlara dön yalnızca ayarları sıfırlar ve kayıtlarınızı korur.",
+  clearAllData:"Tüm verileri temizle",
+  confirmClearAllData1:"Tüm kayıtlar silinsin mi? Giriş/çıkış saatleri, satışlar, kesintiler, ekler ve uygulama içindeki fotoğraflar silinecek. Ayarlarınız ve uygulama dili kalır. Telefon galerinize kaydedilen fotoğraflar silinmez. Bu verilere ihtiyacınız olabilirse önce Yedek menüsünden yedek alın.",
+  confirmClearAllData2:"Emin misiniz? Önceden yedek almadıysanız tüm verileri temizlemek geri alınamaz.",
+  clearAllDataDone:"Tüm veriler temizlendi; ayarlarınız ve uygulama dili korundu.",
+  resetSettings:"Varsayılan ayarlara dön",
+  confirmResetSettings:"Ayarlar varsayılanlara dönsün mü? Uygulama dili ile Excel raporu ve fotoğraf dili İngilizce olur, saat ücreti ve komisyon yüzdesi 0, vergi oranı %13 olur, hafta Pazartesi başlar ve iki haftalık dönem bugün başlar; fotoğraf, konum ve galeriye kaydetme açılır, fotoğrafı uygulama içinde kaydetme kapanır. Kayıtlarınız (saatler, satışlar, kesintiler, ekler ve uygulama içi fotoğraflar) silinmez ve aynen kalır.",
+  resetSettingsDone:"Settings were reset to defaults; your records were kept."
 }};
 
 /* ---------- pure logic (also tested under node) ---------- */
@@ -1068,6 +1100,32 @@ function deleteAllPunchPhotos(state) {
   });
   return removed;
 }
+/* Clear all data (v3.5): every record goes (shifts with their
+   locations and in-app photos, sales, deductions, additions) and
+   meta is emptied, but settings and language are kept exactly.
+   Photos saved in the phone gallery are separate files and are
+   never deleted by the app. */
+function clearAllData(state) {
+  if (!state) return state;
+  state.shifts = [];
+  state.sales = [];
+  state.deductions = [];
+  state.additions = [];
+  state.meta = {};
+  return state;
+}
+/* Reset to default settings (v3.5): settings go back to the
+   first-run defaults (English app and report/photo language,
+   rate and commission 0, tax 13%, week starts Monday, two-week
+   anchor today, photo/location/gallery on, in-app photo off).
+   Records are NOT touched. */
+function resetSettings(state, todayS) {
+  if (!state) return state;
+  var d = defaultSettings(todayS);
+  d.photoLang = d.lang; /* normalizeState would do the same */
+  state.settings = d;
+  return state;
+}
 function sanitizeLoc(loc) {
   if (!loc) return null;
   var lat = parseFloat(loc.lat), lng = parseFloat(loc.lng);
@@ -1255,7 +1313,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "3.4";
+var APP_VERSION = "3.5";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1301,7 +1359,8 @@ if (typeof module !== "undefined" && module.exports) {
     backupState:backupState, makeBackupText:makeBackupText,
     photoDataUrlBytes:photoDataUrlBytes, photoStats:photoStats,
     formatPhotoSize:formatPhotoSize, deletePunchPhoto:deletePunchPhoto,
-    deleteAllPunchPhotos:deleteAllPunchPhotos };
+    deleteAllPunchPhotos:deleteAllPunchPhotos,
+    clearAllData:clearAllData, resetSettings:resetSettings };
 }
 
 /* ---------- app ---------- */
@@ -1508,7 +1567,9 @@ if (typeof document !== "undefined") (function () {
     optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings",
     lblPhotoOnPunch:"photoOnPunch", lblLocationOnPunch:"locationOnPunch",
     lblSavePhotoToGallery:"savePhotoToGallery", lblSavePhotoInApp:"savePhotoInApp", gallerySaveBtn:"gallerySaveBtn", lblPhotoLang:"photoLang",
-    punchCaptureHint:"punchCaptureHint", photoOverlayClose:"closeWord"
+    punchCaptureHint:"punchCaptureHint", photoOverlayClose:"closeWord",
+    dangerTitle:"dangerZone", dangerHint:"dangerHint",
+    clearAllDataBtn:"clearAllData", resetSettingsBtn:"resetSettings"
   };
   function applyLang() {
     var l = lang(), rtl = l === "fa";
@@ -2792,6 +2853,31 @@ if (typeof document !== "undefined") (function () {
        the in-app copies go, never the phone gallery copies. */
     state.shifts.forEach(function (sh) { queuePhotoDelete(sh.id); });
     save(); render();
+  };
+  /* Danger zone (v3.5). Clear all data: double confirm, records
+     and in-app photos go, settings/language stay, gallery copies
+     are never deleted. Reset settings: settings only, data stays. */
+  $("clearAllDataBtn").onclick = function () {
+    if (!confirm(t("confirmClearAllData1"))) return;
+    if (!confirm(t("confirmClearAllData2"))) return;
+    clearAllData(state);
+    editingId = null; editingSaleId = null;
+    editingAddId = null; editingDedId = null; periodOffset = 0;
+    photoClearAll = true; photoQueue = {};
+    try { localStorage.removeItem("workhours-backup-email"); } catch (e) {}
+    $("backupEmail").value = "";
+    $("emailBackupTick").checked = false;
+    $("emailBackupBox").style.display = "none";
+    save(); syncSettings(); applyLang();
+    resetForm(); resetSaleForm(); render(); updateSalePreview();
+    alert(t("clearAllDataDone"));
+  };
+  $("resetSettingsBtn").onclick = function () {
+    if (!confirm(t("confirmResetSettings"))) return;
+    resetSettings(state, dateStr(startOfDay(new Date())));
+    periodOffset = 0;
+    save(); syncSettings(); applyLang(); render(); updateSalePreview();
+    alert(t("resetSettingsDone"));
   };
   $("photoOverlay").onclick = function () {
     this.className = "";
