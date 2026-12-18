@@ -193,7 +193,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.9</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.0</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -308,6 +308,16 @@
   </div>
   <button type="button" class="btn alt" id="csvBtn">Excel (CSV) export of this report</button>
   <button type="button" class="btn alt" id="xlsxBtn">Excel (.xlsx) export of this report</button>
+  <label class="checkRow">
+    <input type="checkbox" id="emailExportTick">
+    <span id="lblEmailExport">ارسال با ایمیل هم انجام شود</span>
+  </label>
+  <div id="emailExportBox" style="display:none">
+    <label for="exportEmail" id="lblExportEmail">ایمیل</label>
+    <input type="email" id="exportEmail" dir="ltr" placeholder="name@example.com">
+    <button type="button" class="btn alt" id="emailXlsxBtn">ارسال اکسل با ایمیل</button>
+    <button type="button" class="btn alt" id="emailCsvBtn">ارسال CSV با ایمیل</button>
+  </div>
   <div class="backupStatus" id="exportStatus" role="alert"></div>
 </div>
 
@@ -435,18 +445,18 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 3.9", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 4.0", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات، اضافات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و فایل ایمیلی موقت و فقط در حافظه است؛ اگر لغو کنید یا نفرستید هیچ فایلی ساخته یا دانلود نمی‌شود و با هزار بار لغو هم فایل جمع نمی‌شود. اگر اشتراک اصلاً ممکن نباشد، باز هم فایلی دانلود نمی‌شود و متن پشتیبان داخل خود ایمیل گذاشته می‌شود و برنامه این را می‌گوید. موقعیت‌ها همیشه در پشتیبان می‌آیند و عکس‌ها هم با حجم کم‌شده داخل فایل پشتیبان ذخیره می‌شوند؛ اگر حجم کل پشتیبان از حدود ۸ مگابایت بیشتر شود، عکس‌ها در آن فایل نمی‌آیند تا فایل خیلی بزرگ نشود و بقیه اطلاعات و موقعیت‌ها ذخیره می‌شوند.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات، اضافات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ در اندروید فایل با پسوند txt پیوست می‌شود چون کروم فایل json را در اشتراک قبول نمی‌کند (برای برگرداندن پسوندش را json کنید) و در آیفون همان json پیوست می‌شود. فایل ایمیلی موقت و فقط در حافظه است؛ اگر لغو کنید یا نفرستید هیچ فایلی ساخته یا دانلود نمی‌شود و با هزار بار لغو هم فایل جمع نمی‌شود. اگر مرورگر پیوست را قبول نکند، متن داخل ایمیل گذاشته نمی‌شود و برنامه می‌گوید برنامه را در کروم یا سافاری باز کنید. فایل‌های اکسل و CSV گزارش هم در منوی گزارش همین امکان ارسال با ایمیل را دارند. موقعیت‌ها همیشه در پشتیبان می‌آیند و عکس‌ها هم با حجم کم‌شده داخل فایل پشتیبان ذخیره می‌شوند؛ اگر حجم کل پشتیبان از حدود ۸ مگابایت بیشتر شود، عکس‌ها در آن فایل نمی‌آیند تا فایل خیلی بزرگ نشود و بقیه اطلاعات و موقعیت‌ها ذخیره می‌شوند.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   emailBackupShareText:"فایل پشتیبان ساعت کاری پیوست است:",
-  emailBackupBody:"فایل پشتیبان ساعت کاری را از پوشه‌ی Downloads به این ایمیل پیوست کنید:",
   emailBackupTxtNote:"فایل پشتیبان ساعت کاری پیوست است؛ برای برگرداندن، پسوند فایل را از txt به json تغییر دهید:",
-  emailBackupBodyOnly:"پیوست کردن فایل ممکن نشد؛ متن پشتیبان ساعت کاری در ادامه آمده است. آن را در فایلی با نام workhours-backup و پسوند json ذخیره کنید تا برگردانده شود:",
-  emailBackupBodyOnlyNote:"پیوست ممکن نشد؛ متن پشتیبان داخل ایمیل گذاشته شد.",
+  emailBackupCancelled:"ارسال لغو شد؛ هیچ فایلی ساخته یا دانلود نشد.",
+  emailBackupUnsupported:"این مرورگر پیوست کردن فایل را قبول نمی‌کند. برنامه را در کروم (اندروید) یا سافاری (آیفون) باز کنید و دوباره بزنید، یا فایل را ذخیره و دستی به ایمیل پیوست کنید.",
+  emailBackupFailed:"پیوست کردن فایل در این مرورگر انجام نشد. برنامه را در کروم (اندروید) یا سافاری (آیفون) باز کنید و دوباره بزنید، یا فایل را ذخیره و دستی به ایمیل پیوست کنید.",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
@@ -482,7 +492,7 @@ fa: {
   basePay:"مبلغ پایه (ساعت × نرخ ساعتی)", totalDeductions:"جمع کسورات", netMonth:"مبلغ خالص ماه",
   netRange:"مبلغ خالص این بازه",
   salaryTitle:"محاسبات حقوق", totalHours:"مجموع ساعت", salesTotal:"جمع فروش", netPay:"مبلغ خالص",
-  csvBtn:"خروجی اکسل (CSV) همین گزارش", xlsxBtn:"خروجی اکسل (XLSX) همین گزارش",
+  csvBtn:"خروجی اکسل (CSV) همین گزارش", xlsxBtn:"خروجی اکسل (XLSX) همین گزارش", emailExportTick:"ارسال با ایمیل هم انجام شود", exportEmail:"ایمیل", emailXlsxBtn:"ارسال اکسل با ایمیل", emailCsvBtn:"ارسال CSV با ایمیل", emailExportSubject:"گزارش ساعت کاری", emailExportShareText:"فایل گزارش ساعت کاری پیوست است:", emailXlsxTxtNote:"فایل اکسل پیوست است؛ برای باز کردن، پسوند txt آخر نام فایل را حذف کنید تا xlsx شود:",
   manualTitle:"افزودن دستی ساعت", editShiftTitle:"ویرایش ثبت",
   manualHint:"اگر ورود یا خروج را فراموش کردید، اینجا دستی ثبت یا اصلاح کنید. اگر ساعت خروج از ورود کمتر باشد، خروج روز بعد حساب می‌شود (شیفت شب).",
   dateWord:"تاریخ", inTime:"ساعت ورود", outTime:"ساعت خروج", saveWord:"ثبت",
@@ -533,13 +543,13 @@ en: {
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions, additions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), The email file is temporary and in memory only; cancelling or not sending creates and downloads no file, so cancelling a thousand times leaves no files behind. If sharing is not possible at all, still no file is downloaded: the backup text is put in the email body instead and the app says so. Locations are always included in the backup and photos are included too, compressed; if the whole backup would be larger than about 8 MB, the photos are left out of that file so it does not get too large, and everything else, including locations, is saved.",
+  backupHint:"All data (shifts, sales, deductions, additions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; on Android the file is attached with a .txt extension because Chrome refuses .json files in sharing (rename it to .json to restore), and on iPhone the .json file itself is attached. The email file is temporary and in memory only; cancelling or not sending creates and downloads no file, so cancelling a thousand times leaves no files behind. If the browser cannot attach the file, the backup text is NOT put in the email body; the app tells you to open it in Chrome or Safari. The Excel and CSV report files have the same send-by-email option in the Report menu. Locations are always included in the backup and photos are included too, compressed; if the whole backup would be larger than about 8 MB, the photos are left out of that file so it does not get too large, and everything else, including locations, is saved.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   emailBackupShareText:"Work Hours backup file attached:",
-  emailBackupBody:"Attach the Work Hours backup file from the Downloads folder to this email:",
   emailBackupTxtNote:"Work Hours backup file attached; to restore it, rename the file extension from .txt to .json:",
-  emailBackupBodyOnly:"Attaching the file was not possible, so the Work Hours backup text follows. Save it in a file named workhours-backup with a .json extension to restore it:",
-  emailBackupBodyOnlyNote:"Attachment was not possible; the backup text was put in the email body.",
+  emailBackupCancelled:"Sending cancelled; no file was created or downloaded.",
+  emailBackupUnsupported:"This browser cannot attach a file. Open the app in Chrome (Android) or Safari (iPhone) and tap again, or save the file and attach it to the email yourself.",
+  emailBackupFailed:"Attaching the file failed in this browser. Open the app in Chrome (Android) or Safari (iPhone) and tap again, or save the file and attach it to the email yourself.",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupFailed:"The backup was not saved. The browser error is:",
@@ -575,7 +585,7 @@ en: {
   basePay:"Base amount (hours × hourly rate)", totalDeductions:"Total deductions", netMonth:"Net amount for the month",
   netRange:"Net amount for this range",
   salaryTitle:"Salary calculation", totalHours:"Total hours", salesTotal:"Sales total", netPay:"Net pay",
-  csvBtn:"Excel (CSV) export of this report", xlsxBtn:"Excel (.xlsx) export of this report",
+  csvBtn:"Excel (CSV) export of this report", xlsxBtn:"Excel (.xlsx) export of this report", emailExportTick:"Also send by email", exportEmail:"Email", emailXlsxBtn:"Send Excel by email", emailCsvBtn:"Send CSV by email", emailExportSubject:"Work Hours report", emailExportShareText:"Work Hours report file attached:", emailXlsxTxtNote:"Excel file attached; to open it, remove the .txt at the end of the file name so it ends in .xlsx:",
   manualTitle:"Manual time entry", editShiftTitle:"Edit entry",
   manualHint:"If you forgot to clock in or out, add or fix it here. If the out time is earlier than the in time, it counts as the next day (night shift).",
   dateWord:"Date", inTime:"Clock-in time", outTime:"Clock-out time", saveWord:"Save",
@@ -621,18 +631,18 @@ en: {
   langNameFa:"Persian", langNameEn:"English", langNameTr:"Turkish"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.9", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.0", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
   backupTitle:"Yedekleme",
-  backupHint:"Tüm veriler (saatler, satışlar, kesintiler, ekler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), E-posta dosyası geçicidir ve yalnızca bellektedir; iptal etmek veya göndermemek hiçbir dosya oluşturmaz veya indirmez, bin kez iptal etseniz bile dosya birikmez. Paylaşım hiç mümkün değilse yine dosya indirilmez: yedek metni e-postanın içine konulur ve uygulama bunu söyler. Konumlar yedeğe her zaman konulur, fotoğraflar da sıkıştırılmış olarak konulur; yedeğin tamamı yaklaşık 8 MB'den büyük olacaksa dosyanın çok büyümemesi için fotoğraflar o dosyaya konulmaz, konumlar dahil diğer her şey kaydedilir.",
+  backupHint:"Tüm veriler (saatler, satışlar, kesintiler, ekler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; Android'de dosya .txt uzantısıyla eklenir çünkü Chrome paylaşımda .json dosyasını kabul etmez (geri yüklemek için uzantıyı .json yapın), iPhone'da ise .json dosyasının kendisi eklenir. E-posta dosyası geçicidir ve yalnızca bellektedir; iptal etmek veya göndermemek hiçbir dosya oluşturmaz veya indirmez, bin kez iptal etseniz bile dosya birikmez. Tarayıcı dosyayı ekleyemezse yedek metni e-postanın içine konulmaz; uygulama Chrome veya Safari içinde açmanızı söyler. Excel ve CSV rapor dosyalarının da Rapor menüsünde aynı e-postayla gönderme seçeneği vardır. Konumlar yedeğe her zaman konulur, fotoğraflar da sıkıştırılmış olarak konulur; yedeğin tamamı yaklaşık 8 MB'den büyük olacaksa dosyanın çok büyümemesi için fotoğraflar o dosyaya konulmaz, konumlar dahil diğer her şey kaydedilir.",
   backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
   emailBackupShareText:"Çalışma Saatleri yedek dosyası ektedir:",
-  emailBackupBody:"Çalışma Saatleri yedek dosyasını Downloads klasöründen bu e-postaya ekleyin:",
   emailBackupTxtNote:"Çalışma Saatleri yedek dosyası ektedir; geri yüklemek için dosya uzantısını .txt yerine .json yapın:",
-  emailBackupBodyOnly:"Dosyayı eklemek mümkün olmadı; Çalışma Saatleri yedek metni aşağıdadır. Geri yüklemek için workhours-backup adlı, .json uzantılı bir dosyaya kaydedin:",
-  emailBackupBodyOnlyNote:"Ek mümkün olmadı; yedek metni e-postanın içine konuldu.",
+  emailBackupCancelled:"Gönderme iptal edildi; hiçbir dosya oluşturulmadı veya indirilmedi.",
+  emailBackupUnsupported:"Bu tarayıcı dosya ekleyemiyor. Uygulamayı Chrome (Android) veya Safari (iPhone) içinde açıp tekrar dokunun ya da dosyayı kaydedip e-postaya kendiniz ekleyin.",
+  emailBackupFailed:"Bu tarayıcıda dosya eklenemedi. Uygulamayı Chrome (Android) veya Safari (iPhone) içinde açıp tekrar dokunun ya da dosyayı kaydedip e-postaya kendiniz ekleyin.",
   importBtn:"Yedeği geri yükle",
   backupSaved:"Yedek kaydedildi:", backupDownloadStarted:"Yedek indirme başladı; dosyanın geldiğinden emin olmak için Downloads klasörüne bakın:",
   backupFailed:"Yedek kaydedilmedi. Tarayıcı hatası:",
@@ -668,7 +678,7 @@ tr: {
   basePay:"Temel tutar (saat × saat ücreti)", totalDeductions:"Toplam kesintiler", netMonth:"Ayın net tutarı",
   netRange:"Bu aralığın net tutarı",
   salaryTitle:"Maaş hesabı", totalHours:"Toplam saat", salesTotal:"Satış toplamı", netPay:"Net tutar",
-  csvBtn:"Bu raporun Excel (CSV) çıktısı", xlsxBtn:"Bu raporun Excel (.xlsx) çıktısı",
+  csvBtn:"Bu raporun Excel (CSV) çıktısı", xlsxBtn:"Bu raporun Excel (.xlsx) çıktısı", emailExportTick:"E-postayla da gönder", exportEmail:"E-posta", emailXlsxBtn:"Excel'i e-postayla gönder", emailCsvBtn:"CSV'yi e-postayla gönder", emailExportSubject:"Çalışma Saatleri raporu", emailExportShareText:"Çalışma Saatleri rapor dosyası ektedir:", emailXlsxTxtNote:"Excel dosyası ektedir; açmak için dosya adının sonundaki .txt kısmını silin, adı .xlsx ile bitsin:",
   manualTitle:"Manuel saat girişi", editShiftTitle:"Kaydı düzenle",
   manualHint:"Giriş veya çıkış yapmayı unuttuysanız buradan ekleyin veya düzeltin. Çıkış saati giriş saatinden erkense ertesi gün sayılır (gece vardiyası).",
   dateWord:"Tarih", inTime:"Giriş saati", outTime:"Çıkış saati", saveWord:"Kaydet",
@@ -1320,7 +1330,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "3.9";
+var APP_VERSION = "4.0";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1567,7 +1577,7 @@ if (typeof document !== "undefined") (function () {
     dedTitleH:"deductionsTitle", addTitleH:"additionsTitle", addAddTitle:"addAddition",
     lblAddTitle:"addTitle", lblAddAmount:"addAmount", lblAddRecurring:"addRecurring", addAddBtn:"addAddition",
     lblDedTitle:"dedTitle", lblDedAmount:"dedAmount", lblRecurring:"recurring",
-    addDedBtn:"addDeduction", csvBtn:"csvBtn", xlsxBtn:"xlsxBtn", manualHint:"manualHint",
+    addDedBtn:"addDeduction", csvBtn:"csvBtn", xlsxBtn:"xlsxBtn", lblEmailExport:"emailExportTick", lblExportEmail:"exportEmail", emailXlsxBtn:"emailXlsxBtn", emailCsvBtn:"emailCsvBtn", manualHint:"manualHint",
     lblDate:"dateWord", lblIn:"inTime", lblOut:"outTime", settingsTitle:"settingsTitle",
     lblRate:"hourlyRate", lblPercent:"commissionPercent",
     lblTaxRate:"taxRate", lblAnchor:"anchor", lblWeekStart:"weekStart",
@@ -2638,35 +2648,114 @@ if (typeof document !== "undefined") (function () {
     });
     return rows;
   }
-  $("csvBtn").onclick = function () {
+  function buildCsvExport() {
     var range = currentReportRange();
-    var name = "workhours-" + periodType + "-" + dateStr(range.start) + ".csv";
-    saveExportWithPicker(name, "text/csv", ".csv", "Work Hours CSV report",
-      function () {
-        var rows = buildReportRows(Date.now(), range);
-        var csv = "\uFEFF" + rows.map(function (r) {
-          return r.map(function (c) {
-            var v = typeof c === "number" ? c.toFixed(2) : String(c);
-            return '"' + v.replace(/"/g, '""') + '"'; }).join(",");
-        }).join("\r\n");
-        return new Blob([csv], { type: "text/csv;charset=utf-8" });
-      });
+    var rows = buildReportRows(Date.now(), range);
+    var csv = "\uFEFF" + rows.map(function (r) {
+      return r.map(function (c) {
+        var v = typeof c === "number" ? c.toFixed(2) : String(c);
+        return '"' + v.replace(/"/g, '""') + '"'; }).join(",");
+    }).join("\r\n");
+    return { name: "workhours-" + periodType + "-" + dateStr(range.start) + ".csv",
+             mime: "text/csv", ext: ".csv", description: "Work Hours CSV report",
+             blob: new Blob([csv], { type: "text/csv;charset=utf-8" }) };
+  }
+  function buildXlsxExport() {
+    var range = currentReportRange();
+    var mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    return { name: "workhours-report-" + dateStr(range.start) + ".xlsx",
+             mime: mime, ext: ".xlsx", description: "Work Hours Excel report",
+             blob: new Blob(
+               [buildXlsx(buildReportRows(Date.now(), range),
+                  STRINGS[resolvePhotoLang(state.settings)].reportTitle,
+                  resolvePhotoLang(state.settings) === "fa")],
+               { type: mime }) };
+  }
+  $("csvBtn").onclick = function () {
+    var ex = buildCsvExport();
+    saveExportWithPicker(ex.name, ex.mime, ex.ext, ex.description,
+      function () { return ex.blob; });
   };
   $("xlsxBtn").onclick = function () {
-    var range = currentReportRange();
-    var name = "workhours-report-" + dateStr(range.start) + ".xlsx";
-    saveExportWithPicker(name,
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      ".xlsx", "Work Hours Excel report",
-      function () {
-        var rows = buildReportRows(Date.now(), range);
-        return new Blob(
-          [buildXlsx(rows,
-             STRINGS[resolvePhotoLang(state.settings)].reportTitle,
-             resolvePhotoLang(state.settings) === "fa")],
-          { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-      });
+    var ex = buildXlsxExport();
+    saveExportWithPicker(ex.name, ex.mime, ex.ext, ex.description,
+      function () { return ex.blob; });
   };
+
+  /* v4.0 email attachment (backup + Excel/CSV, Davoud screenshot:
+     pink "attachment was not possible, text put in email body" plus
+     the Continue-to-Gmail mailto prompt). Root cause: Chromium's
+     share allowlist excludes .json/.xlsx (canShare does not report
+     it) AND navigator.share consumes the tap's transient activation
+     before validating, so the old order - try .json, get rejected,
+     then try .txt - always failed on the second call too (no user
+     activation left), and the mailto body fallback fired. Fix: pick
+     the shareable format BEFORE the tap's single share call, and
+     call navigator.share synchronously in the tap with a file that
+     was prepared synchronously. iOS/WebKit accepts the real .json /
+     .xlsx; Chromium and others get .txt / .xlsx.txt (text/plain,
+     allowlisted) with a rename note in the share text; .csv is
+     allowlisted as-is. The file exists only in memory (v3.9 temp
+     rule): cancel creates/downloads nothing, a thousand cancels
+     leave zero files. No automatic mailto body fallback any more:
+     cancel and unsupported/failed are told apart with inline
+     messages (v3.8), and unsupported says open in Chrome/Safari or
+     save and attach manually. */
+  function isAppleWebKit() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(ua)) return true;
+    return /Macintosh/.test(ua) && /Safari/.test(ua) &&
+      !/Chrome|Chromium|Edg\//.test(ua);
+  }
+  /* Returns "ok" | "cancel" | "unsupported" | "fail"; onOk optional.
+     Must be called synchronously from the tap handler. */
+  function shareFileByEmail(file, title, text, statusFn, onOk) {
+    if (!navigator.share) { statusFn(t("emailBackupUnsupported"), true); return; }
+    if (navigator.canShare) {
+      var can = false;
+      try { can = navigator.canShare({ files: [file] }); } catch (e) { can = false; }
+      if (!can) { statusFn(t("emailBackupUnsupported"), true); return; }
+    }
+    var promise;
+    try {
+      promise = navigator.share({ files: [file], title: title, text: text });
+    } catch (e) { statusFn(t("emailBackupFailed"), true); return; }
+    promise.then(function () { if (onOk) onOk(); }, function (e) {
+      if (e && e.name === "AbortError")
+        statusFn(t("emailBackupCancelled"), true);
+      else
+        statusFn(t("emailBackupFailed"), true);
+    });
+  }
+  function validEmail(v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v); }
+  $("emailExportTick").onchange = function () {
+    $("emailExportBox").style.display = this.checked ? "" : "none";
+  };
+  try { $("exportEmail").value =
+    localStorage.getItem("workhours-backup-email") || ""; } catch (e) {}
+  $("exportEmail").addEventListener("input", function () {
+    try { localStorage.setItem("workhours-backup-email", this.value.trim()); }
+    catch (e) {}
+    $("backupEmail").value = this.value;
+  });
+  function emailExport(kind) {
+    var email = $("exportEmail").value.trim();
+    if (!validEmail(email)) { exportStatus(t("enterEmail"), true); return; }
+    $("exportStatus").textContent = "";
+    $("exportStatus").className = "backupStatus";
+    var ex = kind === "xlsx" ? buildXlsxExport() : buildCsvExport();
+    var name = ex.name, type = ex.mime, note = t("emailExportShareText");
+    if (kind === "xlsx" && !isAppleWebKit()) {
+      name = ex.name + ".txt"; type = "text/plain";
+      note = t("emailXlsxTxtNote");
+    }
+    if (kind === "csv") type = "text/csv";
+    var file = new File([ex.blob], name, { type: type });
+    shareFileByEmail(file, t("emailExportSubject") + " " + name,
+      note + " " + name, exportStatus, null);
+  }
+  $("emailXlsxBtn").onclick = function () { emailExport("xlsx"); };
+  $("emailCsvBtn").onclick = function () { emailExport("csv"); };
 
   function backupStatus(msg, isErr) {
     var el = $("backupStatus");
@@ -2767,70 +2856,31 @@ if (typeof document !== "undefined") (function () {
   $("backupEmail").addEventListener("input", function () {
     try { localStorage.setItem("workhours-backup-email", this.value.trim()); }
     catch (e) {}
+    $("exportEmail").value = this.value;
   });
-  /* Email backup (v2.1: only via the Send by email button, never
-     replacing Take backup; silent, attachment first): no in-app message
-     on any attachment path, cancel included (any older status line is
-     cleared first). v3.9 (Davoud: «وقتی تیک ایمیل زده میشود فایل
-     ارسالی باید تمپورری باشد و وقتی کاربر لغو کرد و نفرستاد باید فایل
-     پاک شود. اگر کاربر ۱۰۰۰ بار ارسال ایمیل را بزند و منصرف شود ۱۰۰۰
-     تا فایل پشتیبان ایجاد میشود»): the email file is temporary and
-     in memory only (a File object handed to the share sheet, never
-     written to Downloads or any folder), so cancelling or not sending
-     leaves nothing behind and a thousand cancelled sends create zero
-     files. Order: 1) share the .json file directly (Safari accepts
-     it); 2) if that is refused - Chrome's share allowlist excludes
-     .json, and its canShare does not report that, share() itself
-     rejects - share the same content named .txt instead, with a note
-     to rename it to .json for restore; 3) explicit fallback only if
-     sharing is not possible at all: still NO file is downloaded (the
-     old silent-download-then-mailto path was removed in v3.9 because
-     every cancelled send left another backup in Downloads); the
-     backup text goes into the email body via mailto, with one short
-     in-app note saying so. Cancelling a share sheet stops everything
-     silently, with no fallback and no file. The share sheet cannot be
-     pre-addressed, so the typed email is used by the mailto fallback. */
-  async function emailBackup() {
+  /* Email backup: single synchronous share call in the tap, format
+     chosen up front (see v4.0 note above shareFileByEmail). Android/
+     Chromium: .txt attachment (rename to .json to restore); iPhone/
+     Safari: real .json. Temp in-memory file only, cancel leaves
+     nothing, no mailto body fallback; inline cancel/unsupported/
+     failed messages. The typed email is remembered on this phone;
+     the share sheet itself cannot be pre-addressed. */
+  function emailBackup() {
     var email = $("backupEmail").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { backupStatus(t("enterEmail"), true); return; }
+    if (!validEmail(email)) { backupStatus(t("enterEmail"), true); return; }
     clearBackupStatus();
     var p = backupPayload();
-    async function tryShare(name, type, text) {
-      if (!navigator.share) return "fail";
-      var file = null;
-      try { file = new File([p.text], name, { type: type }); }
-      catch (e) { return "fail"; }
-      var data = { files: [file],
-        title: t("emailBackupSubject") + " " + name,
-        text: text + " " + name };
-      if (navigator.canShare) {
-        var can = false;
-        try { can = navigator.canShare(data); } catch (e) { can = false; }
-        if (!can) return "fail";
-      }
-      try { await navigator.share(data); return "ok"; }
-      catch (e) { return (e && e.name === "AbortError") ? "cancel" : "fail"; }
+    var name = p.name, type = "application/json",
+        note = t("emailBackupShareText");
+    if (!isAppleWebKit()) {
+      name = p.name.replace(/\.json$/, ".txt"); type = "text/plain";
+      note = t("emailBackupTxtNote");
     }
-    var r = await tryShare(p.name, "application/json", t("emailBackupShareText"));
-    if (r === "cancel") return;
-    if (r !== "ok") {
-      r = await tryShare(p.name.replace(/\.json$/, ".txt"), "text/plain",
-                         t("emailBackupTxtNote"));
-      if (r === "cancel") return;
-    }
-    if (r === "ok") {
-      state.meta.lastBackupAt = p.stamp; save(); applyLang();
-      return;
-    }
-    /* Explicit fallback, share impossible: no file is created or
-       downloaded; the backup text goes in the email body instead. */
-    state.meta.lastBackupAt = p.stamp; save(); applyLang();
-    backupStatus(t("emailBackupBodyOnlyNote"), true);
-    setTimeout(function () {
-      window.location.href = "mailto:" + encodeURIComponent(email) +
-        "?subject=" + encodeURIComponent(t("emailBackupSubject") + " " + p.name) +
-        "&body=" + encodeURIComponent(t("emailBackupBodyOnly") + "\n\n" + p.text);
-    }, 600);
+    var file = new File([p.text], name, { type: type });
+    shareFileByEmail(file, t("emailBackupSubject") + " " + name,
+      note + " " + name, backupStatus, function () {
+        state.meta.lastBackupAt = p.stamp; save(); applyLang();
+      });
   }
   $("emailBackupBtn").onclick = function () { emailBackup(); };
   $("importBtn").onclick = function () { $("importFile").click(); };
@@ -2945,6 +2995,8 @@ if (typeof document !== "undefined") (function () {
     try { localStorage.removeItem("workhours-backup-email"); } catch (e) {}
     $("backupEmail").value = "";
     $("emailBackupTick").checked = false;
+    $("emailExportTick").checked = false;
+    $("emailExportBox").style.display = "none";
     $("emailBackupBox").style.display = "none";
     save(); syncSettings(); applyLang();
     resetForm(); resetSaleForm(); render(); updateSalePreview();
