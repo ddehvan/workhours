@@ -274,7 +274,7 @@ fa: {
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با زدن «گرفتن پشتیبان» خودتان محل ذخیره را انتخاب می‌کنید.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با زدن «گرفتن پشتیبان» فایل ذخیره می‌شود؛ اگر پنجره‌ی انتخاب محل یا اشتراک‌گذاری باز شد، محل ذخیره را خودتان انتخاب کنید.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال پشتیبان با ایمیل", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
@@ -341,7 +341,7 @@ en: {
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Tap Take backup and choose where to save it.",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Tap Take backup to save the file; if a save or share sheet opens, choose where to save it.",
   backupBtn:"Take backup", emailBackupTick:"Send backup by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
@@ -1206,38 +1206,71 @@ if (typeof document !== "undefined") (function () {
     var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
     backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true);
   }
-  /* Primary: choose the destination. On a phone the share sheet is called
-     synchronously inside the tap (Save to Files on iPhone; Files/DCIM on
-     Android). On desktop the save-file picker chooses the folder.
-     Fallback: direct download. Success is claimed only when the browser
-     confirms it; every failure shows the real error name and message. */
-  $("backupBtn").onclick = function () {
-    var p = backupPayload();
+  /* One button, layered save paths, all from the same tap:
+     1) showSaveFilePicker, only in a top-level secure context where it
+        can actually open (never inside an iframe such as the Muse
+        space, where it is denied with NotAllowedError);
+     2) navigator.share with the file (Save to Files on iPhone,
+        Files/Downloads on Android);
+     3) direct blob download.
+     A denial/failure on one path automatically tries the next in the
+     same tap; an error is shown only if every path fails. Cancelling
+     a picker/share sheet (AbortError) is the user's choice, so it
+     stops there. Last-backup time is recorded only after a path
+     actually succeeds. */
+  function backupDownload(p, priorError) {
+    try {
+      download(p.name, p.text, "application/json");
+      state.meta.lastBackupAt = p.stamp; save(); applyLang();
+      backupStatus(t("backupDownloadStarted") + " " + p.name, false);
+    } catch (e) { backupError(priorError || e); }
+  }
+  function backupShare(p, priorError) {
     if (navigator.share && navigator.canShare && typeof File !== "undefined") {
       var variants = [
         new File([p.text], p.name, { type: "application/json" }),
         new File([p.text], p.name + ".txt", { type: "text/plain" })
       ];
       for (var i = 0; i < variants.length; i++) {
-        if (navigator.canShare({ files: [variants[i]] })) {
+        var ok = false;
+        try { ok = navigator.canShare({ files: [variants[i]] }); } catch (e) { ok = false; }
+        if (ok) {
           navigator.share({ files: [variants[i]], title: p.name })
             .then(function () { markBackupSaved(p); })
-            .catch(backupError);
+            .catch(function (e) {
+              if (e && e.name === "AbortError") { backupError(e); return; }
+              backupDownload(p, e);
+            });
           return;
         }
       }
     }
-    if (window.showSaveFilePicker && window.self === window.top) {
-      window.showSaveFilePicker({ suggestedName: p.name,
-        types: [{ description: "JSON", accept: { "application/json": [".json"] } }] })
+    backupDownload(p, priorError);
+  }
+  $("backupBtn").onclick = function () {
+    var p = backupPayload();
+    var pickerUsable = false;
+    try {
+      pickerUsable = typeof window.showSaveFilePicker === "function" &&
+        window.isSecureContext && window.self === window.top;
+    } catch (e) { pickerUsable = false; }
+    if (pickerUsable) {
+      var pickerPromise;
+      try {
+        pickerPromise = window.showSaveFilePicker({ suggestedName: p.name,
+          types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
+      } catch (e) { backupShare(p, e); return; }
+      pickerPromise
         .then(function (handle) { return handle.createWritable(); })
         .then(function (w) { return w.write(p.text).then(function () { return w.close(); }); })
         .then(function () { markBackupSaved(p); })
-        .catch(backupError);
+        .catch(function (e) {
+          if (e && e.name === "AbortError") { backupError(e); return; }
+          backupShare(p, e);
+        });
       return;
     }
-    download(p.name, p.text, "application/json");
-    backupStatus(t("backupDownloadStarted") + " " + p.name, false);
+    backupShare(p, null);
   };
   $("emailBackupTick").onchange = function () {
     $("emailBackupBox").style.display = this.checked ? "" : "none";
