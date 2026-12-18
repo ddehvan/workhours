@@ -1,26 +1,27 @@
 # Work Hours — Web version (for iPhone)
 
-Version 1.9.2
+Version 1.9.3
 
-A personal payroll app: clock in/out, **week**, **two-week**, **month** and **date-range** reports (date range defaults to the current month) with itemized daily detail, sales, commission and monthly deductions. For you only, on your own phone; no account, and no data is sent to any server. The app is in **Persian, English and Turkish**; it starts in English the first time, switch language with the buttons at the top and your choice is remembered.
+A personal payroll app: clock in/out, **date-range**, **week**, **two-week** and **month** reports (the date-range report is first and opens by default, set to the current month) with itemized daily detail, sales, commission and monthly deductions. For you only, on your own phone; no account, and no data is sent to any server. The app is in **Persian, English and Turkish**; it starts in English the first time, switch language with the buttons at the top and your choice is remembered.
 
 ## What it has
 
 - A big **Clock In / Clock Out** button with a live shift timer and today's total
 - **Manual time entry and fixes**: if you forgot to clock in or out, add it in the "Manual time entry" card; every report row also has **Edit** and **Delete** buttons. Night shifts (out after midnight) are handled correctly
-- Week (starting Monday), two-week and month reports with previous/next period buttons, plus a **date-range** report with from/to date pickers; total hours and itemized detail per day. Every report shows the salary calculation for the selected period, stacked line by line and always visible: total hours, base amount, sales total, commission, deductions and net
+- A **date-range** report with from/to date pickers comes first and is the one shown when the app opens, then week (starting Monday), two-week and month reports with previous/next period buttons; total hours and itemized detail per day. Every report shows the salary calculation for the selected period, stacked line by line and always visible: total hours, base amount, sales total, commission, deductions and net
 - **Hourly rate** in Settings; each day's amount and each report's total amount (hours × rate) are shown
 - **Add Sale** is on the main page, always accessible: for each sale you enter the invoice number, date, **sale amount**, **delivery**, and the **"Cash sale, no tax charged"** tick; sales can be edited or deleted. **Invoice total = sale amount + delivery**. Cash sales have no tax charged: with the cash tick tax is zero and commission is on the full sale amount excluding delivery; without the tick it is a card sale and the amount is tax included
 - **Commission**: the percent is in Settings, and you choose what it is calculated on: amount before tax excluding delivery (default) or full invoice total including tax and delivery. The tax rate is also in Settings, defaulting to Ontario HST 13%; for card sales tax is extracted from the tax-included amount, for cash sales tax is zero
 - Sales totals are shown: total invoiced, total tax, total delivery and total commission
 - **Monthly deductions** are in their own card on the main page, always visible; you enter them yourself: a free title (e.g. "Sofa installments") and amount, with a **repeat every month** option. A recurring deduction appears automatically from the month you created it onward; deleting it removes it from all months
-- **Salary calculation** in the report, always visible for whichever period is selected (week, two weeks, month or date range), one row each even when zero: total hours, base amount (hours × hourly rate), sales total, commission, total deductions and **net amount** (base + commission − deductions)
+- **Salary calculation** in the report, always visible for whichever period is selected (date range, week, two weeks or month), one row each even when zero: total hours, base amount (hours × hourly rate), sales total, commission, total deductions and **net amount** (base + commission − deductions)
 - Excel export of the chosen report, in the selected app language, as **CSV** or as a real **.xlsx** file (numbers stay numbers, so you can sum them in Excel); every export includes the same salary-calculation rows (total hours, base amount, sales total, commission, deductions, net) plus the itemized sales (invoice number, sale type, sale amount, tax, delivery, invoice total, commission) and deductions
 - No breaks, leave or overtime
 
 ## Backup — important
 
-- **Backup** card: **Take backup** opens a folder and file-name picker so you choose where to save (Downloads by default); browsers without a picker, such as iPhone Safari, download directly to the Downloads folder. **Restore backup** shows only backup (json) files and replaces current data. **Also send by email** also opens with a tick.
+- **Backup** card is at the very bottom of the page. **Take backup** opens a folder and file-name picker so you choose where to save (Downloads by default); browsers without a picker, such as iPhone Safari, download directly to the Downloads folder. The backup file name carries the date, time and version, for example `workhours-backup-2026-12-18-0308-v1.9.3.json`. **Restore backup** shows only backup (json) files, whatever their name, and replaces current data
+- **Also send by email**: tick it, enter your email, then tap **Take backup** (or **Send by email**). The backup is sent as an attached file, never as text in the email: the share sheet opens so you pick your email app with the file already attached. If the browser cannot share files (some Android browsers refuse .json files), the backup file downloads first and an email opens with a short note; attach the downloaded file from the Downloads folder yourself before sending. Your email address is remembered on this phone
 - Backup files from the previous version of the app can still be restored; an old single monthly sales amount is converted automatically into one sale record dated the 1st of that month, and legacy installment/down-payment fields are ignored
 - Data is stored only in this phone's browser storage, never on a server. If you clear Safari data or change phones, records are lost, so take a backup regularly and keep the file somewhere safe
 

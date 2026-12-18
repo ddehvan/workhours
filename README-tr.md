@@ -1,26 +1,27 @@
 # Çalışma Saatleri — Web sürümü (iPhone için)
 
-Sürüm 1.9.2
+Sürüm 1.9.3
 
-Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar, komisyon ve aylık kesintilerle **hafta**, **iki hafta**, **ay** ve **tarih aralığı** raporları (tarih aralığı varsayılan olarak içinde bulunulan aydır). Yalnızca sizin için, kendi telefonunuzda; hesap yoktur ve hiçbir veri sunucuya gönderilmez. Uygulama **Farsça, İngilizce ve Türkçe**dir; ilk açılışta İngilizce başlar, üstteki düğmelerle dili değiştirin, seçiminiz hatırlanır.
+Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar, komisyon ve aylık kesintilerle **tarih aralığı**, **hafta**, **iki hafta** ve **ay** raporları (tarih aralığı raporu birincidir ve uygulama açıldığında varsayılan olarak, içinde bulunulan aya ayarlı gösterilir). Yalnızca sizin için, kendi telefonunuzda; hesap yoktur ve hiçbir veri sunucuya gönderilmez. Uygulama **Farsça, İngilizce ve Türkçe**dir; ilk açılışta İngilizce başlar, üstteki düğmelerle dili değiştirin, seçiminiz hatırlanır.
 
 ## Neler var
 
 - Canlı vardiya sayacı ve günün toplamıyla büyük bir **Giriş / Çıkış** düğmesi
 - **Manuel saat girişi ve düzeltme**: giriş veya çıkış yapmayı unuttuysanız "Manuel saat girişi" kartından ekleyin; her rapor satırında da **Düzenle** ve **Sil** düğmeleri vardır. Gece vardiyaları (gece yarısından sonra çıkış) doğru hesaplanır
-- Önceki/sonraki dönem düğmeleriyle hafta (Pazartesi başlangıçlı), iki hafta ve ay raporları, ayrıca başlangıç/bitiş tarihi seçicileriyle **tarih aralığı** raporu; toplam saat ve gün gün ayrıntı. Her raporda seçili dönemin maaş hesabı alt alta ve her zaman görünür: toplam saat, temel tutar, satış toplamı, komisyon, kesintiler ve net tutar
+- Başlangıç/bitiş tarihi seçicileriyle **tarih aralığı** raporu birincidir ve uygulama açıldığında gösterilen odur; ardından önceki/sonraki dönem düğmeleriyle hafta (Pazartesi başlangıçlı), iki hafta ve ay raporları gelir; toplam saat ve gün gün ayrıntı. Her raporda seçili dönemin maaş hesabı alt alta ve her zaman görünür: toplam saat, temel tutar, satış toplamı, komisyon, kesintiler ve net tutar
 - Ayarlar'da **saat ücreti**; her günün tutarı ve her raporun toplam tutarı (saat × ücret) gösterilir
 - **Satış ekle** ana sayfadadır, her zaman erişilebilir: her satış için fatura numarasını, tarihi, **satış tutarını**, **teslimatı** ve **"Nakit satış, vergi alınmadı"** işaretini girersiniz; satışlar düzenlenebilir veya silinebilir. **Fatura toplamı = satış tutarı + teslimat**. Nakit satışlarda vergi alınmaz: nakit işaretiyle vergi sıfır olur ve komisyon teslimat hariç satış tutarının tamamı üzerinden hesaplanır; işaret yoksa kartlı satıştır ve tutar vergi dahildir
 - **Komisyon**: yüzde Ayarlar'dadır ve ne üzerinden hesaplanacağını siz seçersiniz: teslimat hariç vergi öncesi tutar (varsayılan) veya vergi ve teslimat dahil fatura toplamı. Vergi oranı da Ayarlar'dadır, varsayılan Ontario HST %13'tür; kartlı satışlarda vergi, vergi dahil tutardan ayrılır, nakit satışlarda vergi sıfırdır
 - Satış toplamları gösterilir: toplam faturalanan, toplam vergi, toplam teslimat ve toplam komisyon
 - **Aylık kesintiler** ana sayfada kendi kartındadır, her zaman görünür; kendiniz girersiniz: serbest bir başlık (örn. "Koltuk taksitleri") ve tutar, **her ay tekrarla** seçeneğiyle. Tekrar eden kesinti, oluşturduğunuz aydan itibaren otomatik görünür; silerseniz tüm aylardan kaldırılır
-- Rapordaki **maaş hesabı**, seçili dönem hangisi olursa olsun (hafta, iki hafta, ay veya tarih aralığı) her zaman görünür ve her satır ayrıdır, sıfır olsa bile: toplam saat, temel tutar (saat × saat ücreti), satış toplamı, komisyon, toplam kesintiler ve **net tutar** (temel tutar + komisyon − kesintiler)
+- Rapordaki **maaş hesabı**, seçili dönem hangisi olursa olsun (tarih aralığı, hafta, iki hafta veya ay) her zaman görünür ve her satır ayrıdır, sıfır olsa bile: toplam saat, temel tutar (saat × saat ücreti), satış toplamı, komisyon, toplam kesintiler ve **net tutar** (temel tutar + komisyon − kesintiler)
 - Seçilen raporun, seçili uygulama dilinde Excel çıktısı, **CSV** veya gerçek **.xlsx** dosyası olarak (sayılar sayı olarak kalır, Excel'de toplayabilirsiniz); her çıktıda aynı maaş hesabı satırları (toplam saat, temel tutar, satış toplamı, komisyon, kesintiler, net tutar) ile ayrıntılı satışlar (fatura numarası, satış türü, satış tutarı, vergi, teslimat, fatura toplamı, komisyon) ve kesintiler de yer alır
 - Mola, izin veya fazla mesai yoktur
 
 ## Yedekleme — önemli
 
-- **Yedekleme** kartı: **Yedek al**, nereye kaydedeceğinizi seçmeniz için klasör ve dosya adı seçme penceresini açar (varsayılan Downloads); iPhone Safari gibi seçicisi olmayan tarayıcılar doğrudan Downloads klasörüne indirir. **Yedeği geri yükle** yalnızca yedek (json) dosyalarını gösterir ve mevcut verilerin yerine koyar. **E-postayla da gönder** de bir işaretle açılır.
+- **Yedekleme** kartı sayfanın en altındadır. **Yedek al**, nereye kaydedeceğinizi seçmeniz için klasör ve dosya adı seçme penceresini açar (varsayılan Downloads); iPhone Safari gibi seçicisi olmayan tarayıcılar doğrudan Downloads klasörüne indirir. Yedek dosyasının adı tarih, saat ve sürümü içerir, örneğin `workhours-backup-2026-12-18-0308-v1.9.3.json`. **Yedeği geri yükle** adı ne olursa olsun yalnızca yedek (json) dosyalarını gösterir ve mevcut verilerin yerine koyar
+- **E-postayla da gönder**: işareti açın, e-postanızı girin ve **Yedek al** (veya **E-postayla gönder**) düğmesine basın. Yedek, e-postanın içinde metin olarak değil, ekli dosya olarak gönderilir: paylaşım penceresi açılır, e-posta uygulamanızı seçersiniz ve dosya zaten eklidir. Tarayıcı dosya paylaşamıyorsa (bazı Android tarayıcıları .json dosyalarını kabul etmez), önce yedek dosyası indirilir ve kısa bir notla e-posta açılır; göndermeden önce indirilen dosyayı Downloads klasöründen kendiniz ekleyin. E-posta adresiniz bu telefonda hatırlanır
 - Uygulamanın önceki sürümünün yedek dosyaları hâlâ geri yüklenebilir; eski tek aylık satış tutarı otomatik olarak o ayın 1'i tarihli tek satış kaydına çevrilir ve eski taksit/peşinat alanları yok sayılır
 - Veriler yalnızca bu telefonun tarayıcı depolamasında saklanır, hiçbir sunucuda değil. Safari verilerini temizlerseniz veya telefon değiştirirseniz kayıtlar kaybolur; bu yüzden düzenli yedek alın ve dosyayı güvenli bir yerde saklayın
 
