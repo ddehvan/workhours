@@ -169,10 +169,6 @@
   <button type="button" class="btn" id="backupBtn">گرفتن پشتیبان</button>
   <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
   <label class="checkRow">
-    <input type="checkbox" id="chooseLocTick">
-    <span id="lblChooseLoc">انتخاب محل ذخیره</span>
-  </label>
-  <label class="checkRow">
     <input type="checkbox" id="emailBackupTick">
     <span id="lblEmailBackup">ارسال با ایمیل هم انجام شود</span>
   </label>
@@ -278,8 +274,8 @@ fa: {
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با زدن «گرفتن پشتیبان» فایل دانلود می‌شود. اگر تیک «انتخاب محل ذخیره» را بزنید، پنجره‌ی اشتراک گوشی باز می‌شود تا خودتان پوشه را انتخاب کنید (در آیفون: Save to Files).",
-  backupBtn:"گرفتن پشتیبان", chooseLocTick:"انتخاب محل ذخیره", backupShareTitle:"فایل پشتیبان ساعت کاری", backupCancelled:"ذخیره‌ی پشتیبان لغو شد؛ فایلی ذخیره نشد.", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با زدن «گرفتن پشتیبان» پنجره‌ی گوشی باز می‌شود تا محل ذخیره را خودتان انتخاب کنید (در آیفون: Save to Files)؛ اگر باز نشد، فایل مستقیم دانلود می‌شود.",
+  backupBtn:"گرفتن پشتیبان", backupShareTitle:"فایل پشتیبان ساعت کاری", backupCancelled:"ذخیره‌ی پشتیبان لغو شد؛ فایلی ذخیره نشد.", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
@@ -344,8 +340,8 @@ en: {
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Tap Take backup and the file downloads. Tick Choose save location to open the phone share sheet and pick the folder yourself (on iPhone: Save to Files).",
-  backupBtn:"Take backup", chooseLocTick:"Choose save location", backupShareTitle:"Work Hours backup", backupCancelled:"Backup saving was cancelled; no file was saved.", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Tap Take backup and the phone opens a chooser so you pick where to save it (on iPhone: Save to Files); if that cannot open, the file downloads directly.",
+  backupBtn:"Take backup", backupShareTitle:"Work Hours backup", backupCancelled:"Backup saving was cancelled; no file was saved.", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupFailed:"The backup was not saved. The browser error is:",
@@ -718,7 +714,7 @@ if (typeof document !== "undefined") (function () {
 
   var STATIC_TEXT = {
     appTitle:"appTitle", manualJumpBtn:"manualJump", backupTitle:"backupTitle",
-    backupHint:"backupHint", backupBtn:"backupBtn", lblChooseLoc:"chooseLocTick", lblEmailBackup:"emailBackupTick", lblBackupEmail:"backupEmail", emailBackupBtn:"emailBackupBtn",
+    backupHint:"backupHint", backupBtn:"backupBtn", lblEmailBackup:"emailBackupTick", lblBackupEmail:"backupEmail", emailBackupBtn:"emailBackupBtn",
     importBtn:"importBtn",
     reportTitle:"reportTitle", tabWeek:"tabWeek", tabBiweek:"tabBiweek", tabMonth:"tabMonth",
     tabRange:"tabRange", lblFrom:"fromDate", lblTo:"toDate",
@@ -1207,13 +1203,12 @@ if (typeof document !== "undefined") (function () {
     var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
     backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true);
   }
-  /* Default: direct blob download of workhours-backup-YYYY-MM-DD.json
-     (Davoud verified direct download works; the save picker did not).
-     Only if he ticks "choose save location" do we open the system
-     share sheet with the file (iOS Save to Files / Android Files or
-     Drive let him pick the folder); if share is unavailable or fails
-     (not on user cancel) we fall back to the direct download.
-     Last-backup time is recorded only after a successful dispatch. */
+  /* Tapping Take backup opens the system share sheet with the file
+     so Davoud picks the save location himself (iOS Save to Files /
+     Android Files or Drive). No checkbox for this (his word: no tick).
+     If share is unavailable or fails (not on user cancel) we fall
+     back automatically to the direct blob download he verified
+     works. Last-backup time recorded only after a successful dispatch. */
   function directBackupDownload(p) {
     download(p.name, p.text, "application/json");
     state.meta.lastBackupAt = p.stamp; save(); applyLang();
@@ -1221,10 +1216,6 @@ if (typeof document !== "undefined") (function () {
   }
   $("backupBtn").onclick = function () {
     var p = backupPayload();
-    if (!$("chooseLocTick").checked) {
-      try { directBackupDownload(p); } catch (e) { backupError(e); }
-      return;
-    }
     var file = null;
     try { file = new File([p.text], p.name, { type: "application/json" }); } catch (e) { file = null; }
     if (!file || !navigator.share || (navigator.canShare && !navigator.canShare({ files: [file] }))) {
