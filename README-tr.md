@@ -1,6 +1,6 @@
 # Çalışma Saatleri — Web sürümü (iPhone için)
 
-Sürüm 1.9.1
+Sürüm 1.9.2
 
 Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar, komisyon ve aylık kesintilerle **hafta**, **iki hafta**, **ay** ve **tarih aralığı** raporları (tarih aralığı varsayılan olarak içinde bulunulan aydır). Yalnızca sizin için, kendi telefonunuzda; hesap yoktur ve hiçbir veri sunucuya gönderilmez. Uygulama **Farsça, İngilizce ve Türkçe**dir; ilk açılışta İngilizce başlar, üstteki düğmelerle dili değiştirin, seçiminiz hatırlanır.
 
@@ -8,14 +8,14 @@ Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar
 
 - Canlı vardiya sayacı ve günün toplamıyla büyük bir **Giriş / Çıkış** düğmesi
 - **Manuel saat girişi ve düzeltme**: giriş veya çıkış yapmayı unuttuysanız "Manuel saat girişi" kartından ekleyin; her rapor satırında da **Düzenle** ve **Sil** düğmeleri vardır. Gece vardiyaları (gece yarısından sonra çıkış) doğru hesaplanır
-- Önceki/sonraki dönem düğmeleriyle hafta (Pazartesi başlangıçlı), iki hafta ve ay raporları, ayrıca başlangıç/bitiş tarihi seçicileriyle **tarih aralığı** raporu; toplam saat ve gün gün ayrıntı. Ay ve tarih aralığı raporları o aralığın satışlarını, komisyonunu, kesintilerini ve net tutarını gösterir
+- Önceki/sonraki dönem düğmeleriyle hafta (Pazartesi başlangıçlı), iki hafta ve ay raporları, ayrıca başlangıç/bitiş tarihi seçicileriyle **tarih aralığı** raporu; toplam saat ve gün gün ayrıntı. Her raporda seçili dönemin maaş hesabı alt alta ve her zaman görünür: toplam saat, temel tutar, satış toplamı, komisyon, kesintiler ve net tutar
 - Ayarlar'da **saat ücreti**; her günün tutarı ve her raporun toplam tutarı (saat × ücret) gösterilir
 - **Satış ekle** ana sayfadadır, her zaman erişilebilir: her satış için fatura numarasını, tarihi, **satış tutarını**, **teslimatı** ve **"Nakit satış, vergi alınmadı"** işaretini girersiniz; satışlar düzenlenebilir veya silinebilir. **Fatura toplamı = satış tutarı + teslimat**. Nakit satışlarda vergi alınmaz: nakit işaretiyle vergi sıfır olur ve komisyon teslimat hariç satış tutarının tamamı üzerinden hesaplanır; işaret yoksa kartlı satıştır ve tutar vergi dahildir
 - **Komisyon**: yüzde Ayarlar'dadır ve ne üzerinden hesaplanacağını siz seçersiniz: teslimat hariç vergi öncesi tutar (varsayılan) veya vergi ve teslimat dahil fatura toplamı. Vergi oranı da Ayarlar'dadır, varsayılan Ontario HST %13'tür; kartlı satışlarda vergi, vergi dahil tutardan ayrılır, nakit satışlarda vergi sıfırdır
 - Satış toplamları gösterilir: toplam faturalanan, toplam vergi, toplam teslimat ve toplam komisyon
 - **Aylık kesintiler** ana sayfada kendi kartındadır, her zaman görünür; kendiniz girersiniz: serbest bir başlık (örn. "Koltuk taksitleri") ve tutar, **her ay tekrarla** seçeneğiyle. Tekrar eden kesinti, oluşturduğunuz aydan itibaren otomatik görünür; silerseniz tüm aylardan kaldırılır
-- Ay ve tarih aralığı özeti: temel tutar (saat × ücret) + komisyon − toplam kesintiler = **net tutar**. Hafta ve iki hafta raporları yalnızca saat tutarını gösterir
-- Seçilen raporun, seçili uygulama dilinde Excel çıktısı, **CSV** veya gerçek **.xlsx** dosyası olarak (sayılar sayı olarak kalır, Excel'de toplayabilirsiniz); ay ve tarih aralığı çıktılarında ayrıntılı satışlar (fatura numarası, satış türü, satış tutarı, vergi, teslimat, fatura toplamı, komisyon), kesintiler ve net tutar da yer alır
+- Rapordaki **maaş hesabı**, seçili dönem hangisi olursa olsun (hafta, iki hafta, ay veya tarih aralığı) her zaman görünür ve her satır ayrıdır, sıfır olsa bile: toplam saat, temel tutar (saat × saat ücreti), satış toplamı, komisyon, toplam kesintiler ve **net tutar** (temel tutar + komisyon − kesintiler)
+- Seçilen raporun, seçili uygulama dilinde Excel çıktısı, **CSV** veya gerçek **.xlsx** dosyası olarak (sayılar sayı olarak kalır, Excel'de toplayabilirsiniz); her çıktıda aynı maaş hesabı satırları (toplam saat, temel tutar, satış toplamı, komisyon, kesintiler, net tutar) ile ayrıntılı satışlar (fatura numarası, satış türü, satış tutarı, vergi, teslimat, fatura toplamı, komisyon) ve kesintiler de yer alır
 - Mola, izin veya fazla mesai yoktur
 
 ## Yedekleme — önemli

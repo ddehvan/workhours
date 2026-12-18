@@ -115,6 +115,8 @@
   .sumLine.net { font-weight: bold; font-size: 20px; color: #0b5560;
                  border-top: 2px solid #bcd9de; margin-top: 6px; padding-top: 10px; }
   .sumBox { background: #eef8f9; border-radius: 14px; padding: 10px 12px; margin-top: 12px; }
+  .salaryTitle { font-size: 19px; font-weight: bold; color: #0b5560; margin-bottom: 6px; }
+  #salaryBreakdown .sumBox { margin: 0 0 12px; }
   .backupStatus { display: none; border-radius: 12px; padding: 10px 12px; margin-top: 10px;
                   font-size: 15px; overflow-wrap: anywhere; }
   .backupStatus.ok { display: block; background: #e6f7ec; color: #14632f; }
@@ -127,7 +129,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.1</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.2</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -202,6 +204,7 @@
     <button type="button" id="nextPeriod">›</button>
   </div>
   <div id="periodTotal"></div>
+  <div id="salaryBreakdown"></div>
   <div id="detail"></div>
 
   <div id="monthBox" style="display:none">
@@ -210,7 +213,6 @@
     <div id="saleList"></div>
     <div id="salesTotals"></div>
 
-    <div id="dedSummary"></div>
   </div>
   <button type="button" class="btn alt" id="csvBtn">Excel (CSV) export of this report</button>
   <button type="button" class="btn alt" id="xlsxBtn">Excel (.xlsx) export of this report</button>
@@ -277,7 +279,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.1", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.2", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
@@ -318,6 +320,7 @@ fa: {
   enterDedTitle:"عنوان کسر را وارد کنید، مثلاً اقساط مبل", enterDedAmount:"مبلغ کسر را درست وارد کنید",
   basePay:"مبلغ پایه (ساعت × نرخ ساعتی)", totalDeductions:"جمع کسورات", netMonth:"مبلغ خالص ماه",
   netRange:"مبلغ خالص این بازه",
+  salaryTitle:"محاسبات حقوق", totalHours:"مجموع ساعت", salesTotal:"جمع فروش", netPay:"مبلغ خالص",
   csvBtn:"خروجی اکسل (CSV) همین گزارش", xlsxBtn:"خروجی اکسل (XLSX) همین گزارش",
   manualTitle:"افزودن دستی ساعت", editShiftTitle:"ویرایش ثبت",
   manualHint:"اگر ورود یا خروج را فراموش کردید، اینجا دستی ثبت یا اصلاح کنید. اگر ساعت خروج از ورود کمتر باشد، خروج روز بعد حساب می‌شود (شیفت شب).",
@@ -343,7 +346,7 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 1.9.1", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 1.9.2", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
@@ -384,6 +387,7 @@ en: {
   enterDedTitle:"Enter a deduction title, e.g. Sofa installments", enterDedAmount:"Enter a valid deduction amount",
   basePay:"Base amount (hours × hourly rate)", totalDeductions:"Total deductions", netMonth:"Net amount for the month",
   netRange:"Net amount for this range",
+  salaryTitle:"Salary calculation", totalHours:"Total hours", salesTotal:"Sales total", netPay:"Net pay",
   csvBtn:"Excel (CSV) export of this report", xlsxBtn:"Excel (.xlsx) export of this report",
   manualTitle:"Manual time entry", editShiftTitle:"Edit entry",
   manualHint:"If you forgot to clock in or out, add or fix it here. If the out time is earlier than the in time, it counts as the next day (night shift).",
@@ -409,7 +413,7 @@ en: {
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.1", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.2", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok", manualJump:"Manuel saat girişi / düzeltme",
   backupTitle:"Yedekleme",
@@ -450,6 +454,7 @@ tr: {
   enterDedTitle:"Bir kesinti başlığı girin, örn. Koltuk taksitleri", enterDedAmount:"Geçerli bir kesinti tutarı girin",
   basePay:"Temel tutar (saat × saat ücreti)", totalDeductions:"Toplam kesintiler", netMonth:"Ayın net tutarı",
   netRange:"Bu aralığın net tutarı",
+  salaryTitle:"Maaş hesabı", totalHours:"Toplam saat", salesTotal:"Satış toplamı", netPay:"Net tutar",
   csvBtn:"Bu raporun Excel (CSV) çıktısı", xlsxBtn:"Bu raporun Excel (.xlsx) çıktısı",
   manualTitle:"Manuel saat girişi", editShiftTitle:"Kaydı düzenle",
   manualHint:"Giriş veya çıkış yapmayı unuttuysanız buradan ekleyin veya düzeltin. Çıkış saati giriş saatinden erkense ertesi gün sayılır (gece vardiyası).",
@@ -1062,6 +1067,7 @@ if (typeof document !== "undefined") (function () {
     else
       totalHtml += "<span class='amount hint'>" + esc(t("setRateHint")) + "</span>";
     $("periodTotal").innerHTML = totalHtml;
+    renderSalaryBreakdown(range, mins, gross);
     renderSalesBox(range, gross);
     if (!list.length) {
       $("detail").innerHTML = "<div class='empty'>" + esc(t("noRecords")) + "</div>";
@@ -1115,6 +1121,34 @@ if (typeof document !== "undefined") (function () {
   function sumLine(label, value, cls) {
     return "<div class='sumLine" + (cls ? " " + cls : "") + "'><span>" + label +
       "</span><span>" + value + "</span></div>";
+  }
+  /* Salary calculation, stacked line by line and always visible in the
+     report for whichever period is selected (week, two weeks, month or
+     date range), every row shown even when it is zero (v1.9.2; before,
+     this summary sat inside the month/range box below the sales list,
+     so on the default week tab it was not seen at all). Sales and
+     deductions are those of the selected period; deductions use the
+     same month-overlap rule as the range report. */
+  function renderSalaryBreakdown(range, mins, gross) {
+    var totals = salesTotals(salesInRange(state.sales, range),
+                             pct(), baseMode(), taxRate());
+    var ded = deductionsTotalInRange(state.deductions, range);
+    var netKey = periodType === "range" ? "netRange"
+               : periodType === "month" ? "netMonth" : "netPay";
+    $("salaryBreakdown").innerHTML = "<div class='sumBox'>" +
+      "<div class='salaryTitle'>" + esc(t("salaryTitle")) + "</div>" +
+      sumLine(esc(t("totalHours")),
+              "<span class='ltr'>" + fmtDuration(mins) + "</span> " +
+              esc(t("hoursWord")) + " (" + fmtHoursDecimal(mins) + ")") +
+      sumLine(esc(t("basePay")) + " (<span class='ltr'>$" + fmtMoney(rate()) + "</span>)",
+              money(gross)) +
+      sumLine(esc(t("salesTotal")), money(totals.invoiced)) +
+      sumLine(esc(t("commissionWord")) + " (<span class='ltr'>" + pct() + "%</span>)",
+              "+" + money(totals.commission)) +
+      sumLine(esc(t("totalDeductions")), "-" + money(ded)) +
+      sumLine(esc(t(netKey)),
+              money(monthNet(gross, totals.commission, ded)), "net") +
+      "</div>";
   }
   function renderSalesBox(range, gross) {
     var box = $("monthBox");
@@ -1178,15 +1212,6 @@ if (typeof document !== "undefined") (function () {
               "+" + money(totals.commission)) +
       "</div>" : "";
     renderDeductions(range);
-    var ded = deductionsTotalInRange(state.deductions, range);
-    $("dedSummary").innerHTML = "<div class='sumBox'>" +
-      sumLine(esc(t("basePay")), money(gross)) +
-      sumLine(esc(t("commissionWord")) + " (<span class='ltr'>" + pct() + "%</span>)",
-              "+" + money(totals.commission)) +
-      sumLine(esc(t("totalDeductions")), "-" + money(ded)) +
-      sumLine(esc(t(periodType === "range" ? "netRange" : "netMonth")),
-              money(monthNet(gross, totals.commission, ded)), "net") +
-      "</div>";
   }
   /* Deductions list + inputs, always visible. Month tab: that month;
      range: months overlapped, recurring counted once per overlapped
@@ -1388,40 +1413,47 @@ if (typeof document !== "undefined") (function () {
     var gross = amountForMinutes(mins, rate());
     rows.push([t("csvTotalBase"), "", "", "", fmtDuration(mins),
                r2(mins / 60), r2(rate()), r2(gross)]);
-    if (periodType === "month" || periodType === "range") {
-      var sales = salesInRange(state.sales, range);
-      var totals = salesTotals(sales, pct(), baseMode(), taxRate());
-      rows.push([]);
-      rows.push([t("invoice"), t("saleDate"), t("csvSaleType"),
-                 t("csvSaleAmountPlain"), t("csvTax"),
-                 t("csvDelivery"), t("csvInvoiceTotal"), t("csvCommission")]);
-      sales.forEach(function (s) {
-        rows.push([s.invoice || "", s.date, t(s.cash ? "cashTag" : "cardTag"),
-          r2(num(s.amountTaxIncl)),
-          r2(saleTaxPortion(s, taxRate())),
-          r2(num(s.delivery)), r2(saleTotal(s)),
-          r2(saleCommission(s, pct(), baseMode(), taxRate()))]);
-      });
-      rows.push([t("totalInvoiced"), "", "", r2(totals.saleTaxIncl),
-                 r2(totals.tax), r2(totals.delivery),
-                 r2(totals.invoiced), r2(totals.commission)]);
-      rows.push([]);
-      deductionsInRange(state.deductions, range).forEach(function (r) {
-        var x = r.deduction;
-        rows.push([t("csvDeduction") + ": " + x.title +
-                   (x.recurring ? " (" + t("recurringTag") + ")" : "") +
-                   (r.times > 1 ? " × " + r.times : ""),
-                   "", "", "", "", "", "",
-                   r2(-num(x.amount) * r.times)]);
-      });
-      var ded = deductionsTotalInRange(state.deductions, range);
-      rows.push([t("totalDeductions"), "", "", "", "", "", "", r2(-ded)]);
-      rows.push([t("commissionWord") + " (" + pct() + "%)", "", "", "", "", "", "",
-                 r2(totals.commission)]);
-      rows.push([t(periodType === "range" ? "csvNetRange" : "csvNet"),
+    /* Same salary-calculation rows as on screen, for every period. */
+    var sales = salesInRange(state.sales, range);
+    var totals = salesTotals(sales, pct(), baseMode(), taxRate());
+    var ded = deductionsTotalInRange(state.deductions, range);
+    rows.push([]);
+    rows.push([t("salaryTitle")]);
+    rows.push([t("totalHours"), "", "", "", fmtDuration(mins),
+               r2(mins / 60), "", ""]);
+    rows.push([t("basePay") + " (" + t("csvRate") + " $" + fmtMoney(rate()) + ")",
+               "", "", "", "", "", "", r2(gross)]);
+    rows.push([t("salesTotal"), "", "", "", "", "", "", r2(totals.invoiced)]);
+    rows.push([t("commissionWord") + " (" + pct() + "%)",
+               "", "", "", "", "", "", r2(totals.commission)]);
+    rows.push([t("totalDeductions"), "", "", "", "", "", "", r2(-ded)]);
+    rows.push([t(periodType === "range" ? "csvNetRange"
+                 : periodType === "month" ? "csvNet" : "netPay"),
+               "", "", "", "", "", "",
+               r2(monthNet(gross, totals.commission, ded))]);
+    rows.push([]);
+    rows.push([t("invoice"), t("saleDate"), t("csvSaleType"),
+               t("csvSaleAmountPlain"), t("csvTax"),
+               t("csvDelivery"), t("csvInvoiceTotal"), t("csvCommission")]);
+    sales.forEach(function (s) {
+      rows.push([s.invoice || "", s.date, t(s.cash ? "cashTag" : "cardTag"),
+        r2(num(s.amountTaxIncl)),
+        r2(saleTaxPortion(s, taxRate())),
+        r2(num(s.delivery)), r2(saleTotal(s)),
+        r2(saleCommission(s, pct(), baseMode(), taxRate()))]);
+    });
+    rows.push([t("totalInvoiced"), "", "", r2(totals.saleTaxIncl),
+               r2(totals.tax), r2(totals.delivery),
+               r2(totals.invoiced), r2(totals.commission)]);
+    rows.push([]);
+    deductionsInRange(state.deductions, range).forEach(function (r) {
+      var x = r.deduction;
+      rows.push([t("csvDeduction") + ": " + x.title +
+                 (x.recurring ? " (" + t("recurringTag") + ")" : "") +
+                 (r.times > 1 ? " × " + r.times : ""),
                  "", "", "", "", "", "",
-                 r2(monthNet(gross, totals.commission, ded))]);
-    }
+                 r2(-num(x.amount) * r.times)]);
+    });
     return rows;
   }
   $("csvBtn").onclick = function () {
