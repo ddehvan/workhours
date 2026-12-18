@@ -129,7 +129,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.3</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.4</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -280,17 +280,14 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.3", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.4", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. اگر تیک ایمیل روشن باشد، با «گرفتن پشتیبان» پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود؛ اگر اشتراک فایل در این مرورگر ممکن نباشد، فایل دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. اگر تیک ایمیل روشن باشد، با «گرفتن پشتیبان» مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ فقط اگر اشتراک فایل در این مرورگر ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   emailBackupShareText:"فایل پشتیبان ساعت کاری پیوست است:",
-  emailBackupShareDone:"پنجره‌ی اشتراک باز شد؛ برنامه‌ی ایمیل را انتخاب کنید، فایل پشتیبان پیوست است:",
   emailBackupBody:"فایل پشتیبان ساعت کاری را از پوشه‌ی Downloads به این ایمیل پیوست کنید:",
-  emailBackupFallback:"فایل پشتیبان دانلود شد و ایمیل باز شد؛ این فایل را از پوشه‌ی Downloads به ایمیل پیوست کنید:",
-  emailBackupCancelled:"ارسال پشتیبان با ایمیل لغو شد و فایلی فرستاده نشد.",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
@@ -352,17 +349,14 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 1.9.3", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 1.9.4", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. With the email tick on, Take backup opens the share sheet so you can pick your email app with the backup file attached; if this browser cannot share files, the file downloads and an email opens so you can attach the file yourself.",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. With the email tick on, Take backup opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; only if this browser cannot share files does the file download quietly and an email open so you can attach the file yourself.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   emailBackupShareText:"Work Hours backup file attached:",
-  emailBackupShareDone:"Share sheet opened; pick your email app, the backup file is attached:",
   emailBackupBody:"Attach the Work Hours backup file from the Downloads folder to this email:",
-  emailBackupFallback:"Backup file downloaded and email opened; attach this file from the Downloads folder to the email:",
-  emailBackupCancelled:"Email backup cancelled; no file was sent.",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupFailed:"The backup was not saved. The browser error is:",
@@ -424,17 +418,14 @@ en: {
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.3", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.4", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok", manualJump:"Manuel saat girişi / düzeltme",
   backupTitle:"Yedekleme",
-  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. E-posta işareti açıkken Yedek al, yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini açar; bu tarayıcı dosya paylaşamıyorsa dosya indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
+  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. E-posta işareti açıkken Yedek al, yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; yalnızca bu tarayıcı dosya paylaşamıyorsa dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
   backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
   emailBackupShareText:"Çalışma Saatleri yedek dosyası ektedir:",
-  emailBackupShareDone:"Paylaşım penceresi açıldı; e-posta uygulamanızı seçin, yedek dosyası ektedir:",
   emailBackupBody:"Çalışma Saatleri yedek dosyasını Downloads klasöründen bu e-postaya ekleyin:",
-  emailBackupFallback:"Yedek dosyası indirildi ve e-posta açıldı; bu dosyayı Downloads klasöründen e-postaya ekleyin:",
-  emailBackupCancelled:"E-postayla yedek gönderme iptal edildi; dosya gönderilmedi.",
   importBtn:"Yedeği geri yükle",
   backupSaved:"Yedek kaydedildi:", backupDownloadStarted:"Yedek indirme başladı; dosyanın geldiğinden emin olmak için Downloads klasörüne bakın:",
   backupFailed:"Yedek kaydedilmedi. Tarayıcı hatası:",
@@ -850,10 +841,10 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "1.9.3";
-/* Backup file name (v1.9.3): date + time + version, used everywhere the
+var APP_VERSION = "1.9.4";
+/* Backup file name (v1.9.4): date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
-   workhours-backup-YYYY-MM-DD-HHMM-v1.9.3.json */
+   workhours-backup-YYYY-MM-DD-HHMM-v1.9.4.json */
 function backupFileName(d) {
   function z(n){ return (n<10?"0":"")+n; }
   return "workhours-backup-" + dateStr(d) + "-" + z(d.getHours()) +
@@ -1506,6 +1497,11 @@ if (typeof document !== "undefined") (function () {
     el.textContent = msg;
     el.className = "backupStatus " + (isErr ? "err" : "ok");
   }
+  function clearBackupStatus() {
+    var el = $("backupStatus");
+    el.textContent = "";
+    el.className = "backupStatus";
+  }
   function backupPayload() {
     var now = new Date();
     var stamp = dateStr(now) + " " + timeStr(now.getTime());
@@ -1535,7 +1531,7 @@ if (typeof document !== "undefined") (function () {
     backupStatus(t("backupDownloadStarted") + " " + p.name, false);
   }
   $("backupBtn").onclick = async function () {
-    /* Email tick on (v1.9.3): Take backup sends the backup as an email
+    /* Email tick on: Take backup sends the backup silently as an email
        attachment instead of opening the save picker. */
     if ($("emailBackupTick").checked) { emailBackup(); return; }
     var p = backupPayload();
@@ -1573,16 +1569,24 @@ if (typeof document !== "undefined") (function () {
     try { localStorage.setItem("workhours-backup-email", this.value.trim()); }
     catch (e) {}
   });
-  /* Email backup (v1.9.3): the backup goes as an attached FILE, never as
-     text in the email body. Web Share with files (iOS Safari, Android
-     Chrome where .json sharing is allowed) opens the share sheet; pick
-     the email app and the file is attached. The share sheet cannot be
-     pre-addressed, so the typed email is used by the fallback: download
-     the file, then open a mailto with a short body telling him to attach
-     the downloaded file (mailto itself cannot attach anything). */
+  /* Email backup (v1.9.4, silent): the backup goes as an attached FILE,
+     never as text in the email body, and the app shows NO message for
+     it - not on share, not on cancel, not on the fallback download
+     (any older status line is cleared first). Web Share with files
+     (iOS Safari, Android Chrome where .json sharing is allowed) opens
+     the share sheet directly with the file attached: nothing is
+     downloaded and there is no temporary file to delete afterwards.
+     Only if file sharing is unavailable or rejected (not cancelled)
+     does it fall back, still silently: download the file, then open a
+     mailto with a short body telling him to attach the downloaded file.
+     A browser cannot create a hidden temporary file, attach anything
+     to a mailto by itself, or delete a downloaded file after sending,
+     so the fallback file stays in Downloads. The share sheet cannot be
+     pre-addressed, so the typed email is used by the fallback. */
   async function emailBackup() {
     var email = $("backupEmail").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert(t("enterEmail")); return; }
+    clearBackupStatus();
     var p = backupPayload();
     var file = null;
     try { file = new File([p.text], p.name, { type: "application/json" }); }
@@ -1594,25 +1598,19 @@ if (typeof document !== "undefined") (function () {
       var can = false;
       try { can = navigator.canShare(shareData); } catch (e) { can = false; }
       if (can) {
-        backupStatus(t("emailBackupShareDone") + " " + p.name, false);
         try {
           await navigator.share(shareData);
           state.meta.lastBackupAt = p.stamp; save(); applyLang();
-          backupStatus(t("emailBackupShareDone") + " " + p.name, false);
           return;
         } catch (e) {
-          if (e && e.name === "AbortError") {
-            backupStatus(t("emailBackupCancelled"), true);
-            return;
-          }
-          /* share failed (e.g. .json rejected): fall through to fallback */
+          if (e && e.name === "AbortError") return; /* cancelled: silent, no fallback */
+          /* share rejected (e.g. .json refused): silent fallback below */
         }
       }
     }
     try {
       download(p.name, p.text, "application/json");
       state.meta.lastBackupAt = p.stamp; save(); applyLang();
-      backupStatus(t("emailBackupFallback") + " " + p.name, false);
     } catch (e) { backupError(e); return; }
     setTimeout(function () {
       window.location.href = "mailto:" + encodeURIComponent(email) +
