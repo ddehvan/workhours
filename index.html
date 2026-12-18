@@ -156,6 +156,22 @@
   }
   .bottomNav button.on { background: #e2f2f4; color: #0b5560; }
   .bottomNav button:active { transform: scale(.97); }
+  #punchNote { text-align: center; font-size: 14px; color: #a61e1e; margin-top: 8px; }
+  #punchNote:empty { display: none; }
+  tr.shiftMeta td { background: #f4fbfc; text-align: start; }
+  .punchMeta { display: flex; flex-wrap: wrap; gap: 14px; }
+  .punchItem { flex: 1 1 150px; min-width: 140px; font-size: 14px; color: #14313a; }
+  .punchLabel { font-weight: bold; color: #0b5560; margin-bottom: 4px; }
+  .punchThumb { display: block; width: min(190px, 100%); height: auto; border-radius: 12px;
+                border: 2px solid #bcd9de; cursor: pointer; }
+  .punchCoords { direction: ltr; unicode-bidi: embed; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .mapLink { color: #0b5560; font-weight: bold; }
+  #photoOverlay { display: none; position: fixed; inset: 0; z-index: 100;
+                  background: rgba(0,0,0,.88); padding: 18px; text-align: center; }
+  #photoOverlay.on { display: block; }
+  #photoOverlay img { max-width: 96vw; max-height: 82vh; border-radius: 12px; margin-top: 8px; }
+  #photoOverlayClose { font-family: inherit; font-size: 17px; font-weight: bold; cursor: pointer;
+                       border: 0; border-radius: 12px; padding: 10px 22px; background: #fff; color: #0b5560; }
   @media (max-width: 420px) {
     h1 { font-size: 23px; }
     .langToggle button { font-size: 14px; padding: 7px 10px; }
@@ -170,7 +186,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 2.1</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.0</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -185,6 +201,7 @@
   <div id="status"></div>
   <div id="elapsed"></div>
   <div class="todayTotal" id="todayTotal"></div>
+  <div id="punchNote" role="status"></div>
 </div>
 
 
@@ -336,10 +353,25 @@
       <option value="0" id="optSun">یکشنبه</option>
       <option value="1" id="optMon">دوشنبه</option>
     </select>
+    <label class="checkRow">
+      <input type="checkbox" id="photoOnPunchInput" checked>
+      <span id="lblPhotoOnPunch">Take a photo on clock in/out</span>
+    </label>
+    <label class="checkRow">
+      <input type="checkbox" id="locationOnPunchInput" checked>
+      <span id="lblLocationOnPunch">Record location on clock in/out</span>
+    </label>
+    <div class="hint" id="punchCaptureHint"></div>
     <button type="button" class="btn" id="saveSettingsBtn">ذخیره تنظیمات</button>
 </div>
 
 </section>
+
+<div id="photoOverlay" role="dialog" aria-modal="true">
+  <button type="button" id="photoOverlayClose">Close</button>
+  <div><img id="photoOverlayImg" alt=""></div>
+</div>
+<input type="file" id="punchPhotoInput" accept="image/*" capture="environment" style="display:none">
 
 <nav class="bottomNav" id="bottomNav" aria-label="Main menu">
   <button type="button" data-view="home" class="on" aria-current="page">
@@ -372,12 +404,12 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 2.1", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 3.0", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات، اضافات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و اگر اشتراک اصلاً ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات، اضافات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و اگر اشتراک اصلاً ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید. موقعیت‌ها همیشه در پشتیبان می‌آیند و عکس‌ها هم با حجم کم‌شده داخل فایل پشتیبان ذخیره می‌شوند؛ اگر حجم کل پشتیبان از حدود ۸ مگابایت بیشتر شود، عکس‌ها در آن فایل نمی‌آیند تا فایل خیلی بزرگ نشود و بقیه اطلاعات و موقعیت‌ها ذخیره می‌شوند.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   emailBackupShareText:"فایل پشتیبان ساعت کاری پیوست است:",
   emailBackupBody:"فایل پشتیبان ساعت کاری را از پوشه‌ی Downloads به این ایمیل پیوست کنید:",
@@ -439,15 +471,23 @@ fa: {
   csvInvoiceTotal:"جمع فاکتور", csvInstallment:"اقساطی", csvDown:"پیش‌پرداخت",
  csvCommission:"پورسانت", yesWord:"بله", noWord:"نه",
   csvSaleType:"نوع فروش", csvSaleAmountPlain:"مبلغ فروش",
-  csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
+  csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه",
+  photoOnPunch:"عکس گرفتن هنگام ورود و خروج", locationOnPunch:"ثبت موقعیت هنگام ورود و خروج",
+  punchCaptureHint:"عکس و موقعیت فقط روی همین گوشی ذخیره می‌شود و به هیچ سروری فرستاده نمی‌شود. تاریخ، ساعت و موقعیت روی خود عکس هم نوشته می‌شود. اگر اجازه ندهید یا دوربین را لغو کنید، ساعت ورود و خروج باز هم ثبت می‌شود.",
+  photoIn:"عکس ورود", photoOut:"عکس خروج", locationWord:"موقعیت", accuracyWord:"دقت", metersWord:"متر",
+  viewOnMap:"دیدن روی نقشه", closeWord:"بستن", noLocationStamp:"موقعیت ثبت نشد",
+  photoCancelled:"عکس گرفته نشد؛ ساعت ثبت شد.", photoUnavailable:"عکس گرفته نشد؛ ساعت ثبت شد.",
+  locationUnavailable:"موقعیت ثبت نشد؛ ساعت ثبت شد.",
+  photoSaveFailed:"ذخیره عکس انجام نشد؛ ساعت ثبت شد.",
+  backupPhotosExcluded:"عکس‌ها به دلیل حجم زیاد در این پشتیبان نیامدند؛ بقیه اطلاعات و موقعیت‌ها ذخیره شدند."
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 2.1", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 3.0", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions, additions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), and if sharing is not possible at all, the file downloads quietly and an email opens so you can attach the file yourself.",
+  backupHint:"All data (shifts, sales, deductions, additions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), and if sharing is not possible at all, the file downloads quietly and an email opens so you can attach the file yourself. Locations are always included in the backup and photos are included too, compressed; if the whole backup would be larger than about 8 MB, the photos are left out of that file so it does not get too large, and everything else, including locations, is saved.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   emailBackupShareText:"Work Hours backup file attached:",
   emailBackupBody:"Attach the Work Hours backup file from the Downloads folder to this email:",
@@ -509,15 +549,23 @@ en: {
   csvInvoiceTotal:"Invoice total", csvInstallment:"Installment", csvDown:"Down payment",
  csvCommission:"Commission", yesWord:"Yes", noWord:"No",
   csvSaleType:"Sale type", csvSaleAmountPlain:"Sale amount",
-  csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
+  csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range",
+  photoOnPunch:"Take a photo on clock in/out", locationOnPunch:"Record location on clock in/out",
+  punchCaptureHint:"Photos and location are stored only on this phone and are never sent to any server. The date, time and location are also stamped onto the photo itself. If you deny permission or cancel the camera, your clock in/out time is still recorded.",
+  photoIn:"Clock-in photo", photoOut:"Clock-out photo", locationWord:"Location", accuracyWord:"accuracy", metersWord:"m",
+  viewOnMap:"View on map", closeWord:"Close", noLocationStamp:"No location",
+  photoCancelled:"No photo taken; your time was recorded.", photoUnavailable:"Photo not available; your time was recorded.",
+  locationUnavailable:"Location not recorded; your time was recorded.",
+  photoSaveFailed:"The photo could not be saved; your time was recorded.",
+  backupPhotosExcluded:"Photos were left out of this backup because of its size; everything else, including locations, was saved."
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 2.1", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.0", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
   backupTitle:"Yedekleme",
-  backupHint:"Tüm veriler (saatler, satışlar, kesintiler, ekler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), paylaşım hiç mümkün değilse dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
+  backupHint:"Tüm veriler (saatler, satışlar, kesintiler, ekler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), paylaşım hiç mümkün değilse dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır. Konumlar yedeğe her zaman konulur, fotoğraflar da sıkıştırılmış olarak konulur; yedeğin tamamı yaklaşık 8 MB'den büyük olacaksa dosyanın çok büyümemesi için fotoğraflar o dosyaya konulmaz, konumlar dahil diğer her şey kaydedilir.",
   backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
   emailBackupShareText:"Çalışma Saatleri yedek dosyası ektedir:",
   emailBackupBody:"Çalışma Saatleri yedek dosyasını Downloads klasöründen bu e-postaya ekleyin:",
@@ -579,7 +627,15 @@ tr: {
   csvInvoiceTotal:"Fatura toplamı", csvInstallment:"Taksit", csvDown:"Peşinat",
  csvCommission:"Komisyon", yesWord:"Evet", noWord:"Hayır",
   csvSaleType:"Satış türü", csvSaleAmountPlain:"Satış tutarı",
-  csvDeduction:"Kesinti", csvNet:"Ayın net tutarı", csvNetRange:"Bu aralığın net tutarı"
+  csvDeduction:"Kesinti", csvNet:"Ayın net tutarı", csvNetRange:"Bu aralığın net tutarı",
+  photoOnPunch:"Giriş/çıkışta fotoğraf çek", locationOnPunch:"Giriş/çıkışta konumu kaydet",
+  punchCaptureHint:"Fotoğraflar ve konum yalnızca bu telefonda saklanır ve hiçbir sunucuya gönderilmez. Tarih, saat ve konum fotoğrafın kendisine de yazılır. İzin vermezseniz veya kamerayı iptal ederseniz giriş/çıkış saatiniz yine kaydedilir.",
+  photoIn:"Giriş fotoğrafı", photoOut:"Çıkış fotoğrafı", locationWord:"Konum", accuracyWord:"doğruluk", metersWord:"m",
+  viewOnMap:"Haritada gör", closeWord:"Kapat", noLocationStamp:"Konum yok",
+  photoCancelled:"Fotoğraf çekilmedi; saatiniz kaydedildi.", photoUnavailable:"Fotoğraf alınamadı; saatiniz kaydedildi.",
+  locationUnavailable:"Konum kaydedilmedi; saatiniz kaydedildi.",
+  photoSaveFailed:"Fotoğraf kaydedilemedi; saatiniz kaydedildi.",
+  backupPhotosExcluded:"Boyutu nedeniyle fotoğraflar bu yedeğe konulmadı; konumlar dahil diğer her şey kaydedildi."
 }};
 
 /* ---------- pure logic (also tested under node) ---------- */
@@ -908,9 +964,142 @@ function buildXlsx(rows, sheetName, rtl) {
 }
 
 /* ---------- state / backup ---------- */
+/* ---------- photo + location (v3.0) ----------
+   Shift gains optional inLoc/outLoc {lat,lng,acc,ts} and inPhoto/
+   outPhoto. In memory and in backups inPhoto/outPhoto hold the
+   stamped, compressed JPEG data URL; in localStorage they are
+   replaced by PHOTO_MARKER and the data URLs live in IndexedDB
+   (see save/flushPhotos in the app section), so photos cannot fill
+   the small localStorage quota. Old shifts without these fields
+   stay valid. */
+var PHOTO_MARKER = "idb";
+var BACKUP_PHOTO_LIMIT_BYTES = 8 * 1024 * 1024;
+function isPhotoDataUrl(v) {
+  return typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(v);
+}
+function sanitizeLoc(loc) {
+  if (!loc) return null;
+  var lat = parseFloat(loc.lat), lng = parseFloat(loc.lng);
+  if (!isFinite(lat) || !isFinite(lng) || lat < -90 || lat > 90 ||
+      lng < -180 || lng > 180) return null;
+  var acc = parseFloat(loc.acc), ts = parseFloat(loc.ts);
+  return { lat: lat, lng: lng,
+           acc: isFinite(acc) && acc >= 0 ? acc : null,
+           ts: isFinite(ts) ? ts : null };
+}
+function locFromPosition(pos) {
+  if (!pos || !pos.coords) return null;
+  return sanitizeLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude,
+                       acc: pos.coords.accuracy,
+                       ts: pos.timestamp || Date.now() });
+}
+function osmUrl(loc) {
+  var l = sanitizeLoc(loc);
+  if (!l) return "";
+  return "https://www.openstreetmap.org/?mlat=" + l.lat + "&mlon=" + l.lng +
+         "#map=17/" + l.lat + "/" + l.lng;
+}
+/* Attach an async capture result to a punch. The punch time was
+   already recorded at tap time and is never touched here; a denied
+   or cancelled capture only yields a note key. */
+function applyPunchCapture(shift, kind, result) {
+  var notes = [];
+  if (!shift || !result) return notes;
+  if (result.loc) shift[kind === "out" ? "outLoc" : "inLoc"] = result.loc;
+  else if (result.locError) notes.push("locationUnavailable");
+  if (result.photo) shift[kind === "out" ? "outPhoto" : "inPhoto"] = result.photo;
+  else if (result.photoError)
+    notes.push(result.photoError === "cancelled"
+               ? "photoCancelled" : "photoUnavailable");
+  return notes;
+}
+/* Text stamped onto the photo: label + date + time (tap time), then
+   coordinates with accuracy, or the no-location note. */
+function stampText(kind, punchMs, loc, langCode) {
+  var s = STRINGS[langCode] || STRINGS.en;
+  var d = new Date(punchMs);
+  function z(n) { return (n < 10 ? "0" : "") + n; }
+  var line1 = (kind === "out" ? s.clockOut : s.clockIn) + "  " + dateStr(d) +
+              "  " + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" +
+              z(d.getSeconds());
+  var l = sanitizeLoc(loc);
+  var line2 = l ? l.lat.toFixed(6) + ", " + l.lng.toFixed(6) +
+                  (l.acc != null ? "  \u00b1" + Math.round(l.acc) + " " +
+                                   s.metersWord : "")
+                : s.noLocationStamp;
+  return { line1: line1, line2: line2, hasLocation: !!l };
+}
+/* Stamp band sizing: bold line 1 at 5.5% of image width (56px on a
+   1024px photo, 42px on a 768px portrait photo), coordinates at
+   82% of that, dark band about 22% of a landscape photo's height
+   (capped at 36% so a panorama is not covered). */
+function stampLayout(w, h) {
+  var fontPx = Math.max(30, Math.min(64, Math.round(w * 0.055)));
+  var font2Px = Math.round(fontPx * 0.82);
+  var pad = Math.round(fontPx * 0.45);
+  var bandH = Math.round(fontPx * 1.3 + font2Px * 1.3 + pad * 1.4);
+  if (bandH > h * 0.36) {
+    var scale = (h * 0.36) / bandH;
+    fontPx = Math.max(16, Math.floor(fontPx * scale));
+    font2Px = Math.max(14, Math.floor(font2Px * scale));
+    pad = Math.max(8, Math.floor(pad * scale));
+    bandH = Math.round(h * 0.36);
+  }
+  return { fontPx: fontPx, font2Px: font2Px, pad: pad, bandH: bandH };
+}
+function cloneState(state) { return JSON.parse(JSON.stringify(state)); }
+/* What goes into localStorage / the IndexedDB mirror: photo data
+   URLs become the marker unless keepPhotos (IndexedDB unavailable
+   fallback, quota handled by the caller). */
+function stateForLocalStorage(state, keepPhotos) {
+  var c = cloneState(state);
+  (c.shifts || []).forEach(function (sh) {
+    ["inPhoto", "outPhoto"].forEach(function (f) {
+      if (isPhotoDataUrl(sh[f])) { if (!keepPhotos) sh[f] = PHOTO_MARKER; }
+      else if (sh[f] !== PHOTO_MARKER) delete sh[f];
+    });
+  });
+  return c;
+}
+/* Backup content: locations always, stamped photo data URLs when
+   present; markers (photo not loaded) are dropped, never exported. */
+function backupState(state) {
+  var c = cloneState(state);
+  (c.shifts || []).forEach(function (sh) {
+    ["inPhoto", "outPhoto"].forEach(function (f) {
+      if (!isPhotoDataUrl(sh[f])) delete sh[f];
+    });
+    ["inLoc", "outLoc"].forEach(function (f) {
+      var l = sanitizeLoc(sh[f]);
+      if (l) sh[f] = l; else delete sh[f];
+    });
+  });
+  return c;
+}
+/* Backup JSON text. Photos are included unless the whole file would
+   exceed about 8 MB, in which case photos alone are left out and
+   photosExcluded is set so the UI can say so. */
+function makeBackupText(state, exportedAt, maxBytes) {
+  var data = backupState(state);
+  var text = JSON.stringify(makeBackup(data, exportedAt), null, 2);
+  var excluded = false;
+  var limit = maxBytes || BACKUP_PHOTO_LIMIT_BYTES;
+  if (utf8Bytes(text).length > limit) {
+    var hadPhoto = false;
+    (data.shifts || []).forEach(function (sh) {
+      if (sh.inPhoto || sh.outPhoto) hadPhoto = true;
+      delete sh.inPhoto; delete sh.outPhoto;
+    });
+    if (hadPhoto) {
+      excluded = true;
+      text = JSON.stringify(makeBackup(data, exportedAt), null, 2);
+    }
+  }
+  return { text: text, photosExcluded: excluded };
+}
 function defaultSettings(todayS) {
   return { biweeklyAnchor: todayS, weekStart: 1, hourlyRate: 0, commissionPercent: 0,
-           lang: "en", taxRate: 13 };
+           lang: "en", taxRate: 13, photoOnPunch: true, locationOnPunch: true };
 }
 function normalizeState(s, todayS) {
   if (!s || !Array.isArray(s.shifts) || !s.settings) return null;
@@ -922,6 +1111,20 @@ function normalizeState(s, todayS) {
   });
   if (["fa","en","tr"].indexOf(s.settings.lang) < 0) s.settings.lang = "en";
   delete s.settings.commissionBase;
+  s.settings.photoOnPunch = !!s.settings.photoOnPunch;
+  s.settings.locationOnPunch = !!s.settings.locationOnPunch;
+  s.shifts = s.shifts.filter(function (sh) {
+    return sh && isFinite(sh.in);
+  }).map(function (sh) {
+    var out = { id: sh.id || ("s" + sh.in), in: sh.in,
+                out: isFinite(sh.out) ? sh.out : null };
+    var il = sanitizeLoc(sh.inLoc); if (il) out.inLoc = il;
+    var ol = sanitizeLoc(sh.outLoc); if (ol) out.outLoc = ol;
+    ["inPhoto", "outPhoto"].forEach(function (f) {
+      if (isPhotoDataUrl(sh[f]) || sh[f] === PHOTO_MARKER) out[f] = sh[f];
+    });
+    return out;
+  });
   if (!Array.isArray(s.sales)) {
     /* Migrate legacy single monthly sales amount into one sale record per
        month (dated the 1st, paid in full). */
@@ -942,17 +1145,17 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "2.1";
-/* Backup file name (v2.1): date + time + version, used everywhere the
+var APP_VERSION = "3.0";
+/* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
-   workhours-backup-YYYY-MM-DD-HHMM-v2.1.json */
+   workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
 function backupFileName(d) {
   function z(n){ return (n<10?"0":"")+n; }
   return "workhours-backup-" + dateStr(d) + "-" + z(d.getHours()) +
          z(d.getMinutes()) + "-v" + APP_VERSION + ".json";
 }
 function makeBackup(state, exportedAt) {
-  return { app: "workhours-payroll", version: 2, exportedAt: exportedAt, data: state };
+  return { app: "workhours-payroll", version: 3, exportedAt: exportedAt, data: state };
 }
 function unwrapBackup(obj) {
   if (obj && obj.data && obj.app === "workhours-payroll") return obj.data;
@@ -979,7 +1182,13 @@ if (typeof module !== "undefined" && module.exports) {
     crc32:crc32, utf8Bytes:utf8Bytes, zipStore:zipStore, buildXlsx:buildXlsx,
     defaultSettings:defaultSettings, normalizeState:normalizeState,
     makeBackup:makeBackup, unwrapBackup:unwrapBackup,
-    APP_VERSION:APP_VERSION, backupFileName:backupFileName };
+    APP_VERSION:APP_VERSION, backupFileName:backupFileName,
+    PHOTO_MARKER:PHOTO_MARKER, BACKUP_PHOTO_LIMIT_BYTES:BACKUP_PHOTO_LIMIT_BYTES,
+    isPhotoDataUrl:isPhotoDataUrl, sanitizeLoc:sanitizeLoc,
+    locFromPosition:locFromPosition, osmUrl:osmUrl,
+    applyPunchCapture:applyPunchCapture, stampText:stampText,
+    stampLayout:stampLayout, stateForLocalStorage:stateForLocalStorage,
+    backupState:backupState, makeBackupText:makeBackupText };
 }
 
 /* ---------- app ---------- */
@@ -1000,16 +1209,98 @@ if (typeof document !== "undefined") (function () {
       return normalizeState(JSON.parse(raw), dateStr(startOfDay(new Date()))) || defaults();
     } catch (e) { return defaults(); }
   }
-  var idbPromise = null;
+  /* Photo storage (v3.0): stamped photo data URLs live in the
+     IndexedDB "photos" store keyed "<shiftId>:inPhoto|outPhoto";
+     localStorage and the mirror keep only the "idb" marker on the
+     shift, so photos cannot fill the localStorage quota. If
+     IndexedDB is unavailable or full, save() falls back to keeping
+     the data URLs in localStorage, and if that hits the quota the
+     punch is kept, the photo is dropped from storage and a note is
+     shown. */
+  var idbPromise = null, idbAvailable = null;
+  var photoQueue = {}, photoClearAll = false, photoFallbackTried = false;
+  function photoKey(shiftId, field) { return shiftId + ":" + field; }
+  function queuePhoto(shift, field) {
+    if (shift && isPhotoDataUrl(shift[field]))
+      photoQueue[photoKey(shift.id, field)] = shift[field];
+  }
+  function queuePhotoDelete(shiftId) {
+    photoQueue[photoKey(shiftId, "inPhoto")] = null;
+    photoQueue[photoKey(shiftId, "outPhoto")] = null;
+  }
+  function queueAllPhotos() {
+    state.shifts.forEach(function (sh) {
+      queuePhoto(sh, "inPhoto"); queuePhoto(sh, "outPhoto");
+    });
+  }
   function idb() {
-    if (!("indexedDB" in window)) return Promise.reject(new Error("no indexedDB"));
+    if (!("indexedDB" in window)) {
+      idbAvailable = false;
+      return Promise.reject(new Error("no indexedDB"));
+    }
     if (!idbPromise) idbPromise = new Promise(function (resolve, reject) {
-      var req = indexedDB.open("workhours-db", 1);
-      req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
+      var req = indexedDB.open("workhours-db", 2);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        if (!db.objectStoreNames.contains("photos"))
+          db.createObjectStore("photos");
+      };
+      req.onsuccess = function () { idbAvailable = true; resolve(req.result); };
+      req.onerror = function () { idbAvailable = false; reject(req.error); };
     });
     return idbPromise;
+  }
+  function flushPhotos() {
+    if (!photoClearAll && !Object.keys(photoQueue).length) return;
+    var queue = photoQueue, clearAll = photoClearAll;
+    photoQueue = {}; photoClearAll = false;
+    idb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction("photos", "readwrite");
+        var store = tx.objectStore("photos");
+        if (clearAll) store.clear();
+        Object.keys(queue).forEach(function (k) {
+          if (queue[k]) store.put(queue[k], k); else store.delete(k);
+        });
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error); };
+      });
+    }).catch(function () {
+      idbAvailable = false;
+      if (!photoFallbackTried) { photoFallbackTried = true; save(); }
+      else showPunchNotes(["photoSaveFailed"]);
+    });
+  }
+  /* Rehydrate marker photos from IndexedDB after load/restore. A
+     shift that already holds a data URL (localStorage fallback or a
+     just-restored backup) is never overwritten by an older copy. */
+  function loadPhotosFromIdb() {
+    idb().then(function (db) {
+      return new Promise(function (resolve) {
+        var out = {};
+        var req = db.transaction("photos", "readonly")
+                    .objectStore("photos").openCursor();
+        req.onsuccess = function () {
+          var cur = req.result;
+          if (cur) { out[cur.key] = cur.value; cur.continue(); }
+          else resolve(out);
+        };
+        req.onerror = function () { resolve(out); };
+      });
+    }).then(function (map) {
+      var changed = false;
+      state.shifts.forEach(function (sh) {
+        ["inPhoto", "outPhoto"].forEach(function (f) {
+          var v = map[photoKey(sh.id, f)];
+          if (sh[f] === PHOTO_MARKER && isPhotoDataUrl(v)) {
+            sh[f] = v; changed = true;
+          }
+        });
+      });
+      if (changed) render();
+    }).catch(function () {});
   }
   function mirrorSave(json, ts) {
     idb().then(function (db) {
@@ -1019,12 +1310,24 @@ if (typeof document !== "undefined") (function () {
   }
   function save() {
     state.meta.savedAt = Date.now();
-    var json = JSON.stringify(state);
+    var keepPhotos = idbAvailable === false;
+    var json = JSON.stringify(stateForLocalStorage(state, keepPhotos));
     try {
       localStorage.setItem(KEY, json);
       if (localStorage.getItem(KEY) !== json) throw new Error("storage verify failed");
-    } catch (e) { /* IndexedDB mirror below is the second copy */ }
+    } catch (e) {
+      if (keepPhotos) {
+        /* localStorage quota hit with photos inline: keep the punch
+           and everything else, drop photos from storage, say so. */
+        try {
+          json = JSON.stringify(stateForLocalStorage(state, false));
+          localStorage.setItem(KEY, json);
+          showPunchNotes(["photoSaveFailed"]);
+        } catch (e2) { /* IndexedDB mirror below is the second copy */ }
+      }
+    }
     mirrorSave(json, state.meta.savedAt);
+    if (!keepPhotos) flushPhotos();
   }
   /* If localStorage was cleared but the IndexedDB mirror survived (or is
      newer), restore from the mirror so a clock-in is not lost. */
@@ -1042,6 +1345,7 @@ if (typeof document !== "undefined") (function () {
       if (!s) return;
       state = s; editingId = null; editingSaleId = null;
       save(); syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
+      loadPhotosFromIdb();
     }).catch(function () {});
   }
   function $(id) { return document.getElementById(id); }
@@ -1088,7 +1392,9 @@ if (typeof document !== "undefined") (function () {
     lblDate:"dateWord", lblIn:"inTime", lblOut:"outTime", settingsTitle:"settingsTitle",
     lblRate:"hourlyRate", lblPercent:"commissionPercent",
     lblTaxRate:"taxRate", lblAnchor:"anchor", lblWeekStart:"weekStart",
-    optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings"
+    optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings",
+    lblPhotoOnPunch:"photoOnPunch", lblLocationOnPunch:"locationOnPunch",
+    punchCaptureHint:"punchCaptureHint", photoOverlayClose:"closeWord"
   };
   function applyLang() {
     var l = lang(), rtl = l === "fa";
@@ -1120,6 +1426,7 @@ if (typeof document !== "undefined") (function () {
     $("cancelEditBtn").textContent = t("cancelEdit");
     $("lastBackupLabel").textContent = state.meta.lastBackupAt
       ? t("lastBackup") + " " + state.meta.lastBackupAt : t("neverBackup");
+    renderPunchNotes();
   }
   function setLang(l) {
     state.settings.lang = l; save(); applyLang(); render(); updateSalePreview();
@@ -1202,6 +1509,40 @@ if (typeof document !== "undefined") (function () {
     }
     return periodRange(periodType, periodOffset, state.settings, new Date());
   }
+  function punchItemHtml(labelKey, photo, loc, shiftId, kind) {
+    var hasPhoto = isPhotoDataUrl(photo), l = sanitizeLoc(loc);
+    if (!hasPhoto && !l) return "";
+    var html = "<div class='punchItem'><div class='punchLabel'>" +
+      esc(t(labelKey)) + "</div>";
+    if (hasPhoto)
+      html += "<img class='punchThumb' data-photo='" + esc(shiftId) + ":" +
+        kind + "' src='" + esc(photo) + "' alt='" + esc(t(labelKey)) + "'>";
+    if (l) {
+      html += "<div class='punchCoords'>" + esc(t("locationWord")) + ": " +
+        l.lat.toFixed(6) + ", " + l.lng.toFixed(6) +
+        (l.acc != null ? " (" + esc(t("accuracyWord")) + " \u00b1" +
+                         Math.round(l.acc) + " " + esc(t("metersWord")) + ")"
+                       : "") + "</div>" +
+        "<a class='mapLink' target='_blank' rel='noopener' href='" +
+        esc(osmUrl(l)) + "'>" + esc(t("viewOnMap")) + "</a>";
+    }
+    return html + "</div>";
+  }
+  function punchMetaHtml(sh) {
+    var items = punchItemHtml("photoIn", sh.inPhoto, sh.inLoc, sh.id, "in") +
+                punchItemHtml("photoOut", sh.outPhoto, sh.outLoc, sh.id, "out");
+    if (!items) return "";
+    return "<tr class='shiftMeta'><td colspan='6'><div class='punchMeta'>" +
+           items + "</div></td></tr>";
+  }
+  function openPhotoOverlay(sh, kind) {
+    var src = kind === "out" ? sh.outPhoto : sh.inPhoto;
+    if (!isPhotoDataUrl(src)) return;
+    var img = $("photoOverlayImg");
+    img.src = src;
+    img.alt = t(kind === "out" ? "photoOut" : "photoIn");
+    $("photoOverlay").className = "on";
+  }
   function renderReport(now) {
     var range = currentReportRange();
     $("rangeRow").style.display = periodType === "range" ? "flex" : "none";
@@ -1255,6 +1596,7 @@ if (typeof document !== "undefined") (function () {
         esc(t("edit")) + "</button>" +
         "<button type='button' class='del' data-del='" + sh.id + "'>" +
         esc(t("del")) + "</button></td></tr>";
+      html += punchMetaHtml(sh);
     });
     dayRow();
     html += "</table>";
@@ -1265,9 +1607,19 @@ if (typeof document !== "undefined") (function () {
     Array.prototype.forEach.call($("detail").querySelectorAll("[data-del]"), function (b) {
       b.onclick = function () {
         if (!confirm(t("confirmDeleteShift"))) return;
+        queuePhotoDelete(b.getAttribute("data-del"));
         state.shifts = state.shifts.filter(function (s) {
           return s.id !== b.getAttribute("data-del"); });
         save(); render();
+      };
+    });
+    Array.prototype.forEach.call($("detail").querySelectorAll("[data-photo]"), function (img) {
+      img.onclick = function () {
+        var parts = img.getAttribute("data-photo").split(":");
+        var kind = parts.pop(), id = parts.join(":");
+        var sh = null;
+        state.shifts.forEach(function (x) { if (x.id === id) sh = x; });
+        if (sh) openPhotoOverlay(sh, kind);
       };
     });
   }
@@ -1288,7 +1640,6 @@ if (typeof document !== "undefined") (function () {
     var totals = salesTotals(salesInRange(state.sales, range),
                              pct(), baseMode(), taxRate());
     var ded = deductionsTotalInRange(state.deductions, range);
-    var add = additionsTotalInRange(state.additions, range);
     var add = additionsTotalInRange(state.additions, range);
     var netKey = periodType === "range" ? "netRange"
                : periodType === "month" ? "netMonth" : "netPay";
@@ -1543,11 +1894,188 @@ if (typeof document !== "undefined") (function () {
     save(); render();
   };
 
+  /* Punch capture (v3.0): the tap time is recorded and saved first,
+     never blocked. Then, if enabled, the camera opens (file input
+     with capture, works on Android and iOS Safari); after the photo
+     is taken the location is requested, and the date/time/label/
+     coordinates are stamped onto the photo before it is stored.
+     Cancelling the camera or denying location keeps the punch and
+     shows a small note. */
+  var pendingPhoto = null, punchNoteKeys = [];
+  function renderPunchNotes() {
+    var el = $("punchNote");
+    if (el) el.textContent = punchNoteKeys.map(function (k) {
+      return t(k); }).join(" ");
+  }
+  function showPunchNotes(keys) {
+    (keys || []).forEach(function (k) {
+      if (punchNoteKeys.indexOf(k) < 0) punchNoteKeys.push(k);
+    });
+    renderPunchNotes();
+  }
+  function clearPunchNotes() { punchNoteKeys = []; renderPunchNotes(); }
+  function findShift(id) {
+    var found = null;
+    state.shifts.forEach(function (x) { if (x.id === id) found = x; });
+    return found;
+  }
+  function capturePunchLocation(cb) {
+    if (!state.settings.locationOnPunch) { cb(null, false); return; }
+    if (!navigator.geolocation) { cb(null, true); return; }
+    var done = false;
+    function finish(loc, err) {
+      if (done) return; done = true; cb(loc, err);
+    }
+    try {
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          var loc = locFromPosition(pos);
+          finish(loc, !loc);
+        },
+        function () { finish(null, true); },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
+    } catch (e) { finish(null, true); }
+  }
+  function attachLocationOnly(shiftId, kind) {
+    capturePunchLocation(function (loc, err) {
+      var sh = findShift(shiftId);
+      if (!sh) return;
+      showPunchNotes(applyPunchCapture(sh, kind,
+        err ? { locError: true } : { loc: loc }));
+      save(); render();
+    });
+  }
+  function drawStamp(ctx, w, h, kind, punchMs, loc) {
+    var layout = stampLayout(w, h);
+    var txt = stampText(kind, punchMs, loc, lang());
+    var rtl = lang() === "fa";
+    var y = h - layout.bandH;
+    ctx.fillStyle = "rgba(0,0,0,0.80)";
+    ctx.fillRect(0, y, w, layout.bandH);
+    ctx.fillStyle = "#0e7c86";
+    ctx.fillRect(0, y, w, Math.max(4, Math.round(layout.fontPx * 0.09)));
+    ctx.fillStyle = "#ffffff";
+    ctx.textBaseline = "middle";
+    function drawLine(text, fontPx, cy, dir) {
+      var size = fontPx;
+      ctx.font = "bold " + size + "px Tahoma, Arial, sans-serif";
+      while (size > 16 &&
+             ctx.measureText(text).width > w - layout.pad * 2) {
+        size -= 2;
+        ctx.font = "bold " + size + "px Tahoma, Arial, sans-serif";
+      }
+      ctx.direction = dir;
+      ctx.textAlign = rtl ? "right" : "left";
+      ctx.fillText(text, rtl ? w - layout.pad : layout.pad, cy);
+    }
+    drawLine(txt.line1, layout.fontPx,
+             y + layout.pad * 0.7 + layout.fontPx * 0.65,
+             rtl ? "rtl" : "ltr");
+    drawLine(txt.line2, layout.font2Px,
+             y + layout.bandH - layout.pad * 0.7 - layout.font2Px * 0.65,
+             txt.hasLocation ? "ltr" : (rtl ? "rtl" : "ltr"));
+  }
+  function stampAndCompressPhoto(file, kind, punchMs, loc) {
+    return new Promise(function (resolve, reject) {
+      var url;
+      try { url = URL.createObjectURL(file); }
+      catch (e) { reject(e); return; }
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var scale = Math.min(1, 1024 / Math.max(img.naturalWidth,
+                                                  img.naturalHeight));
+          var w = Math.max(1, Math.round(img.naturalWidth * scale));
+          var h = Math.max(1, Math.round(img.naturalHeight * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          drawStamp(ctx, w, h, kind, punchMs, loc);
+          resolve(canvas.toDataURL("image/jpeg", 0.7));
+        } catch (e) { reject(e); }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("image load failed"));
+      };
+      img.src = url;
+    });
+  }
+  function finishPendingPhotoCancel() {
+    if (!pendingPhoto) return;
+    var p = pendingPhoto; pendingPhoto = null;
+    showPunchNotes(["photoCancelled"]);
+    attachLocationOnly(p.shiftId, p.kind);
+  }
+  $("punchPhotoInput").addEventListener("change", function () {
+    var p = pendingPhoto;
+    if (!p) return;
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) { finishPendingPhotoCancel(); return; }
+    pendingPhoto = null;
+    /* Location after the photo, so the stamp can carry it and the
+       8s location timeout is not spent inside the camera. */
+    capturePunchLocation(function (loc, locErr) {
+      stampAndCompressPhoto(file, p.kind, p.punchMs, loc)
+        .then(function (dataUrl) {
+          var sh = findShift(p.shiftId);
+          if (!sh) return;
+          var result = { photo: dataUrl };
+          if (locErr) result.locError = true;
+          else if (loc) result.loc = loc;
+          showPunchNotes(applyPunchCapture(sh, p.kind, result));
+          queuePhoto(sh, p.kind === "out" ? "outPhoto" : "inPhoto");
+          save(); render();
+        })
+        .catch(function () {
+          var sh = findShift(p.shiftId);
+          if (!sh) return;
+          var result = { photoError: "unavailable" };
+          if (locErr) result.locError = true;
+          else if (loc) result.loc = loc;
+          showPunchNotes(applyPunchCapture(sh, p.kind, result));
+          save(); render();
+        });
+    });
+  });
+  $("punchPhotoInput").addEventListener("cancel", finishPendingPhotoCancel);
+  /* Older browsers without the input cancel event: returning focus
+     with no file chosen counts as cancelling the camera. */
+  window.addEventListener("focus", function () {
+    var p = pendingPhoto;
+    if (!p) return;
+    setTimeout(function () {
+      if (pendingPhoto === p && !$("punchPhotoInput").files.length)
+        finishPendingPhotoCancel();
+    }, 1000);
+  });
+  function triggerPunchPhoto(shiftId, kind, punchMs) {
+    pendingPhoto = { shiftId: shiftId, kind: kind, punchMs: punchMs };
+    var input = $("punchPhotoInput");
+    input.value = "";
+    try { input.click(); }
+    catch (e) {
+      pendingPhoto = null;
+      showPunchNotes(["photoUnavailable"]);
+      attachLocationOnly(shiftId, kind);
+    }
+  }
   $("clockBtn").onclick = function () {
-    var open = openShift();
-    if (open) { open.out = Date.now(); }
-    else state.shifts.push({ id: newId("s"), in: Date.now(), out: null });
-    save(); render();
+    var now = Date.now();
+    var open = openShift(), shift, kind;
+    if (open) { open.out = now; shift = open; kind = "out"; }
+    else {
+      shift = { id: newId("s"), in: now, out: null };
+      state.shifts.push(shift); kind = "in";
+    }
+    save(); render(); clearPunchNotes();
+    if (state.settings.photoOnPunch)
+      triggerPunchPhoto(shift.id, kind, now);
+    else if (state.settings.locationOnPunch)
+      attachLocationOnly(shift.id, kind);
   };
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
     b.onclick = function () {
@@ -1632,6 +2160,7 @@ if (typeof document !== "undefined") (function () {
     var sales = salesInRange(state.sales, range);
     var totals = salesTotals(sales, pct(), baseMode(), taxRate());
     var ded = deductionsTotalInRange(state.deductions, range);
+    var add = additionsTotalInRange(state.additions, range);
     rows.push([]);
     rows.push([t("salaryTitle")]);
     rows.push([t("totalHours"), "", "", "", fmtDuration(mins),
@@ -1712,13 +2241,16 @@ if (typeof document !== "undefined") (function () {
   function backupPayload() {
     var now = new Date();
     var stamp = dateStr(now) + " " + timeStr(now.getTime());
+    var built = makeBackupText(state, stamp);
     return { stamp: stamp,
              name: backupFileName(now),
-             text: JSON.stringify(makeBackup(state, stamp), null, 2) };
+             text: built.text,
+             photosExcluded: built.photosExcluded };
   }
   function markBackupSaved(p) {
     state.meta.lastBackupAt = p.stamp; save(); applyLang();
-    backupStatus(t("backupSaved") + " " + p.name, false);
+    backupStatus(t("backupSaved") + " " + p.name +
+      (p.photosExcluded ? " " + t("backupPhotosExcluded") : ""), false);
   }
   function backupError(e) {
     var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
@@ -1735,7 +2267,8 @@ if (typeof document !== "undefined") (function () {
   function directBackupDownload(p) {
     download(p.name, p.text, "application/json");
     state.meta.lastBackupAt = p.stamp; save(); applyLang();
-    backupStatus(t("backupDownloadStarted") + " " + p.name, false);
+    backupStatus(t("backupDownloadStarted") + " " + p.name +
+      (p.photosExcluded ? " " + t("backupPhotosExcluded") : ""), false);
   }
   $("backupBtn").onclick = function () {
     /* v2.1: Take backup ALWAYS does the normal v1.8 save (folder/name
@@ -1878,6 +2411,9 @@ if (typeof document !== "undefined") (function () {
         if (!s) throw new Error("bad");
         if (!confirm(t("confirmImport"))) return;
         state = s; editingId = null; editingSaleId = null;
+        /* Restored photos replace the stored ones; a backup without
+           photos clears them so old photos cannot reattach. */
+        photoClearAll = true; photoQueue = {}; queueAllPhotos();
         save(); syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
         alert(t("importDone"));
       } catch (e) { alert(t("importBad")); }
@@ -1897,6 +2433,9 @@ if (typeof document !== "undefined") (function () {
     $("rateInput").value = state.settings.hourlyRate || "";
     $("percentInput").value = state.settings.commissionPercent || "";
     $("taxRateInput").value = taxRate();
+    $("photoOnPunchInput").checked = state.settings.photoOnPunch !== false;
+    $("locationOnPunchInput").checked =
+      state.settings.locationOnPunch !== false;
   }
   function readNonNegative(id, errKey) {
     var v = $(id).value;
@@ -1915,12 +2454,28 @@ if (typeof document !== "undefined") (function () {
     state.settings.hourlyRate = Math.round(r * 100) / 100;
     state.settings.commissionPercent = p;
     state.settings.taxRate = tx;
+    state.settings.photoOnPunch = $("photoOnPunchInput").checked;
+    state.settings.locationOnPunch = $("locationOnPunchInput").checked;
     save(); periodOffset = 0; render(); updateSalePreview();
     alert(t("settingsSaved"));
   };
 
+  /* Toggles persist immediately, not only on Save settings. */
+  $("photoOnPunchInput").onchange = function () {
+    state.settings.photoOnPunch = this.checked; save();
+  };
+  $("locationOnPunchInput").onchange = function () {
+    state.settings.locationOnPunch = this.checked; save();
+  };
+  $("photoOverlay").onclick = function () {
+    this.className = "";
+    $("photoOverlayImg").removeAttribute("src");
+  };
   syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
   showView("home");
+  /* Photos held inline (localStorage fallback / restored backup)
+     are written through to IndexedDB; marker photos are loaded. */
+  queueAllPhotos(); flushPhotos(); loadPhotosFromIdb();
   recoverFromMirror();
   if (navigator.storage && navigator.storage.persist)
     navigator.storage.persist().catch(function () {});
