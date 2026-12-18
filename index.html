@@ -193,7 +193,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.7</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.8</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -308,6 +308,7 @@
   </div>
   <button type="button" class="btn alt" id="csvBtn">Excel (CSV) export of this report</button>
   <button type="button" class="btn alt" id="xlsxBtn">Excel (.xlsx) export of this report</button>
+  <div class="backupStatus" id="exportStatus" role="alert"></div>
 </div>
 
 <div class="card" id="dedCard">
@@ -434,7 +435,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 3.7", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 3.8", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -527,7 +528,7 @@ fa: {
   langNameFa:"فارسی", langNameEn:"انگلیسی", langNameTr:"ترکی"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 3.7", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 3.8", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -620,7 +621,7 @@ en: {
   langNameFa:"Persian", langNameEn:"English", langNameTr:"Turkish"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.7", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.8", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -1319,7 +1320,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "3.7";
+var APP_VERSION = "3.8";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -2497,12 +2498,22 @@ if (typeof document !== "undefined") (function () {
      context; cancelling the picker saves nothing and does not fall
      back. Browsers without a picker (iPhone Safari) download
      directly to Downloads, exactly like the backup fallback. No
-     extra confirm dialog: the picker itself is the choice. */
+     extra confirm dialog: the picker itself is the choice.
+     v3.8 (Davoud: «پیغام ذخیره نشد رو میگم»): saved / cancelled /
+     failed messages are inline under the export buttons, exactly
+     like the backup message, never a browser alert needing OK. */
+  function exportStatus(msg, isErr) {
+    var el = $("exportStatus");
+    el.textContent = msg;
+    el.className = "backupStatus " + (isErr ? "err" : "ok");
+  }
   function saveExportWithPicker(name, mime, ext, description, makeBlob) {
+    $("exportStatus").textContent = "";
+    $("exportStatus").className = "backupStatus";
     function fallbackDownload() {
       var blob = makeBlob();
       downloadBlob(blob, name);
-      alert(t("exportSaved") + " " + name);
+      exportStatus(t("exportSaved") + " " + name, false);
     }
     if (window.isSecureContext && window.self === window.top &&
         typeof window.showSaveFilePicker === "function") {
@@ -2515,7 +2526,7 @@ if (typeof document !== "undefined") (function () {
         });
       } catch (e) {
         try { fallbackDownload(); }
-        catch (e2) { alert(t("exportFailed") + " " + (e2 && e2.message || e2)); }
+        catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true); }
         return;
       }
       pickerPromise.then(async function (handle) {
@@ -2523,21 +2534,21 @@ if (typeof document !== "undefined") (function () {
           var writable = await handle.createWritable();
           await writable.write(makeBlob());
           await writable.close();
-          alert(t("exportSaved") + " " + (handle.name || name));
+          exportStatus(t("exportSaved") + " " + (handle.name || name), false);
         } catch (e) {
-          if (e && e.name === "AbortError") { alert(t("exportCancelled")); return; }
+          if (e && e.name === "AbortError") { exportStatus(t("exportCancelled"), true); return; }
           try { fallbackDownload(); }
-          catch (e2) { alert(t("exportFailed") + " " + (e2 && e2.message || e2)); }
+          catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true); }
         }
       }, function (e) {
-        if (e && e.name === "AbortError") { alert(t("exportCancelled")); return; }
+        if (e && e.name === "AbortError") { exportStatus(t("exportCancelled"), true); return; }
         try { fallbackDownload(); }
-        catch (e2) { alert(t("exportFailed") + " " + (e2 && e2.message || e2)); }
+        catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true); }
       });
       return;
     }
     try { fallbackDownload(); }
-    catch (e) { alert(t("exportFailed") + " " + (e && e.message || e)); }
+    catch (e) { exportStatus(t("exportFailed") + " " + (e && e.message || e), true); }
   }
   function download(name, text, type) {
     var blob = new Blob([text], { type: type });
@@ -2774,7 +2785,7 @@ if (typeof document !== "undefined") (function () {
      by the mailto paths. */
   async function emailBackup() {
     var email = $("backupEmail").value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert(t("enterEmail")); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { backupStatus(t("enterEmail"), true); return; }
     clearBackupStatus();
     var p = backupPayload();
     async function tryShare(name, type, text) {
@@ -2841,8 +2852,8 @@ if (typeof document !== "undefined") (function () {
            photos clears them so old photos cannot reattach. */
         photoClearAll = true; photoQueue = {}; queueAllPhotos();
         save(); syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
-        alert(t("importDone"));
-      } catch (e) { alert(t("importBad")); }
+        backupStatus(t("importDone"), false);
+      } catch (e) { backupStatus(t("importBad"), true); }
       $("importFile").value = "";
     };
     reader.onerror = function () {
