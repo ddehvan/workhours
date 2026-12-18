@@ -62,14 +62,17 @@
   #periodTotal b { font-size: 26px; color: #0b5560; }
   #periodTotal .amount { display: block; font-size: 20px; margin-top: 2px; }
   #periodTotal .amount b { color: #159947; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+  #detail { overflow-x: hidden; }
+  th, td { overflow-wrap: break-word; }
   th, td { padding: 8px 3px; text-align: center; border-bottom: 1px solid #e3eef0;
            font-variant-numeric: tabular-nums; }
   th { color: #3d6470; font-size: 14px; }
   tr.dayTotal td { background: #eef8f9; font-weight: bold; color: #0b5560; }
+  .rowBtns { width: 74px; }
   .rowBtns button {
-    font-family: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 10px;
-    padding: 7px 10px; margin: 2px; background: #d7eef2; color: #0b5560;
+    display: block; width: 100%; font-family: inherit; font-size: 13px; cursor: pointer; border: 0; border-radius: 10px;
+    padding: 6px 2px; margin: 2px 0; background: #d7eef2; color: #0b5560; white-space: nowrap;
   }
   .rowBtns .del { background: #ffe3e3; color: #a61e1e; }
   .empty { text-align: center; color: #3d6470; padding: 18px 0; }
@@ -111,7 +114,14 @@
   .dedRow button.del, .saleRow button.del { background: #ffe3e3; color: #a61e1e; }
   .saleHead { display: flex; justify-content: space-between; gap: 8px; font-weight: bold; color: #0b5560; }
   .saleMeta { color: #3d6470; font-size: 14px; }
-  .sumLine { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; padding: 4px 2px; }
+  .sumLine { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 16.5px; padding: 4px 2px; }
+  .sumLine > span:first-child { flex: 1 1 auto; min-width: 0; }
+  .sumLine > span:last-child { flex: none; white-space: nowrap; }
+  .addRow { display: flex; align-items: center; gap: 8px; font-size: 16px; padding: 10px 2px; border-bottom: 1px solid #e3eef0; }
+  .addRow .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .addRow .a { font-weight: bold; color: #14632f; white-space: nowrap; }
+  .addRow button { font-family: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 10px; padding: 7px 10px; margin: 2px; background: #d7eef2; color: #0b5560; flex: none; }
+  .addRow button.del { background: #ffe3e3; color: #a61e1e; }
   .sumLine.net { font-weight: bold; font-size: 20px; color: #0b5560;
                  border-top: 2px solid #bcd9de; margin-top: 6px; padding-top: 10px; }
   .sumBox { background: #eef8f9; border-radius: 14px; padding: 10px 12px; margin-top: 12px; }
@@ -121,7 +131,7 @@
                   font-size: 15px; overflow-wrap: anywhere; }
   .backupStatus.ok { display: block; background: #e6f7ec; color: #14632f; }
   .backupStatus.err { display: block; background: #ffe9e9; color: #8f1d1d; }
-  /* Bottom menu (v2.0): one view at a time, light bar fixed to the
+  /* Bottom menu (v2.1): one view at a time, light bar fixed to the
      bottom of the phone screen, above the safe-area inset. */
   .view { display: none; }
   .view.on { display: block; }
@@ -138,7 +148,7 @@
     font-family: inherit; font-size: 13px; font-weight: bold; line-height: 1.25;
     border: 0; border-radius: 14px; background: transparent; color: #5b7d86;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    padding: 6px 2px;
+    padding: 6px 1px; overflow-wrap: anywhere;
   }
   .bottomNav button svg {
     width: 25px; height: 25px; flex: none; fill: none;
@@ -160,7 +170,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 2.0</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 2.1</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -186,12 +196,9 @@
     <div class="hint" id="saleFormHint"></div>
     <div class="two">
       <div><label for="saleInvoice" id="lblInvoice">شماره فاکتور</label><input type="text" id="saleInvoice"></div>
-      <div><label for="saleDate" id="lblSaleDate">تاریخ فروش</label><input type="date" id="saleDate"></div>
+      <div><label for="saleDate" id="lblSaleDate">تاریخ فروش</label><input type="text" id="saleDate" inputmode="numeric" placeholder="YYYY-MM-DD" dir="ltr" autocomplete="off"></div>
     </div>
-    <div class="two">
-      <div><label for="saleAmount" id="lblSaleAmount">مبلغ فروش با تکس (دلار)</label><input type="number" id="saleAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-      <div><label for="saleDelivery" id="lblDelivery">دلیوری (دلار)</label><input type="number" id="saleDelivery" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-    </div>
+    <div><label for="saleAmount" id="lblSaleAmount">مبلغ فروش با تکس (دلار)</label><input type="number" id="saleAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
     <label class="checkRow">
       <input type="checkbox" id="saleCash">
       <span id="lblCash">فروش نقدی است، تکس گرفته نشده</span>
@@ -206,7 +213,7 @@
   <h2 id="formTitle">افزودن دستی ساعت</h2>
   <div class="hint" id="manualHint"></div>
   <label for="fDate" id="lblDate">تاریخ</label>
-  <input type="date" id="fDate">
+  <input type="text" id="fDate" inputmode="numeric" placeholder="YYYY-MM-DD" dir="ltr" autocomplete="off">
   <div class="two">
     <div><label for="fIn" id="lblIn">ساعت ورود</label><input type="time" id="fIn"></div>
     <div><label for="fOut" id="lblOut">ساعت خروج</label><input type="time" id="fOut"></div>
@@ -229,6 +236,20 @@
     <button type="button" class="btn" id="addDedBtn">افزودن کسر</button>
 </div>
 
+<div class="card" id="addAddCard">
+    <h2 id="addAddTitle">افزودن اضافات</h2>
+    <div class="hint" id="addAddHint"></div>
+    <div class="two">
+      <div><label for="addTitle" id="lblAddTitle">عنوان اضافات</label><input type="text" id="addTitle"></div>
+      <div><label for="addAmount" id="lblAddAmount">مبلغ (دلار)</label><input type="number" id="addAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    </div>
+    <label class="checkRow">
+      <input type="checkbox" id="addRecurring">
+      <span id="lblAddRecurring">هر ماه تکرار شود</span>
+    </label>
+    <button type="button" class="btn" id="addAddBtn">افزودن اضافات</button>
+</div>
+
 </section>
 
 <section class="view" id="view-report">
@@ -241,8 +262,8 @@
     <button type="button" data-period="month" id="tabMonth">ماه</button>
   </div>
   <div class="two" id="rangeRow" style="display:flex">
-    <div><label for="rangeFrom" id="lblFrom">از تاریخ</label><input type="date" id="rangeFrom"></div>
-    <div><label for="rangeTo" id="lblTo">تا تاریخ</label><input type="date" id="rangeTo"></div>
+    <div><label for="rangeFrom" id="lblFrom">از تاریخ</label><input type="text" id="rangeFrom" inputmode="numeric" placeholder="YYYY-MM-DD" dir="ltr" autocomplete="off"></div>
+    <div><label for="rangeTo" id="lblTo">تا تاریخ</label><input type="text" id="rangeTo" inputmode="numeric" placeholder="YYYY-MM-DD" dir="ltr" autocomplete="off"></div>
   </div>
   <div class="periodNav">
     <button type="button" id="prevPeriod" style="display:none">‹</button>
@@ -267,6 +288,11 @@
 <div class="card" id="dedCard">
     <h2 id="dedTitleH">کسورات این ماه</h2>
     <div id="dedList"></div>
+</div>
+
+<div class="card" id="addCard">
+    <h2 id="addTitleH">اضافات این ماه</h2>
+    <div id="addList"></div>
 </div>
 
 </section>
@@ -300,15 +326,10 @@
     <input type="number" id="rateInput" min="0" step="0.01" inputmode="decimal" placeholder="25">
     <label for="percentInput" id="lblPercent">درصد پورسانت</label>
     <input type="number" id="percentInput" min="0" step="0.01" inputmode="decimal" placeholder="5">
-    <label for="commissionBaseSelect" id="lblCommissionBase">پورسانت روی چه مبلغی حساب شود؟</label>
-    <select id="commissionBaseSelect">
-      <option value="preTax" id="optBasePreTax">مبلغ قبل از تکس، بدون دلیوری</option>
-      <option value="invoiceTotal" id="optBaseInvoice">کل فاکتور با تکس و دلیوری</option>
-    </select>
     <label for="taxRateInput" id="lblTaxRate">نرخ تکس (درصد، HST انتاریو ۱۳٪)</label>
     <input type="number" id="taxRateInput" min="0" step="0.01" inputmode="decimal" placeholder="13">
     <label for="anchorInput" id="lblAnchor">تاریخ شروع دوره‌ی دو هفته‌ای</label>
-    <input type="date" id="anchorInput">
+    <input type="text" id="anchorInput" inputmode="numeric" placeholder="YYYY-MM-DD" dir="ltr" autocomplete="off">
     <label for="weekStartSelect" id="lblWeekStart">روز شروع هفته</label>
     <select id="weekStartSelect">
       <option value="6" id="optSat">شنبه</option>
@@ -351,12 +372,12 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 2.0", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 2.1", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و اگر اشتراک اصلاً ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات، اضافات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و اگر اشتراک اصلاً ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   emailBackupShareText:"فایل پشتیبان ساعت کاری پیوست است:",
   emailBackupBody:"فایل پشتیبان ساعت کاری را از پوشه‌ی Downloads به این ایمیل پیوست کنید:",
@@ -376,18 +397,16 @@ fa: {
   colDuration:"مدت", colAmount:"مبلغ", dayTotal:"مجموع روز", workingNow:"در حال کار",
   nextDay:"روز بعد", edit:"ویرایش", del:"حذف", confirmDeleteShift:"این ثبت حذف شود؟",
   salesTitle:"فروش این ماه", salesTitleRange:"فروش‌های این بازه",
-  salesHint:"اگر نقدی بدهند تکس نمی‌گیرند: تیک نقدی را بزنید تا تکس صفر و پورسانت روی کل مبلغ فروش، بدون دلیوری، حساب شود. بدون تیک نقدی فروش کارتی و مبلغ تکس اینکلود است. جمع فاکتور = مبلغ فروش + دلیوری.",
+  salesHint:"اگر نقدی بدهند تکس نمی‌گیرند: تیک نقدی را بزنید تا تکس صفر و پورسانت روی کل مبلغ فروش حساب شود. بدون تیک نقدی فروش کارتی و مبلغ تکس اینکلود است و پورسانت روی مبلغ بدون تکس حساب می‌شود.",
   noSales:"فروشی برای این ماه ثبت نشده", addSale:"افزودن فروش", editSale:"ویرایش فروش",
-  invoice:"شماره فاکتور", saleDate:"تاریخ فروش", saleAmountTaxIncl:"مبلغ فروش با تکس (دلار)",
-  delivery:"دلیوری (دلار)",  cashSale:"فروش نقدی است، تکس گرفته نشده",
+  invoice:"شماره فاکتور", saleDate:"تاریخ فروش", saleAmountTaxIncl:"مبلغ فروش با تکس (دلار)",  cashSale:"فروش نقدی است، تکس گرفته نشده",
   saleAmountCash:"مبلغ فروش نقدی، بدون تکس (دلار)",
   cashTag:"نقدی، بدون تکس", cardTag:"کارتی، تکس اینکلود",
   cancelSaleEdit:"انصراف از ویرایش فروش", invoiceNo:"فاکتور", noInvoice:"بدون شماره فاکتور",
   taxPortion:"تکس", invoiceTotal:"جمع فاکتور",
   commissionWord:"پورسانت", confirmDeleteSale:"این فروش حذف شود؟",
   enterSaleAmount:"مبلغ فروش را درست وارد کنید", enterSaleDate:"تاریخ فروش را وارد کنید",
-  enterDelivery:"مبلغ دلیوری را درست وارد کنید",  salesCount:"تعداد فروش", totalInvoiced:"جمع کل فاکتورها", totalTax:"جمع تکس",
-  totalDelivery:"جمع دلیوری",
+  salesCount:"تعداد فروش", totalInvoiced:"جمع کل فاکتورها", totalTax:"جمع تکس",
   totalCommission:"جمع پورسانت",
   deductionsTitle:"کسورات این ماه", deductionsTitleRange:"کسورات این بازه",
   noDeductions:"کسری برای این ماه ثبت نشده", monthsWord:"ماه",
@@ -396,6 +415,7 @@ fa: {
   addDeduction:"افزودن کسر", confirmDeleteDed:"این کسر حذف شود؟",
   confirmDeleteRecurring:"این کسر ماهانه است و با حذف، از همه ماه‌ها حذف می‌شود. حذف شود؟",
   enterDedTitle:"عنوان کسر را وارد کنید، مثلاً اقساط مبل", enterDedAmount:"مبلغ کسر را درست وارد کنید",
+  additionsTitle:"اضافات این ماه", additionsTitleRange:"اضافات این بازه", noAdditions:"اضافاتی برای این ماه ثبت نشده", addTitle:"عنوان اضافات", addAmount:"مبلغ (دلار)", addTitlePh:"مثلاً پاداش", addRecurring:"هر ماه تکرار شود", addAddition:"افزودن اضافات", confirmDeleteAdd:"این اضافات حذف شود؟", confirmDeleteAddRecurring:"این اضافات ماهانه است و با حذف، از همه ماه‌ها حذف می‌شود. حذف شود؟", enterAddTitle:"عنوان اضافات را وارد کنید", enterAddAmount:"مبلغ اضافات را درست وارد کنید", totalAdditions:"جمع اضافات", addForMonth:"اضافات برای ماه", csvAddition:"اضافات",
   basePay:"مبلغ پایه (ساعت × نرخ ساعتی)", totalDeductions:"جمع کسورات", netMonth:"مبلغ خالص ماه",
   netRange:"مبلغ خالص این بازه",
   salaryTitle:"محاسبات حقوق", totalHours:"مجموع ساعت", salesTotal:"جمع فروش", netPay:"مبلغ خالص",
@@ -406,8 +426,6 @@ fa: {
   saveEdit:"ذخیره ویرایش", cancelEdit:"انصراف از ویرایش",
   enterDateIn:"تاریخ و ساعت ورود را وارد کنید", enterOut:"ساعت خروج را هم وارد کنید",
   settingsTitle:"تنظیمات", hourlyRate:"نرخ ساعتی (دلار)", commissionPercent:"درصد پورسانت",
-  commissionBase:"پورسانت روی چه مبلغی حساب شود؟",
-  basePreTax:"مبلغ قبل از تکس، بدون دلیوری", baseInvoiceTotal:"کل فاکتور با تکس و دلیوری",
   taxRate:"نرخ تکس (درصد، HST انتاریو ۱۳٪)",
   anchor:"تاریخ شروع دوره‌ی دو هفته‌ای (اولین روز یکی از دوره‌ها)", weekStart:"روز شروع هفته",
   saturday:"شنبه", sunday:"یکشنبه", monday:"دوشنبه", saveSettings:"ذخیره تنظیمات",
@@ -417,19 +435,19 @@ fa: {
   importDone:"پشتیبان برگردانده شد", importBad:"این فایل، فایل پشتیبان ساعت کاری نیست؛ فایل workhours-backup را انتخاب کنید. چیزی جایگزین نشد.",
   csvDay:"روز", csvDurationHM:"مدت (ساعت:دقیقه)", csvDurationH:"مدت (ساعت)",
   csvRate:"نرخ ساعتی", csvTotalBase:"مجموع ساعت و مبلغ پایه",
-  csvSaleAmount:"مبلغ فروش با تکس", csvTax:"تکس", csvDelivery:"دلیوری",
+  csvSaleAmount:"مبلغ فروش با تکس", csvTax:"تکس",
   csvInvoiceTotal:"جمع فاکتور", csvInstallment:"اقساطی", csvDown:"پیش‌پرداخت",
  csvCommission:"پورسانت", yesWord:"بله", noWord:"نه",
   csvSaleType:"نوع فروش", csvSaleAmountPlain:"مبلغ فروش",
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 2.0", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 2.1", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), and if sharing is not possible at all, the file downloads quietly and an email opens so you can attach the file yourself.",
+  backupHint:"All data (shifts, sales, deductions, additions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), and if sharing is not possible at all, the file downloads quietly and an email opens so you can attach the file yourself.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   emailBackupShareText:"Work Hours backup file attached:",
   emailBackupBody:"Attach the Work Hours backup file from the Downloads folder to this email:",
@@ -449,18 +467,16 @@ en: {
   colDuration:"Duration", colAmount:"Amount", dayTotal:"Day total", workingNow:"Working now",
   nextDay:"next day", edit:"Edit", del:"Delete", confirmDeleteShift:"Delete this entry?",
   salesTitle:"Sales this month", salesTitleRange:"Sales in this range",
-  salesHint:"Cash sales have no tax charged: tick Cash so tax is zero and commission is on the full sale amount excluding delivery. Without the cash tick it is a card sale and the amount is tax included. Invoice total = sale amount + delivery.",
+  salesHint:"Cash sales have no tax charged: tick Cash so tax is zero and commission is on the full sale amount. Without the cash tick it is a card sale, the amount is tax included, and commission is on the amount before tax.",
   noSales:"No sales recorded for this month", addSale:"Add sale", editSale:"Edit sale",
-  invoice:"Invoice number", saleDate:"Sale date", saleAmountTaxIncl:"Sale amount, tax included ($)",
-  delivery:"Delivery ($)",  cashSale:"Cash sale, no tax charged",
+  invoice:"Invoice number", saleDate:"Sale date", saleAmountTaxIncl:"Sale amount, tax included ($)",  cashSale:"Cash sale, no tax charged",
   saleAmountCash:"Cash sale amount, no tax ($)",
   cashTag:"Cash, no tax", cardTag:"Card, tax included",
   cancelSaleEdit:"Cancel sale edit", invoiceNo:"Invoice", noInvoice:"No invoice number",
   taxPortion:"Tax", invoiceTotal:"Invoice total",
   commissionWord:"Commission", confirmDeleteSale:"Delete this sale?",
   enterSaleAmount:"Enter a valid sale amount", enterSaleDate:"Enter the sale date",
-  enterDelivery:"Enter a valid delivery amount",  salesCount:"Number of sales", totalInvoiced:"Total invoiced", totalTax:"Total tax",
-  totalDelivery:"Total delivery",
+  salesCount:"Number of sales", totalInvoiced:"Total invoiced", totalTax:"Total tax",
   totalCommission:"Total commission",
   deductionsTitle:"Deductions this month", deductionsTitleRange:"Deductions in this range",
   noDeductions:"No deductions recorded for this month", monthsWord:"months",
@@ -469,6 +485,7 @@ en: {
   addDeduction:"Add deduction", confirmDeleteDed:"Delete this deduction?",
   confirmDeleteRecurring:"This is a monthly recurring deduction; deleting it removes it from all months. Delete?",
   enterDedTitle:"Enter a deduction title, e.g. Sofa installments", enterDedAmount:"Enter a valid deduction amount",
+  additionsTitle:"Additions this month", additionsTitleRange:"Additions in this range", noAdditions:"No additions recorded for this month", addTitle:"Addition title", addAmount:"Amount ($)", addTitlePh:"e.g. Bonus", addRecurring:"Repeat every month", addAddition:"Add addition", confirmDeleteAdd:"Delete this addition?", confirmDeleteAddRecurring:"This is a monthly recurring addition; deleting it removes it from all months. Delete?", enterAddTitle:"Enter an addition title", enterAddAmount:"Enter a valid addition amount", totalAdditions:"Total additions", addForMonth:"Addition for month", csvAddition:"Addition",
   basePay:"Base amount (hours × hourly rate)", totalDeductions:"Total deductions", netMonth:"Net amount for the month",
   netRange:"Net amount for this range",
   salaryTitle:"Salary calculation", totalHours:"Total hours", salesTotal:"Sales total", netPay:"Net pay",
@@ -479,8 +496,6 @@ en: {
   saveEdit:"Save edit", cancelEdit:"Cancel edit",
   enterDateIn:"Enter the date and clock-in time", enterOut:"Enter the clock-out time too",
   settingsTitle:"Settings", hourlyRate:"Hourly rate ($)", commissionPercent:"Commission percent",
-  commissionBase:"Commission is calculated on:",
-  basePreTax:"Amount before tax, excluding delivery", baseInvoiceTotal:"Full invoice total incl. tax and delivery",
   taxRate:"Tax rate (%, Ontario HST 13%)",
   anchor:"Two-week period start date (first day of one period)", weekStart:"Week starts on",
   saturday:"Saturday", sunday:"Sunday", monday:"Monday", saveSettings:"Save settings",
@@ -490,19 +505,19 @@ en: {
   importDone:"Backup restored", importBad:"This is not a Work Hours backup file; choose the workhours-backup file. Nothing was replaced.",
   csvDay:"Day", csvDurationHM:"Duration (H:MM)", csvDurationH:"Duration (hours)",
   csvRate:"Hourly rate", csvTotalBase:"Total hours and base amount",
-  csvSaleAmount:"Sale amount tax incl.", csvTax:"Tax", csvDelivery:"Delivery",
+  csvSaleAmount:"Sale amount tax incl.", csvTax:"Tax",
   csvInvoiceTotal:"Invoice total", csvInstallment:"Installment", csvDown:"Down payment",
  csvCommission:"Commission", yesWord:"Yes", noWord:"No",
   csvSaleType:"Sale type", csvSaleAmountPlain:"Sale amount",
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 2.0", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 2.1", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
   backupTitle:"Yedekleme",
-  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), paylaşım hiç mümkün değilse dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
+  backupHint:"Tüm veriler (saatler, satışlar, kesintiler, ekler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), paylaşım hiç mümkün değilse dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
   backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
   emailBackupShareText:"Çalışma Saatleri yedek dosyası ektedir:",
   emailBackupBody:"Çalışma Saatleri yedek dosyasını Downloads klasöründen bu e-postaya ekleyin:",
@@ -522,18 +537,16 @@ tr: {
   colDuration:"Süre", colAmount:"Tutar", dayTotal:"Gün toplamı", workingNow:"Şu an çalışıyor",
   nextDay:"ertesi gün", edit:"Düzenle", del:"Sil", confirmDeleteShift:"Bu kayıt silinsin mi?",
   salesTitle:"Bu ayın satışları", salesTitleRange:"Bu aralıktaki satışlar",
-  salesHint:"Nakit satışlarda vergi alınmaz: Nakit kutusunu işaretleyin, vergi sıfır olur ve komisyon teslimat hariç satış tutarının tamamı üzerinden hesaplanır. Nakit işareti yoksa kartlı satıştır ve tutar vergi dahildir. Fatura toplamı = satış tutarı + teslimat.",
+  salesHint:"Nakit satışlarda vergi alınmaz: Nakit kutusunu işaretleyin, vergi sıfır olur ve komisyon satış tutarının tamamı üzerinden hesaplanır. Nakit işareti yoksa kartlı satıştır, tutar vergi dahildir ve komisyon vergi öncesi tutar üzerinden hesaplanır.",
   noSales:"Bu ay için kayıtlı satış yok", addSale:"Satış ekle", editSale:"Satışı düzenle",
-  invoice:"Fatura numarası", saleDate:"Satış tarihi", saleAmountTaxIncl:"Satış tutarı, vergi dahil ($)",
-  delivery:"Teslimat ($)",  cashSale:"Nakit satış, vergi alınmadı",
+  invoice:"Fatura numarası", saleDate:"Satış tarihi", saleAmountTaxIncl:"Satış tutarı, vergi dahil ($)",  cashSale:"Nakit satış, vergi alınmadı",
   saleAmountCash:"Nakit satış tutarı, vergisiz ($)",
   cashTag:"Nakit, vergisiz", cardTag:"Kart, vergi dahil",
   cancelSaleEdit:"Satış düzenlemesini iptal et", invoiceNo:"Fatura", noInvoice:"Fatura numarası yok",
   taxPortion:"Vergi", invoiceTotal:"Fatura toplamı",
   commissionWord:"Komisyon", confirmDeleteSale:"Bu satış silinsin mi?",
   enterSaleAmount:"Geçerli bir satış tutarı girin", enterSaleDate:"Satış tarihini girin",
-  enterDelivery:"Geçerli bir teslimat tutarı girin",  salesCount:"Satış sayısı", totalInvoiced:"Toplam faturalanan", totalTax:"Toplam vergi",
-  totalDelivery:"Toplam teslimat",
+  salesCount:"Satış sayısı", totalInvoiced:"Toplam faturalanan", totalTax:"Toplam vergi",
   totalCommission:"Toplam komisyon",
   deductionsTitle:"Bu ayın kesintileri", deductionsTitleRange:"Bu aralıktaki kesintiler",
   noDeductions:"Bu ay için kayıtlı kesinti yok", monthsWord:"ay",
@@ -542,6 +555,7 @@ tr: {
   addDeduction:"Kesinti ekle", confirmDeleteDed:"Bu kesinti silinsin mi?",
   confirmDeleteRecurring:"Bu aylık tekrar eden bir kesintidir; silerseniz tüm aylardan kaldırılır. Silinsin mi?",
   enterDedTitle:"Bir kesinti başlığı girin, örn. Koltuk taksitleri", enterDedAmount:"Geçerli bir kesinti tutarı girin",
+  additionsTitle:"Bu ayın ekleri", additionsTitleRange:"Bu aralıktaki ekler", noAdditions:"Bu ay için kayıtlı ek yok", addTitle:"Ek başlığı", addAmount:"Tutar ($)", addTitlePh:"örn. Prim", addRecurring:"Her ay tekrarla", addAddition:"Ek ekle", confirmDeleteAdd:"Bu ek silinsin mi?", confirmDeleteAddRecurring:"Bu aylık tekrar eden bir ektir; silerseniz tüm aylardan kaldırılır. Silinsin mi?", enterAddTitle:"Bir ek başlığı girin", enterAddAmount:"Geçerli bir ek tutarı girin", totalAdditions:"Toplam ekler", addForMonth:"Ek ayı", csvAddition:"Ek",
   basePay:"Temel tutar (saat × saat ücreti)", totalDeductions:"Toplam kesintiler", netMonth:"Ayın net tutarı",
   netRange:"Bu aralığın net tutarı",
   salaryTitle:"Maaş hesabı", totalHours:"Toplam saat", salesTotal:"Satış toplamı", netPay:"Net tutar",
@@ -552,8 +566,6 @@ tr: {
   saveEdit:"Düzenlemeyi kaydet", cancelEdit:"Düzenlemeyi iptal et",
   enterDateIn:"Tarihi ve giriş saatini girin", enterOut:"Çıkış saatini de girin",
   settingsTitle:"Ayarlar", hourlyRate:"Saat ücreti ($)", commissionPercent:"Komisyon yüzdesi",
-  commissionBase:"Komisyon şunun üzerinden hesaplanır:",
-  basePreTax:"Vergi öncesi tutar, teslimat hariç", baseInvoiceTotal:"Vergi ve teslimat dahil fatura toplamı",
   taxRate:"Vergi oranı (%, Ontario HST %13)",
   anchor:"İki haftalık dönem başlangıç tarihi (bir dönemin ilk günü)", weekStart:"Hafta başlangıcı",
   saturday:"Cumartesi", sunday:"Pazar", monday:"Pazartesi", saveSettings:"Ayarları kaydet",
@@ -563,7 +575,7 @@ tr: {
   importDone:"Yedek geri yüklendi", importBad:"Bu bir Çalışma Saatleri yedek dosyası değil; workhours-backup dosyasını seçin. Hiçbir şey değiştirilmedi.",
   csvDay:"Gün", csvDurationHM:"Süre (S:DD)", csvDurationH:"Süre (saat)",
   csvRate:"Saat ücreti", csvTotalBase:"Toplam saat ve temel tutar",
-  csvSaleAmount:"Satış tutarı vergi dahil", csvTax:"Vergi", csvDelivery:"Teslimat",
+  csvSaleAmount:"Satış tutarı vergi dahil", csvTax:"Vergi",
   csvInvoiceTotal:"Fatura toplamı", csvInstallment:"Taksit", csvDown:"Peşinat",
  csvCommission:"Komisyon", yesWord:"Evet", noWord:"Hayır",
   csvSaleType:"Satış türü", csvSaleAmountPlain:"Satış tutarı",
@@ -671,26 +683,36 @@ function deductionsTotalInRange(list, range) {
     return sum + num(r.deduction.amount) * r.times;
   }, 0);
 }
+function isValidDateStr(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ""))) return false;
+  var d = parseDateStr(s);
+  return dateStr(d) === s;
+}
 function customRange(fromS, toS) {
   var from = parseDateStr(fromS), to = parseDateStr(toS);
-  if (to < from) to = from;
+  if (to < from) { var tmp = from; from = to; to = tmp; }
   return { start: from, end: addDays(to, 1) };
+}
+function additionsInRange(list, range) {
+  return deductionsInRange(list, range).map(function (r) {
+    return { addition: r.deduction, times: r.times };
+  });
+}
+function additionsTotalInRange(list, range) {
+  return deductionsTotalInRange(list, range);
 }
 function totalDeductions(list) {
   return (list || []).reduce(function (sum, x) { return sum + num(x.amount); }, 0);
 }
-function monthNet(base, commission, deductionsTotal) {
-  return base + commission - deductionsTotal;
+function monthNet(base, commission, deductionsTotal, additionsTotal) {
+  return base + commission - deductionsTotal + num(additionsTotal);
 }
 /* ---------- sales ----------
-   sale: {id, date:"YYYY-MM-DD", invoice, amountTaxIncl, delivery,
-          cash:bool}
-   Cash (Dec 18 2026): no tax charged, tax portion 0, commission on the
-   full entered amount excl. delivery. Unticked: card sale, amount
-   tax-included, tax extracted. Old sales without cash stay
-   tax-included; legacy installment/downPayment fields in old backups
-   are ignored (removed Dec 18 2026). Invoice total = amount + delivery. */
-function saleTotal(s) { return num(s.amountTaxIncl) + num(s.delivery); }
+   sale: {id, date:"YYYY-MM-DD", invoice, amountTaxIncl, cash:bool}
+   Cash: no tax charged, commission on the full amount. Unticked: card
+   sale, amount tax-included, commission on amount before tax.
+   Legacy fields in old backups are ignored on load. */
+function saleTotal(s) { return num(s.amountTaxIncl); }
 function preTaxAmount(amountTaxIncl, taxRate) {
   var r = parseFloat(taxRate);
   if (!isFinite(r) || r < 0) r = 0;
@@ -709,11 +731,8 @@ function saleTaxPortion(s, taxRate) {
 function saleType(s) {
   return s && s.cash ? "cash" : "card";
 }
-/* Commission base modes: "preTax" (default, before tax excl. delivery;
-   cash sales have no tax so the full amount excl. delivery),
-   "invoiceTotal" (incl. tax and delivery). */
+/* Commission is always on the amount before tax (cash: full amount). */
 function commissionBaseAmount(s, mode, taxRate) {
-  if (mode === "invoiceTotal") return saleTotal(s);
   return salePreTaxAmount(s, taxRate);
 }
 function saleCommission(s, percent, mode, taxRate) {
@@ -725,13 +744,12 @@ function salesInRange(sales, range) {
     .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
 }
 function salesTotals(list, percent, mode, taxRate) {
-  var t = { count: list.length, invoiced: 0, saleTaxIncl: 0, tax: 0, delivery: 0,
+  var t = { count: list.length, invoiced: 0, saleTaxIncl: 0, tax: 0,
             commission: 0 };
   list.forEach(function (s) {
     t.invoiced += saleTotal(s);
     t.saleTaxIncl += num(s.amountTaxIncl);
     t.tax += saleTaxPortion(s, taxRate);
-    t.delivery += num(s.delivery);
     t.commission += saleCommission(s, percent, mode, taxRate);
   });
   return t;
@@ -892,42 +910,42 @@ function buildXlsx(rows, sheetName, rtl) {
 /* ---------- state / backup ---------- */
 function defaultSettings(todayS) {
   return { biweeklyAnchor: todayS, weekStart: 1, hourlyRate: 0, commissionPercent: 0,
-           lang: "en", taxRate: 13, commissionBase: "preTax" };
+           lang: "en", taxRate: 13 };
 }
 function normalizeState(s, todayS) {
   if (!s || !Array.isArray(s.shifts) || !s.settings) return null;
   if (!Array.isArray(s.deductions)) s.deductions = [];
+  if (!Array.isArray(s.additions)) s.additions = [];
   var d = defaultSettings(todayS);
   Object.keys(d).forEach(function (k) {
     if (s.settings[k] == null) s.settings[k] = d[k];
   });
   if (["fa","en","tr"].indexOf(s.settings.lang) < 0) s.settings.lang = "en";
-  if (["preTax","invoiceTotal"].indexOf(s.settings.commissionBase) < 0)
-    s.settings.commissionBase = "preTax";
+  delete s.settings.commissionBase;
   if (!Array.isArray(s.sales)) {
     /* Migrate legacy single monthly sales amount into one sale record per
-       month (dated the 1st, paid in full, no delivery). */
+       month (dated the 1st, paid in full). */
     s.sales = [];
     var legacy = s.monthlySales || {};
     Object.keys(legacy).sort().forEach(function (key) {
       var amt = num(legacy[key]);
       if (amt > 0) s.sales.push({ id: "legacy-" + key, date: key + "-01", invoice: "",
-        amountTaxIncl: amt, delivery: 0, cash: false,
+        amountTaxIncl: amt, cash: false,
         legacy: true });
     });
   }
   delete s.monthlySales;
-  s.sales.forEach(function (x) {
-    x.cash = !!x.cash;
-    delete x.installment; delete x.downPayment; /* legacy fields ignored */
-  });
+  s.sales = s.sales.map(function (x) {
+    return { id: x.id, date: x.date, invoice: x.invoice || "",
+             amountTaxIncl: num(x.amountTaxIncl), cash: !!x.cash };
+  }); /* legacy sale fields ignored */
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "2.0";
-/* Backup file name (v2.0): date + time + version, used everywhere the
+var APP_VERSION = "2.1";
+/* Backup file name (v2.1): date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
-   workhours-backup-YYYY-MM-DD-HHMM-v2.0.json */
+   workhours-backup-YYYY-MM-DD-HHMM-v2.1.json */
 function backupFileName(d) {
   function z(n){ return (n<10?"0":"")+n; }
   return "workhours-backup-" + dateStr(d) + "-" + z(d.getHours()) +
@@ -955,6 +973,8 @@ if (typeof module !== "undefined" && module.exports) {
     saleType:saleType, monthKeysInRange:monthKeysInRange,
     deductionsInRange:deductionsInRange,
     deductionsTotalInRange:deductionsTotalInRange, customRange:customRange,
+    isValidDateStr:isValidDateStr, additionsInRange:additionsInRange,
+    additionsTotalInRange:additionsTotalInRange,
     salesInRange:salesInRange, salesTotals:salesTotals,
     crc32:crc32, utf8Bytes:utf8Bytes, zipStore:zipStore, buildXlsx:buildXlsx,
     defaultSettings:defaultSettings, normalizeState:normalizeState,
@@ -966,11 +986,11 @@ if (typeof module !== "undefined" && module.exports) {
 if (typeof document !== "undefined") (function () {
   var KEY = "workhours-v1";
   var state = load();
-  var periodType = "range", periodOffset = 0, editingId = null, editingSaleId = null;
+  var periodType = "range", periodOffset = 0, editingId = null, editingSaleId = null, editingAddId = null;
   var currentView = "home";
 
   function defaults() {
-    return normalizeState({ shifts: [], deductions: [], sales: [], settings: {}, meta: {} },
+    return normalizeState({ shifts: [], deductions: [], additions: [], sales: [], settings: {}, meta: {} },
                           dateStr(startOfDay(new Date())));
   }
   function load() {
@@ -1040,7 +1060,7 @@ if (typeof document !== "undefined") (function () {
     var r = parseFloat(state.settings.taxRate);
     return isFinite(r) && r >= 0 ? r : 13;
   }
-  function baseMode() { return state.settings.commissionBase; }
+  function baseMode() { return "preTax"; }
   function money(n) { return "<span class='ltr'>$" + fmtMoney(n) + "</span>"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -1060,14 +1080,13 @@ if (typeof document !== "undefined") (function () {
     reportTitle:"reportTitle", tabWeek:"tabWeek", tabBiweek:"tabBiweek", tabMonth:"tabMonth",
     tabRange:"tabRange", lblFrom:"fromDate", lblTo:"toDate",
     salesHint:"salesHint", saleFormHint:"salesHint", lblInvoice:"invoice",
-    lblSaleDate:"saleDate", lblDelivery:"delivery", lblCash:"cashSale",
-    dedTitleH:"deductionsTitle",
+    lblSaleDate:"saleDate", lblCash:"cashSale",
+    dedTitleH:"deductionsTitle", addTitleH:"additionsTitle", addAddTitle:"addAddition",
+    lblAddTitle:"addTitle", lblAddAmount:"addAmount", lblAddRecurring:"addRecurring", addAddBtn:"addAddition",
     lblDedTitle:"dedTitle", lblDedAmount:"dedAmount", lblRecurring:"recurring",
     addDedBtn:"addDeduction", csvBtn:"csvBtn", xlsxBtn:"xlsxBtn", manualHint:"manualHint",
     lblDate:"dateWord", lblIn:"inTime", lblOut:"outTime", settingsTitle:"settingsTitle",
     lblRate:"hourlyRate", lblPercent:"commissionPercent",
-    lblCommissionBase:"commissionBase", optBasePreTax:"basePreTax",
-    optBaseInvoice:"baseInvoiceTotal",
     lblTaxRate:"taxRate", lblAnchor:"anchor", lblWeekStart:"weekStart",
     optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings"
   };
@@ -1080,6 +1099,7 @@ if (typeof document !== "undefined") (function () {
       var el = $(id); if (el) el.textContent = t(STATIC_TEXT[id]);
     });
     $("dedTitle").placeholder = t("dedTitlePh");
+    $("addTitle").placeholder = t("addTitlePh");
     $("bottomNav").setAttribute("aria-label", t("mainMenu"));
     $("prevPeriod").setAttribute("aria-label", t("prevPeriod"));
     $("nextPeriod").setAttribute("aria-label", t("nextPeriod"));
@@ -1104,7 +1124,7 @@ if (typeof document !== "undefined") (function () {
   function setLang(l) {
     state.settings.lang = l; save(); applyLang(); render(); updateSalePreview();
   }
-  /* Bottom menu (v2.0): Home = clock only, Add = sale / manual time /
+  /* Bottom menu (v2.1): Home = clock only, Add = sale / manual time /
      deduction forms, Report = breakdown, lists and exports,
      Backup and Settings on their own. Switching only shows/hides
      sections; all state and rendering stay as before. */
@@ -1172,6 +1192,11 @@ if (typeof document !== "undefined") (function () {
         var nowD = new Date();
         $("rangeFrom").value = dateStr(new Date(nowD.getFullYear(), nowD.getMonth(), 1));
         $("rangeTo").value = dateStr(new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0));
+      }
+      if (!isValidDateStr($("rangeFrom").value) || !isValidDateStr($("rangeTo").value)) {
+        var nowD2 = new Date();
+        return customRange(dateStr(new Date(nowD2.getFullYear(), nowD2.getMonth(), 1)),
+                           dateStr(new Date(nowD2.getFullYear(), nowD2.getMonth() + 1, 0)));
       }
       return customRange($("rangeFrom").value, $("rangeTo").value);
     }
@@ -1263,6 +1288,8 @@ if (typeof document !== "undefined") (function () {
     var totals = salesTotals(salesInRange(state.sales, range),
                              pct(), baseMode(), taxRate());
     var ded = deductionsTotalInRange(state.deductions, range);
+    var add = additionsTotalInRange(state.additions, range);
+    var add = additionsTotalInRange(state.additions, range);
     var netKey = periodType === "range" ? "netRange"
                : periodType === "month" ? "netMonth" : "netPay";
     $("salaryBreakdown").innerHTML = "<div class='sumBox'>" +
@@ -1276,8 +1303,9 @@ if (typeof document !== "undefined") (function () {
       sumLine(esc(t("commissionWord")) + " (<span class='ltr'>" + pct() + "%</span>)",
               "+" + money(totals.commission)) +
       sumLine(esc(t("totalDeductions")), "-" + money(ded)) +
+      sumLine(esc(t("totalAdditions")), "+" + money(add)) +
       sumLine(esc(t(netKey)),
-              money(monthNet(gross, totals.commission, ded)), "net") +
+              money(monthNet(gross, totals.commission, ded, add)), "net") +
       "</div>";
   }
   function renderSalesBox(range, gross) {
@@ -1287,6 +1315,7 @@ if (typeof document !== "undefined") (function () {
       /* Deductions card is always visible (v1.9.1): on week/two-week
          tabs it shows the current month, so it never looks deleted. */
       renderDeductions(periodRange("month", 0, state.settings, new Date()));
+      renderAdditions(periodRange("month", 0, state.settings, new Date()));
       return;
     }
     box.style.display = "block";
@@ -1306,7 +1335,6 @@ if (typeof document !== "undefined") (function () {
           esc(t(s.cash ? "cashTag" : "cardTag")),
           esc(t("csvSaleAmountPlain")) + ": " + money(s.amountTaxIncl),
           esc(t("taxPortion")) + ": " + money(saleTaxPortion(s, taxRate())),
-          esc(t("delivery").replace(/\s*\(.*\)\s*$/, "")) + ": " + money(s.delivery),
           esc(t("commissionWord")) + ": " +
             money(saleCommission(s, pct(), baseMode(), taxRate()))
         ].join(" &middot; ");
@@ -1337,11 +1365,11 @@ if (typeof document !== "undefined") (function () {
       sumLine(esc(t("salesCount")), "<span class='ltr'>" + totals.count + "</span>") +
       sumLine(esc(t("totalInvoiced")), money(totals.invoiced)) +
       sumLine(esc(t("totalTax")), money(totals.tax)) +
-      sumLine(esc(t("totalDelivery")), money(totals.delivery)) +
       sumLine(esc(t("totalCommission")) + " (<span class='ltr'>" + pct() + "%</span>)",
               "+" + money(totals.commission)) +
       "</div>" : "";
     renderDeductions(range);
+    renderAdditions(range);
   }
   /* Deductions list (Report menu) + add form (Add menu), always visible. Month tab: that month;
      range: months overlapped, recurring counted once per overlapped
@@ -1378,10 +1406,52 @@ if (typeof document !== "undefined") (function () {
     }
   }
 
+  function renderAdditions(range) {
+    currentMonthKey = monthKey(range.start);
+    $("addTitleH").textContent = periodType === "range"
+      ? t("additionsTitleRange") : t("additionsTitle");
+    $("addAddHint").textContent = t("addForMonth") + ": " + currentMonthKey;
+    var rows = additionsInRange(state.additions, range);
+    if (!rows.length) {
+      $("addList").innerHTML = "<div class='empty'>" + esc(t("noAdditions")) + "</div>";
+      return;
+    }
+    $("addList").innerHTML = rows.map(function (r) {
+      var x = r.addition;
+      return "<div class='addRow'><span class='t'>" + esc(x.title) +
+        (x.recurring ? " <span class='hint'>(" + esc(t("recurringTag")) + ")</span>" : "") +
+        (r.times > 1 ? " <span class='hint'>× " + r.times + " " + esc(t("monthsWord")) + "</span>" : "") +
+        "</span><span class='a'>+" + money(num(x.amount) * r.times) + "</span>" +
+        "<button type='button' data-editadd='" + x.id + "'>" + esc(t("edit")) + "</button>" +
+        "<button type='button' class='del' data-deladd='" + x.id + "'>" +
+        esc(t("del")) + "</button></div>";
+    }).join("");
+    Array.prototype.forEach.call($("addList").querySelectorAll("[data-editadd]"), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute("data-editadd"), row = null;
+        state.additions.forEach(function (x) { if (x.id === id) row = x; });
+        if (!row) return;
+        editingAddId = id;
+        $("addTitle").value = row.title; $("addAmount").value = row.amount;
+        $("addRecurring").checked = !!row.recurring;
+        showView("add", "addAddCard");
+      };
+    });
+    Array.prototype.forEach.call($("addList").querySelectorAll("[data-deladd]"), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute("data-deladd"), row = null;
+        state.additions.forEach(function (x) { if (x.id === id) row = x; });
+        if (!confirm(row && row.recurring
+            ? t("confirmDeleteAddRecurring") : t("confirmDeleteAdd"))) return;
+        state.additions = state.additions.filter(function (x) { return x.id !== id; });
+        if (editingAddId === id) editingAddId = null;
+        save(); render();
+      };
+    });
+  }
   function readSaleForm() {
     return { invoice: $("saleInvoice").value.trim(), date: $("saleDate").value,
       amountTaxIncl: parseFloat($("saleAmount").value),
-      delivery: $("saleDelivery").value === "" ? 0 : parseFloat($("saleDelivery").value),
       cash: $("saleCash").checked };
   }
   function updateSalePreview() {
@@ -1396,14 +1466,13 @@ if (typeof document !== "undefined") (function () {
       " &middot; " + esc(t("commissionWord")) + ": " +
       money(saleCommission(s, pct(), baseMode(), taxRate()));
   }
-  ["saleAmount","saleDelivery","saleCash"].forEach(function (id) {
+  ["saleAmount","saleCash"].forEach(function (id) {
     $(id).addEventListener("input", updateSalePreview);
     $(id).addEventListener("change", updateSalePreview);
   });
   function resetSaleForm() {
     editingSaleId = null;
     $("saleInvoice").value = ""; $("saleAmount").value = "";
-    $("saleDelivery").value = "";
     $("saleCash").checked = false;
     $("saleDate").value = dateStr(new Date());
     $("cancelSaleBtn").style.display = "none";
@@ -1417,7 +1486,6 @@ if (typeof document !== "undefined") (function () {
     $("saleInvoice").value = s.invoice || "";
     $("saleDate").value = s.date;
     $("saleAmount").value = s.amountTaxIncl;
-    $("saleDelivery").value = s.delivery || "";
     $("saleCash").checked = !!s.cash;
     $("cancelSaleBtn").style.display = "block";
     applyLang(); updateSalePreview();
@@ -1426,16 +1494,14 @@ if (typeof document !== "undefined") (function () {
   $("cancelSaleBtn").onclick = resetSaleForm;
   $("saveSaleBtn").onclick = function () {
     var s = readSaleForm();
-    if (!s.date) { alert(t("enterSaleDate")); return; }
+    if (!isValidDateStr(s.date)) { alert(t("enterSaleDate")); return; }
     if (!isFinite(s.amountTaxIncl) || s.amountTaxIncl <= 0) {
       alert(t("enterSaleAmount")); return; }
-    if (!isFinite(s.delivery) || s.delivery < 0) { alert(t("enterDelivery")); return; }
     s.amountTaxIncl = Math.round(s.amountTaxIncl * 100) / 100;
-    s.delivery = Math.round(s.delivery * 100) / 100;
     if (editingSaleId) {
       state.sales.forEach(function (x) {
         if (x.id === editingSaleId) { x.invoice = s.invoice; x.date = s.date;
-          x.amountTaxIncl = s.amountTaxIncl; x.delivery = s.delivery;
+          x.amountTaxIncl = s.amountTaxIncl;
           x.cash = s.cash;
           delete x.installment; delete x.downPayment; delete x.legacy; }
       });
@@ -1453,6 +1519,27 @@ if (typeof document !== "undefined") (function () {
     state.deductions.push({ id: newId("d"), month: currentMonthKey, title: title,
       amount: Math.round(amount * 100) / 100, recurring: $("dedRecurring").checked });
     $("dedTitle").value = ""; $("dedAmount").value = ""; $("dedRecurring").checked = false;
+    save(); render();
+  };
+
+  $("addAddBtn").onclick = function () {
+    if (!currentMonthKey) return;
+    var title = $("addTitle").value.trim();
+    var amount = parseFloat($("addAmount").value);
+    if (!title) { alert(t("enterAddTitle")); return; }
+    if (!isFinite(amount) || amount <= 0) { alert(t("enterAddAmount")); return; }
+    amount = Math.round(amount * 100) / 100;
+    if (editingAddId) {
+      state.additions.forEach(function (x) {
+        if (x.id === editingAddId) { x.title = title; x.amount = amount;
+          x.recurring = $("addRecurring").checked; }
+      });
+      editingAddId = null;
+    } else {
+      state.additions.push({ id: newId("a"), month: currentMonthKey, title: title,
+        amount: amount, recurring: $("addRecurring").checked });
+    }
+    $("addTitle").value = ""; $("addAmount").value = ""; $("addRecurring").checked = false;
     save(); render();
   };
 
@@ -1500,7 +1587,7 @@ if (typeof document !== "undefined") (function () {
   $("cancelEditBtn").onclick = resetForm;
   $("saveBtn").onclick = function () {
     var d = $("fDate").value, i = $("fIn").value, o = $("fOut").value;
-    if (!d || !i) { alert(t("enterDateIn")); return; }
+    if (!isValidDateStr(d) || !i) { alert(t("enterDateIn")); return; }
     if (editingId) {
       state.shifts.forEach(function (s) {
         if (s.id !== editingId) return;
@@ -1555,25 +1642,34 @@ if (typeof document !== "undefined") (function () {
     rows.push([t("commissionWord") + " (" + pct() + "%)",
                "", "", "", "", "", "", r2(totals.commission)]);
     rows.push([t("totalDeductions"), "", "", "", "", "", "", r2(-ded)]);
+    rows.push([t("totalAdditions"), "", "", "", "", "", "", r2(add)]);
     rows.push([t(periodType === "range" ? "csvNetRange"
                  : periodType === "month" ? "csvNet" : "netPay"),
                "", "", "", "", "", "",
-               r2(monthNet(gross, totals.commission, ded))]);
+               r2(monthNet(gross, totals.commission, ded, add))]);
     rows.push([]);
     rows.push([t("invoice"), t("saleDate"), t("csvSaleType"),
                t("csvSaleAmountPlain"), t("csvTax"),
-               t("csvDelivery"), t("csvInvoiceTotal"), t("csvCommission")]);
+               t("csvInvoiceTotal"), t("csvCommission")]);
     sales.forEach(function (s) {
       rows.push([s.invoice || "", s.date, t(s.cash ? "cashTag" : "cardTag"),
         r2(num(s.amountTaxIncl)),
         r2(saleTaxPortion(s, taxRate())),
-        r2(num(s.delivery)), r2(saleTotal(s)),
+        r2(saleTotal(s)),
         r2(saleCommission(s, pct(), baseMode(), taxRate()))]);
     });
     rows.push([t("totalInvoiced"), "", "", r2(totals.saleTaxIncl),
-               r2(totals.tax), r2(totals.delivery),
+               r2(totals.tax),
                r2(totals.invoiced), r2(totals.commission)]);
     rows.push([]);
+    additionsInRange(state.additions, range).forEach(function (r) {
+      var x = r.addition;
+      rows.push([t("csvAddition") + ": " + x.title +
+                 (x.recurring ? " (" + t("recurringTag") + ")" : "") +
+                 (r.times > 1 ? " × " + r.times : ""),
+                 "", "", "", "", "", "",
+                 r2(num(x.amount) * r.times)]);
+    });
     deductionsInRange(state.deductions, range).forEach(function (r) {
       var x = r.deduction;
       rows.push([t("csvDeduction") + ": " + x.title +
@@ -1642,7 +1738,7 @@ if (typeof document !== "undefined") (function () {
     backupStatus(t("backupDownloadStarted") + " " + p.name, false);
   }
   $("backupBtn").onclick = function () {
-    /* v2.0: Take backup ALWAYS does the normal v1.8 save (folder/name
+    /* v2.1: Take backup ALWAYS does the normal v1.8 save (folder/name
        picker, else direct download), whatever the email tick says; the
        tick is not even read here. Email sending happens only via the
        Send by email button. The payload is prepared synchronously and
@@ -1699,7 +1795,7 @@ if (typeof document !== "undefined") (function () {
     try { localStorage.setItem("workhours-backup-email", this.value.trim()); }
     catch (e) {}
   });
-  /* Email backup (v2.0: only via the Send by email button, never
+  /* Email backup (v2.1: only via the Send by email button, never
      replacing Take backup; silent, attachment first): no in-app message
      on any attachment path, cancel included (any older status line is
      cleared first). Order: 1) share the .json file directly (Safari
@@ -1800,7 +1896,6 @@ if (typeof document !== "undefined") (function () {
     $("weekStartSelect").value = String(state.settings.weekStart);
     $("rateInput").value = state.settings.hourlyRate || "";
     $("percentInput").value = state.settings.commissionPercent || "";
-    $("commissionBaseSelect").value = baseMode();
     $("taxRateInput").value = taxRate();
   }
   function readNonNegative(id, errKey) {
@@ -1814,12 +1909,12 @@ if (typeof document !== "undefined") (function () {
     var r = readNonNegative("rateInput", "enterRate"); if (r === null) return;
     var p = readNonNegative("percentInput", "enterPercent"); if (p === null) return;
     var tx = readNonNegative("taxRateInput", "enterTaxRate"); if (tx === null) return;
-    if ($("anchorInput").value) state.settings.biweeklyAnchor = $("anchorInput").value;
+    if ($("anchorInput").value && isValidDateStr($("anchorInput").value))
+      state.settings.biweeklyAnchor = $("anchorInput").value;
     state.settings.weekStart = parseInt($("weekStartSelect").value, 10);
     state.settings.hourlyRate = Math.round(r * 100) / 100;
     state.settings.commissionPercent = p;
     state.settings.taxRate = tx;
-    state.settings.commissionBase = $("commissionBaseSelect").value;
     save(); periodOffset = 0; render(); updateSalePreview();
     alert(t("settingsSaved"));
   };
