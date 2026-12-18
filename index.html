@@ -17,7 +17,7 @@
   body {
     font-family: Tahoma, "Segoe UI", Arial, sans-serif;
     background: #e8f6f8; color: #14313a;
-    padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 28px);
+    padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 104px);
     max-width: 640px; margin: 0 auto; font-size: 17px; line-height: 1.7;
   }
   h1 { font-size: 26px; margin: 4px 0 2px; color: #0b5560; }
@@ -121,6 +121,37 @@
                   font-size: 15px; overflow-wrap: anywhere; }
   .backupStatus.ok { display: block; background: #e6f7ec; color: #14632f; }
   .backupStatus.err { display: block; background: #ffe9e9; color: #8f1d1d; }
+  /* Bottom menu (v2.0): one view at a time, light bar fixed to the
+     bottom of the phone screen, above the safe-area inset. */
+  .view { display: none; }
+  .view.on { display: block; }
+  .view .card { scroll-margin-top: 12px; }
+  .bottomNav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    max-width: 640px; margin: 0 auto; display: flex;
+    background: #ffffff; border-top: 1px solid #cfe4e8;
+    box-shadow: 0 -3px 14px rgba(11,85,96,.14);
+    padding: 6px 4px calc(env(safe-area-inset-bottom) + 6px);
+  }
+  .bottomNav button {
+    flex: 1 1 0; min-width: 0; min-height: 58px; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: bold; line-height: 1.25;
+    border: 0; border-radius: 14px; background: transparent; color: #5b7d86;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 6px 2px;
+  }
+  .bottomNav button svg {
+    width: 25px; height: 25px; flex: none; fill: none;
+    stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .bottomNav button.on { background: #e2f2f4; color: #0b5560; }
+  .bottomNav button:active { transform: scale(.97); }
+  @media (max-width: 420px) {
+    h1 { font-size: 23px; }
+    .langToggle button { font-size: 14px; padding: 7px 10px; }
+    .tabs button { font-size: 14.5px; padding: 11px 2px; }
+    .bottomNav button { font-size: 12.5px; }
+  }
 </style>
 </head>
 <body>
@@ -129,7 +160,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.3</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 2.0</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -138,15 +169,18 @@
   </div>
 </div>
 
+<section class="view on" id="view-home">
 <div class="card">
   <button id="clockBtn" type="button">ورود</button>
   <div id="status"></div>
   <div id="elapsed"></div>
   <div class="todayTotal" id="todayTotal"></div>
-  <button type="button" class="btn alt" id="manualJumpBtn">ثبت دستی ساعت / اصلاح</button>
 </div>
 
 
+</section>
+
+<section class="view" id="view-add">
 <div class="card" id="saleCard">
     <h2 id="saleFormTitle">افزودن فروش</h2>
     <div class="hint" id="saleFormHint"></div>
@@ -168,7 +202,37 @@
 </div>
 
 
-<div class="card">
+<div class="card" id="manualCard">
+  <h2 id="formTitle">افزودن دستی ساعت</h2>
+  <div class="hint" id="manualHint"></div>
+  <label for="fDate" id="lblDate">تاریخ</label>
+  <input type="date" id="fDate">
+  <div class="two">
+    <div><label for="fIn" id="lblIn">ساعت ورود</label><input type="time" id="fIn"></div>
+    <div><label for="fOut" id="lblOut">ساعت خروج</label><input type="time" id="fOut"></div>
+  </div>
+  <button type="button" class="btn" id="saveBtn">ثبت</button>
+  <button type="button" class="btn alt" id="cancelEditBtn" style="display:none">انصراف از ویرایش</button>
+</div>
+
+<div class="card" id="dedAddCard">
+    <h2 id="dedAddTitle">افزودن کسر</h2>
+    <div class="hint" id="dedAddHint"></div>
+    <div class="two">
+      <div><label for="dedTitle" id="lblDedTitle">عنوان کسر</label><input type="text" id="dedTitle"></div>
+      <div><label for="dedAmount" id="lblDedAmount">مبلغ (دلار)</label><input type="number" id="dedAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    </div>
+    <label class="checkRow">
+      <input type="checkbox" id="dedRecurring">
+      <span id="lblRecurring">هر ماه تکرار شود (مثل اقساط مبل)</span>
+    </label>
+    <button type="button" class="btn" id="addDedBtn">افزودن کسر</button>
+</div>
+
+</section>
+
+<section class="view" id="view-report">
+<div class="card" id="reportCard">
   <h2 id="reportTitle">گزارش</h2>
   <div class="tabs">
     <button type="button" data-period="range" class="on" id="tabRange">از تاریخ تا تاریخ</button>
@@ -203,33 +267,35 @@
 <div class="card" id="dedCard">
     <h2 id="dedTitleH">کسورات این ماه</h2>
     <div id="dedList"></div>
-    <div class="two">
-      <div><label for="dedTitle" id="lblDedTitle">عنوان کسر</label><input type="text" id="dedTitle"></div>
-      <div><label for="dedAmount" id="lblDedAmount">مبلغ (دلار)</label><input type="number" id="dedAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
-    </div>
-    <label class="checkRow">
-      <input type="checkbox" id="dedRecurring">
-      <span id="lblRecurring">هر ماه تکرار شود (مثل اقساط مبل)</span>
-    </label>
-    <button type="button" class="btn" id="addDedBtn">افزودن کسر</button>
 </div>
 
-<div class="card" id="manualCard">
-  <h2 id="formTitle">افزودن دستی ساعت</h2>
-  <div class="hint" id="manualHint"></div>
-  <label for="fDate" id="lblDate">تاریخ</label>
-  <input type="date" id="fDate">
-  <div class="two">
-    <div><label for="fIn" id="lblIn">ساعت ورود</label><input type="time" id="fIn"></div>
-    <div><label for="fOut" id="lblOut">ساعت خروج</label><input type="time" id="fOut"></div>
+</section>
+
+<section class="view" id="view-backup">
+<div class="card" id="backupCard">
+  <h2 id="backupTitle">پشتیبان‌گیری</h2>
+  <div class="hint" id="backupHint"></div>
+  <button type="button" class="btn" id="backupBtn">گرفتن پشتیبان</button>
+  <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
+  <label class="checkRow">
+    <input type="checkbox" id="emailBackupTick">
+    <span id="lblEmailBackup">ارسال با ایمیل هم انجام شود</span>
+  </label>
+  <div id="emailBackupBox" style="display:none">
+    <label for="backupEmail" id="lblBackupEmail">ایمیل</label>
+    <input type="email" id="backupEmail" dir="ltr" placeholder="name@example.com">
+    <button type="button" class="btn alt" id="emailBackupBtn">ارسال با ایمیل</button>
   </div>
-  <button type="button" class="btn" id="saveBtn">ثبت</button>
-  <button type="button" class="btn alt" id="cancelEditBtn" style="display:none">انصراف از ویرایش</button>
+  <div class="backupStatus" id="backupStatus" role="alert"></div>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+  <div class="hint" id="lastBackupLabel" style="margin-top:8px"></div>
 </div>
 
-<div class="card">
-  <details>
-    <summary id="settingsTitle">تنظیمات</summary>
+</section>
+
+<section class="view" id="view-settings">
+<div class="card" id="settingsCard">
+    <h2 id="settingsTitle">تنظیمات</h2>
     <label for="rateInput" id="lblRate">نرخ ساعتی (دلار)</label>
     <input type="number" id="rateInput" min="0" step="0.01" inputmode="decimal" placeholder="25">
     <label for="percentInput" id="lblPercent">درصد پورسانت</label>
@@ -250,27 +316,32 @@
       <option value="1" id="optMon">دوشنبه</option>
     </select>
     <button type="button" class="btn" id="saveSettingsBtn">ذخیره تنظیمات</button>
-  </details>
 </div>
 
-<div class="card" id="backupCard">
-  <h2 id="backupTitle">پشتیبان‌گیری</h2>
-  <div class="hint" id="backupHint"></div>
-  <button type="button" class="btn" id="backupBtn">گرفتن پشتیبان</button>
-  <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
-  <label class="checkRow">
-    <input type="checkbox" id="emailBackupTick">
-    <span id="lblEmailBackup">ارسال با ایمیل هم انجام شود</span>
-  </label>
-  <div id="emailBackupBox" style="display:none">
-    <label for="backupEmail" id="lblBackupEmail">ایمیل</label>
-    <input type="email" id="backupEmail" dir="ltr" placeholder="name@example.com">
-    <button type="button" class="btn alt" id="emailBackupBtn">ارسال با ایمیل</button>
-  </div>
-  <div class="backupStatus" id="backupStatus" role="alert"></div>
-  <input type="file" id="importFile" accept=".json,application/json" style="display:none">
-  <div class="hint" id="lastBackupLabel" style="margin-top:8px"></div>
-</div>
+</section>
+
+<nav class="bottomNav" id="bottomNav" aria-label="Main menu">
+  <button type="button" data-view="home" class="on" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg>
+    <span id="navHomeLabel">Home</span>
+  </button>
+  <button type="button" data-view="add">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>
+    <span id="navAddLabel">Add</span>
+  </button>
+  <button type="button" data-view="report">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/><path d="M3.5 20h17"/></svg>
+    <span id="navReportLabel">Report</span>
+  </button>
+  <button type="button" data-view="backup">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16V10H4z"/><path d="M5.5 10v9h13v-9"/><path d="M9.5 14h5"/></svg>
+    <span id="navBackupLabel">Backup</span>
+  </button>
+  <button type="button" data-view="settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9 18 18M18 6l-2.1 2.1M8.1 15.9 6 18"/></svg>
+    <span id="navSettingsLabel">Settings</span>
+  </button>
+</nav>
 
 <script>
 "use strict";
@@ -280,17 +351,18 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.3", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 2.0", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
-  noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
+  noToday:"امروز هنوز ثبتی نیست",
+  navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. اگر تیک ایمیل روشن باشد، با «گرفتن پشتیبان» پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود؛ اگر اشتراک فایل در این مرورگر ممکن نباشد، فایل دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و اگر اشتراک اصلاً ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   emailBackupShareText:"فایل پشتیبان ساعت کاری پیوست است:",
-  emailBackupShareDone:"پنجره‌ی اشتراک باز شد؛ برنامه‌ی ایمیل را انتخاب کنید، فایل پشتیبان پیوست است:",
   emailBackupBody:"فایل پشتیبان ساعت کاری را از پوشه‌ی Downloads به این ایمیل پیوست کنید:",
-  emailBackupFallback:"فایل پشتیبان دانلود شد و ایمیل باز شد؛ این فایل را از پوشه‌ی Downloads به ایمیل پیوست کنید:",
-  emailBackupCancelled:"ارسال پشتیبان با ایمیل لغو شد و فایلی فرستاده نشد.",
+  emailBackupTxtNote:"فایل پشتیبان ساعت کاری پیوست است؛ برای برگرداندن، پسوند فایل را از txt به json تغییر دهید:",
+  emailBackupBodyOnly:"پیوست کردن فایل ممکن نشد؛ متن پشتیبان ساعت کاری در ادامه آمده است. آن را در فایلی با نام workhours-backup و پسوند json ذخیره کنید تا برگردانده شود:",
+  emailBackupBodyOnlyNote:"پیوست ممکن نشد؛ متن پشتیبان داخل ایمیل گذاشته شد.",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
@@ -352,17 +424,18 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 1.9.3", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 2.0", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
-  noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
+  noToday:"Nothing recorded today yet",
+  navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. With the email tick on, Take backup opens the share sheet so you can pick your email app with the backup file attached; if this browser cannot share files, the file downloads and an email opens so you can attach the file yourself.",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), and if sharing is not possible at all, the file downloads quietly and an email opens so you can attach the file yourself.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   emailBackupShareText:"Work Hours backup file attached:",
-  emailBackupShareDone:"Share sheet opened; pick your email app, the backup file is attached:",
   emailBackupBody:"Attach the Work Hours backup file from the Downloads folder to this email:",
-  emailBackupFallback:"Backup file downloaded and email opened; attach this file from the Downloads folder to the email:",
-  emailBackupCancelled:"Email backup cancelled; no file was sent.",
+  emailBackupTxtNote:"Work Hours backup file attached; to restore it, rename the file extension from .txt to .json:",
+  emailBackupBodyOnly:"Attaching the file was not possible, so the Work Hours backup text follows. Save it in a file named workhours-backup with a .json extension to restore it:",
+  emailBackupBodyOnlyNote:"Attachment was not possible; the backup text was put in the email body.",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupFailed:"The backup was not saved. The browser error is:",
@@ -424,17 +497,18 @@ en: {
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.3", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 2.0", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
-  noToday:"Bugün henüz kayıt yok", manualJump:"Manuel saat girişi / düzeltme",
+  noToday:"Bugün henüz kayıt yok",
+  navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
   backupTitle:"Yedekleme",
-  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. E-posta işareti açıkken Yedek al, yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini açar; bu tarayıcı dosya paylaşamıyorsa dosya indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
+  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), paylaşım hiç mümkün değilse dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
   backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
   emailBackupShareText:"Çalışma Saatleri yedek dosyası ektedir:",
-  emailBackupShareDone:"Paylaşım penceresi açıldı; e-posta uygulamanızı seçin, yedek dosyası ektedir:",
   emailBackupBody:"Çalışma Saatleri yedek dosyasını Downloads klasöründen bu e-postaya ekleyin:",
-  emailBackupFallback:"Yedek dosyası indirildi ve e-posta açıldı; bu dosyayı Downloads klasöründen e-postaya ekleyin:",
-  emailBackupCancelled:"E-postayla yedek gönderme iptal edildi; dosya gönderilmedi.",
+  emailBackupTxtNote:"Çalışma Saatleri yedek dosyası ektedir; geri yüklemek için dosya uzantısını .txt yerine .json yapın:",
+  emailBackupBodyOnly:"Dosyayı eklemek mümkün olmadı; Çalışma Saatleri yedek metni aşağıdadır. Geri yüklemek için workhours-backup adlı, .json uzantılı bir dosyaya kaydedin:",
+  emailBackupBodyOnlyNote:"Ek mümkün olmadı; yedek metni e-postanın içine konuldu.",
   importBtn:"Yedeği geri yükle",
   backupSaved:"Yedek kaydedildi:", backupDownloadStarted:"Yedek indirme başladı; dosyanın geldiğinden emin olmak için Downloads klasörüne bakın:",
   backupFailed:"Yedek kaydedilmedi. Tarayıcı hatası:",
@@ -850,10 +924,10 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "1.9.3";
-/* Backup file name (v1.9.3): date + time + version, used everywhere the
+var APP_VERSION = "2.0";
+/* Backup file name (v2.0): date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
-   workhours-backup-YYYY-MM-DD-HHMM-v1.9.3.json */
+   workhours-backup-YYYY-MM-DD-HHMM-v2.0.json */
 function backupFileName(d) {
   function z(n){ return (n<10?"0":"")+n; }
   return "workhours-backup-" + dateStr(d) + "-" + z(d.getHours()) +
@@ -893,6 +967,7 @@ if (typeof document !== "undefined") (function () {
   var KEY = "workhours-v1";
   var state = load();
   var periodType = "range", periodOffset = 0, editingId = null, editingSaleId = null;
+  var currentView = "home";
 
   function defaults() {
     return normalizeState({ shifts: [], deductions: [], sales: [], settings: {}, meta: {} },
@@ -977,7 +1052,9 @@ if (typeof document !== "undefined") (function () {
   function newId(p) { return p + Date.now() + Math.floor(Math.random() * 1e6); }
 
   var STATIC_TEXT = {
-    appTitle:"appTitle", versionLabel:"versionLabel", manualJumpBtn:"manualJump", backupTitle:"backupTitle",
+    appTitle:"appTitle", versionLabel:"versionLabel", backupTitle:"backupTitle",
+    navHomeLabel:"navHome", navAddLabel:"navAdd", navReportLabel:"navReport",
+    navBackupLabel:"navBackup", navSettingsLabel:"navSettings", dedAddTitle:"addDeduction",
     backupHint:"backupHint", backupBtn:"backupBtn", lblEmailBackup:"emailBackupTick", lblBackupEmail:"backupEmail", emailBackupBtn:"emailBackupBtn",
     importBtn:"importBtn",
     reportTitle:"reportTitle", tabWeek:"tabWeek", tabBiweek:"tabBiweek", tabMonth:"tabMonth",
@@ -1003,6 +1080,7 @@ if (typeof document !== "undefined") (function () {
       var el = $(id); if (el) el.textContent = t(STATIC_TEXT[id]);
     });
     $("dedTitle").placeholder = t("dedTitlePh");
+    $("bottomNav").setAttribute("aria-label", t("mainMenu"));
     $("prevPeriod").setAttribute("aria-label", t("prevPeriod"));
     $("nextPeriod").setAttribute("aria-label", t("nextPeriod"));
     /* In RTL the right-pointing chevron goes to the previous period;
@@ -1026,6 +1104,32 @@ if (typeof document !== "undefined") (function () {
   function setLang(l) {
     state.settings.lang = l; save(); applyLang(); render(); updateSalePreview();
   }
+  /* Bottom menu (v2.0): Home = clock only, Add = sale / manual time /
+     deduction forms, Report = breakdown, lists and exports,
+     Backup and Settings on their own. Switching only shows/hides
+     sections; all state and rendering stay as before. */
+  var VIEWS = ["home", "add", "report", "backup", "settings"];
+  function showView(name, targetId) {
+    if (VIEWS.indexOf(name) < 0) name = "home";
+    currentView = name;
+    VIEWS.forEach(function (v) {
+      $("view-" + v).className = "view" + (v === name ? " on" : "");
+    });
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".bottomNav button"), function (b) {
+        var on = b.getAttribute("data-view") === name;
+        b.className = on ? "on" : "";
+        if (on) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+    if (targetId && $(targetId))
+      $(targetId).scrollIntoView({ behavior: "smooth", block: "start" });
+    else window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(
+    document.querySelectorAll(".bottomNav button"), function (b) {
+      b.onclick = function () { showView(b.getAttribute("data-view")); };
+    });
   $("langFa").onclick = function () { setLang("fa"); };
   $("langEn").onclick = function () { setLang("en"); };
   $("langTr").onclick = function () { setLang("tr"); };
@@ -1239,7 +1343,7 @@ if (typeof document !== "undefined") (function () {
       "</div>" : "";
     renderDeductions(range);
   }
-  /* Deductions list + inputs, always visible. Month tab: that month;
+  /* Deductions list (Report menu) + add form (Add menu), always visible. Month tab: that month;
      range: months overlapped, recurring counted once per overlapped
      month; week/two-week: current month. Adding uses the first month
      of the shown range. */
@@ -1247,6 +1351,7 @@ if (typeof document !== "undefined") (function () {
     currentMonthKey = monthKey(range.start);
     $("dedTitleH").textContent = periodType === "range"
       ? t("deductionsTitleRange") : t("deductionsTitle");
+    $("dedAddHint").textContent = t("dedForMonth") + ": " + currentMonthKey;
     var dedRows = deductionsInRange(state.deductions, range);
     if (!dedRows.length) {
       $("dedList").innerHTML = "<div class='empty'>" + esc(t("noDeductions")) + "</div>";
@@ -1316,7 +1421,7 @@ if (typeof document !== "undefined") (function () {
     $("saleCash").checked = !!s.cash;
     $("cancelSaleBtn").style.display = "block";
     applyLang(); updateSalePreview();
-    $("saleCard").scrollIntoView({ behavior: "smooth" });
+    showView("add", "saleCard");
   }
   $("cancelSaleBtn").onclick = resetSaleForm;
   $("saveSaleBtn").onclick = function () {
@@ -1357,9 +1462,6 @@ if (typeof document !== "undefined") (function () {
     else state.shifts.push({ id: newId("s"), in: Date.now(), out: null });
     save(); render();
   };
-  $("manualJumpBtn").onclick = function () {
-    $("manualCard").scrollIntoView({ behavior: "smooth" });
-  };
   Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
     b.onclick = function () {
       periodType = b.getAttribute("data-period"); periodOffset = 0;
@@ -1386,7 +1488,7 @@ if (typeof document !== "undefined") (function () {
     $("fOut").value = sh.out == null ? "" : timeStr(sh.out);
     $("cancelEditBtn").style.display = "block";
     applyLang();
-    $("manualCard").scrollIntoView({ behavior: "smooth" });
+    showView("add", "manualCard");
   }
   function resetForm() {
     editingId = null;
@@ -1506,6 +1608,11 @@ if (typeof document !== "undefined") (function () {
     el.textContent = msg;
     el.className = "backupStatus " + (isErr ? "err" : "ok");
   }
+  function clearBackupStatus() {
+    var el = $("backupStatus");
+    el.textContent = "";
+    el.className = "backupStatus";
+  }
   function backupPayload() {
     var now = new Date();
     var stamp = dateStr(now) + " " + timeStr(now.getTime());
@@ -1534,32 +1641,51 @@ if (typeof document !== "undefined") (function () {
     state.meta.lastBackupAt = p.stamp; save(); applyLang();
     backupStatus(t("backupDownloadStarted") + " " + p.name, false);
   }
-  $("backupBtn").onclick = async function () {
-    /* Email tick on (v1.9.3): Take backup sends the backup as an email
-       attachment instead of opening the save picker. */
-    if ($("emailBackupTick").checked) { emailBackup(); return; }
+  $("backupBtn").onclick = function () {
+    /* v2.0: Take backup ALWAYS does the normal v1.8 save (folder/name
+       picker, else direct download), whatever the email tick says; the
+       tick is not even read here. Email sending happens only via the
+       Send by email button. The payload is prepared synchronously and
+       showSaveFilePicker is called synchronously, first thing in the
+       tap, with no async step or email check before it, so the tap's
+       user activation is intact for the picker. */
     var p = backupPayload();
     if (window.isSecureContext && window.self === window.top &&
         typeof window.showSaveFilePicker === "function") {
+      var pickerPromise;
       try {
-        var handle = await window.showSaveFilePicker({
+        pickerPromise = window.showSaveFilePicker({
           suggestedName: p.name,
           types: [{ description: "Work Hours backup",
                     accept: { "application/json": [".json"] } }]
         });
-        var writable = await handle.createWritable();
-        await writable.write(p.text);
-        await writable.close();
-        p.name = handle.name || p.name;
-        markBackupSaved(p);
-        return;
       } catch (e) {
+        try { directBackupDownload(p); } catch (e2) { backupError(e2); }
+        return;
+      }
+      pickerPromise.then(async function (handle) {
+        try {
+          var writable = await handle.createWritable();
+          await writable.write(p.text);
+          await writable.close();
+          p.name = handle.name || p.name;
+          markBackupSaved(p);
+        } catch (e) {
+          if (e && e.name === "AbortError") {
+            backupStatus(t("backupCancelled"), true);
+            return;
+          }
+          try { directBackupDownload(p); } catch (e2) { backupError(e2); }
+        }
+      }, function (e) {
         if (e && e.name === "AbortError") {
+          /* Cancelled in the picker: no fallback download, no stamp. */
           backupStatus(t("backupCancelled"), true);
           return;
         }
-        /* fall through to direct download */
-      }
+        try { directBackupDownload(p); } catch (e2) { backupError(e2); }
+      });
+      return;
     }
     try { directBackupDownload(p); } catch (e) { backupError(e); }
   };
@@ -1573,47 +1699,70 @@ if (typeof document !== "undefined") (function () {
     try { localStorage.setItem("workhours-backup-email", this.value.trim()); }
     catch (e) {}
   });
-  /* Email backup (v1.9.3): the backup goes as an attached FILE, never as
-     text in the email body. Web Share with files (iOS Safari, Android
-     Chrome where .json sharing is allowed) opens the share sheet; pick
-     the email app and the file is attached. The share sheet cannot be
-     pre-addressed, so the typed email is used by the fallback: download
-     the file, then open a mailto with a short body telling him to attach
-     the downloaded file (mailto itself cannot attach anything). */
+  /* Email backup (v2.0: only via the Send by email button, never
+     replacing Take backup; silent, attachment first): no in-app message
+     on any attachment path, cancel included (any older status line is
+     cleared first). Order: 1) share the .json file directly (Safari
+     accepts it); 2) if that is refused - Chrome's share allowlist
+     excludes .json, and its canShare does not report that, share()
+     itself rejects - share the same content named .txt instead, with
+     a note to rename it to .json for restore; 3) if sharing is not
+     possible at all, silently download the .json and open a mailto so
+     he attaches the downloaded file himself (mailto, RFC 6068, has no
+     attachment field, and a browser cannot make a hidden temporary
+     file or delete a download after sending, so that file stays in
+     Downloads). Only if every attachment path fails, including the
+     download, does the backup text go into the email body as the
+     final fallback, with one short in-app note saying so. Cancelling
+     a share sheet stops everything silently, with no fallback. The
+     share sheet cannot be pre-addressed, so the typed email is used
+     by the mailto paths. */
   async function emailBackup() {
     var email = $("backupEmail").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert(t("enterEmail")); return; }
+    clearBackupStatus();
     var p = backupPayload();
-    var file = null;
-    try { file = new File([p.text], p.name, { type: "application/json" }); }
-    catch (e) { file = null; }
-    if (file && navigator.share && navigator.canShare) {
-      var shareData = { files: [file],
-        title: t("emailBackupSubject") + " " + p.name,
-        text: t("emailBackupShareText") + " " + p.name };
-      var can = false;
-      try { can = navigator.canShare(shareData); } catch (e) { can = false; }
-      if (can) {
-        backupStatus(t("emailBackupShareDone") + " " + p.name, false);
-        try {
-          await navigator.share(shareData);
-          state.meta.lastBackupAt = p.stamp; save(); applyLang();
-          backupStatus(t("emailBackupShareDone") + " " + p.name, false);
-          return;
-        } catch (e) {
-          if (e && e.name === "AbortError") {
-            backupStatus(t("emailBackupCancelled"), true);
-            return;
-          }
-          /* share failed (e.g. .json rejected): fall through to fallback */
-        }
+    async function tryShare(name, type, text) {
+      if (!navigator.share) return "fail";
+      var file = null;
+      try { file = new File([p.text], name, { type: type }); }
+      catch (e) { return "fail"; }
+      var data = { files: [file],
+        title: t("emailBackupSubject") + " " + name,
+        text: text + " " + name };
+      if (navigator.canShare) {
+        var can = false;
+        try { can = navigator.canShare(data); } catch (e) { can = false; }
+        if (!can) return "fail";
       }
+      try { await navigator.share(data); return "ok"; }
+      catch (e) { return (e && e.name === "AbortError") ? "cancel" : "fail"; }
+    }
+    var r = await tryShare(p.name, "application/json", t("emailBackupShareText"));
+    if (r === "cancel") return;
+    if (r !== "ok") {
+      r = await tryShare(p.name.replace(/\.json$/, ".txt"), "text/plain",
+                         t("emailBackupTxtNote"));
+      if (r === "cancel") return;
+    }
+    if (r === "ok") {
+      state.meta.lastBackupAt = p.stamp; save(); applyLang();
+      return;
     }
     try {
       download(p.name, p.text, "application/json");
       state.meta.lastBackupAt = p.stamp; save(); applyLang();
-      backupStatus(t("emailBackupFallback") + " " + p.name, false);
-    } catch (e) { backupError(e); return; }
+    } catch (e) {
+      /* Final fallback only: contents in the email body. */
+      state.meta.lastBackupAt = p.stamp; save(); applyLang();
+      backupStatus(t("emailBackupBodyOnlyNote"), true);
+      setTimeout(function () {
+        window.location.href = "mailto:" + encodeURIComponent(email) +
+          "?subject=" + encodeURIComponent(t("emailBackupSubject") + " " + p.name) +
+          "&body=" + encodeURIComponent(t("emailBackupBodyOnly") + "\n\n" + p.text);
+      }, 600);
+      return;
+    }
     setTimeout(function () {
       window.location.href = "mailto:" + encodeURIComponent(email) +
         "?subject=" + encodeURIComponent(t("emailBackupSubject") + " " + p.name) +
@@ -1676,6 +1825,7 @@ if (typeof document !== "undefined") (function () {
   };
 
   syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
+  showView("home");
   recoverFromMirror();
   if (navigator.storage && navigator.storage.persist)
     navigator.storage.persist().catch(function () {});
