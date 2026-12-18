@@ -127,6 +127,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">نسخه 1.7</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -167,7 +168,6 @@
   <h2 id="backupTitle">پشتیبان‌گیری</h2>
   <div class="hint" id="backupHint"></div>
   <button type="button" class="btn" id="backupBtn">گرفتن پشتیبان</button>
-  <button type="button" id="chooseLocBtn" style="display:block;margin:6px auto 2px;background:none;border:0;color:#0e7c86;font-family:inherit;font-size:15px;text-decoration:underline;cursor:pointer">انتخاب محل ذخیره</button>
   <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
   <label class="checkRow">
     <input type="checkbox" id="emailBackupTick">
@@ -271,12 +271,12 @@ var WEEKDAYS_FA = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشن
 var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 1.7", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. «گرفتن پشتیبان» فایل را در پوشه‌ی Downloads دانلود می‌کند؛ با «انتخاب محل ذخیره» خودتان پوشه را انتخاب می‌کنید (در آیفون: Save to Files).",
-  backupBtn:"گرفتن پشتیبان", chooseLocBtn:"انتخاب محل ذخیره", backupShareTitle:"فایل پشتیبان ساعت کاری", backupCancelled:"ذخیره‌ی پشتیبان لغو شد؛ فایلی ذخیره نشد.", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. «گرفتن پشتیبان» فایل را در پوشه‌ی Downloads دانلود می‌کند.",
+  backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
@@ -337,12 +337,12 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 1.7", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Take backup downloads it to the Downloads folder; Choose save location lets you pick the folder yourself (on iPhone: Save to Files).",
-  backupBtn:"Take backup", chooseLocBtn:"Choose save location", backupShareTitle:"Work Hours backup", backupCancelled:"Backup saving was cancelled; no file was saved.", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Take backup downloads it to the Downloads folder.",
+  backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupFailed:"The backup was not saved. The browser error is:",
@@ -714,8 +714,8 @@ if (typeof document !== "undefined") (function () {
   function newId(p) { return p + Date.now() + Math.floor(Math.random() * 1e6); }
 
   var STATIC_TEXT = {
-    appTitle:"appTitle", manualJumpBtn:"manualJump", backupTitle:"backupTitle",
-    backupHint:"backupHint", backupBtn:"backupBtn", chooseLocBtn:"chooseLocBtn", lblEmailBackup:"emailBackupTick", lblBackupEmail:"backupEmail", emailBackupBtn:"emailBackupBtn",
+    appTitle:"appTitle", versionLabel:"versionLabel", manualJumpBtn:"manualJump", backupTitle:"backupTitle",
+    backupHint:"backupHint", backupBtn:"backupBtn", lblEmailBackup:"emailBackupTick", lblBackupEmail:"backupEmail", emailBackupBtn:"emailBackupBtn",
     importBtn:"importBtn",
     reportTitle:"reportTitle", tabWeek:"tabWeek", tabBiweek:"tabBiweek", tabMonth:"tabMonth",
     tabRange:"tabRange", lblFrom:"fromDate", lblTo:"toDate",
@@ -1204,13 +1204,9 @@ if (typeof document !== "undefined") (function () {
     var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
     backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true);
   }
-  /* Take backup = direct download to Downloads by default (the path
-     Davoud verified works). The small "choose save location" link
-     under it opens the system share sheet with the file so he can
-     pick another folder (iOS Save to Files / Android Files or
-     Drive); no checkbox (his word: no tick). If share is unavailable
-     or fails (not on user cancel) it falls back to direct download.
-     Last-backup time recorded only after a successful dispatch. */
+  /* Take backup = direct download to Downloads (the path Davoud
+     verified works). No location chooser: he removed that option.
+     Last-backup time recorded only after the download dispatch. */
   function directBackupDownload(p) {
     download(p.name, p.text, "application/json");
     state.meta.lastBackupAt = p.stamp; save(); applyLang();
@@ -1219,21 +1215,6 @@ if (typeof document !== "undefined") (function () {
   $("backupBtn").onclick = function () {
     var p = backupPayload();
     try { directBackupDownload(p); } catch (e) { backupError(e); }
-  };
-  $("chooseLocBtn").onclick = function () {
-    var p = backupPayload();
-    var file = null;
-    try { file = new File([p.text], p.name, { type: "application/json" }); } catch (e) { file = null; }
-    if (!file || !navigator.share || (navigator.canShare && !navigator.canShare({ files: [file] }))) {
-      try { directBackupDownload(p); } catch (e) { backupError(e); }
-      return;
-    }
-    navigator.share({ title: t("backupShareTitle"), files: [file] }).then(function () {
-      markBackupSaved(p);
-    }).catch(function (e) {
-      if (e && e.name === "AbortError") { backupStatus(t("backupCancelled"), true); return; }
-      try { directBackupDownload(p); } catch (e2) { backupError(e2); }
-    });
   };
   $("emailBackupTick").onchange = function () {
     $("emailBackupBox").style.display = this.checked ? "" : "none";
