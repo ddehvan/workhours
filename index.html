@@ -186,7 +186,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.0</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.1</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -361,6 +361,12 @@
       <input type="checkbox" id="locationOnPunchInput" checked>
       <span id="lblLocationOnPunch">Record location on clock in/out</span>
     </label>
+    <label for="photoLangSelect" id="lblPhotoLang">Excel report and photo language</label>
+    <select id="photoLangSelect">
+      <option value="fa">فارسی</option>
+      <option value="en">English</option>
+      <option value="tr">Türkçe</option>
+    </select>
     <div class="hint" id="punchCaptureHint"></div>
     <button type="button" class="btn" id="saveSettingsBtn">ذخیره تنظیمات</button>
 </div>
@@ -404,7 +410,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 3.0", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 3.1", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -472,7 +478,7 @@ fa: {
  csvCommission:"پورسانت", yesWord:"بله", noWord:"نه",
   csvSaleType:"نوع فروش", csvSaleAmountPlain:"مبلغ فروش",
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه",
-  photoOnPunch:"عکس گرفتن هنگام ورود و خروج", locationOnPunch:"ثبت موقعیت هنگام ورود و خروج",
+  photoOnPunch:"عکس گرفتن هنگام ورود و خروج", locationOnPunch:"ثبت موقعیت هنگام ورود و خروج", photoLang:"زبان گزارش اکسل و عکس",
   punchCaptureHint:"عکس و موقعیت فقط روی همین گوشی ذخیره می‌شود و به هیچ سروری فرستاده نمی‌شود. تاریخ، ساعت و موقعیت روی خود عکس هم نوشته می‌شود. اگر اجازه ندهید یا دوربین را لغو کنید، ساعت ورود و خروج باز هم ثبت می‌شود.",
   photoIn:"عکس ورود", photoOut:"عکس خروج", locationWord:"موقعیت", accuracyWord:"دقت", metersWord:"متر",
   viewOnMap:"دیدن روی نقشه", closeWord:"بستن", noLocationStamp:"موقعیت ثبت نشد",
@@ -482,7 +488,7 @@ fa: {
   backupPhotosExcluded:"عکس‌ها به دلیل حجم زیاد در این پشتیبان نیامدند؛ بقیه اطلاعات و موقعیت‌ها ذخیره شدند."
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 3.0", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 3.1", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -550,7 +556,7 @@ en: {
  csvCommission:"Commission", yesWord:"Yes", noWord:"No",
   csvSaleType:"Sale type", csvSaleAmountPlain:"Sale amount",
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range",
-  photoOnPunch:"Take a photo on clock in/out", locationOnPunch:"Record location on clock in/out",
+  photoOnPunch:"Take a photo on clock in/out", locationOnPunch:"Record location on clock in/out", photoLang:"Excel report and photo language",
   punchCaptureHint:"Photos and location are stored only on this phone and are never sent to any server. The date, time and location are also stamped onto the photo itself. If you deny permission or cancel the camera, your clock in/out time is still recorded.",
   photoIn:"Clock-in photo", photoOut:"Clock-out photo", locationWord:"Location", accuracyWord:"accuracy", metersWord:"m",
   viewOnMap:"View on map", closeWord:"Close", noLocationStamp:"No location",
@@ -560,7 +566,7 @@ en: {
   backupPhotosExcluded:"Photos were left out of this backup because of its size; everything else, including locations, was saved."
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.0", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.1", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -628,7 +634,7 @@ tr: {
  csvCommission:"Komisyon", yesWord:"Evet", noWord:"Hayır",
   csvSaleType:"Satış türü", csvSaleAmountPlain:"Satış tutarı",
   csvDeduction:"Kesinti", csvNet:"Ayın net tutarı", csvNetRange:"Bu aralığın net tutarı",
-  photoOnPunch:"Giriş/çıkışta fotoğraf çek", locationOnPunch:"Giriş/çıkışta konumu kaydet",
+  photoOnPunch:"Giriş/çıkışta fotoğraf çek", locationOnPunch:"Giriş/çıkışta konumu kaydet", photoLang:"Excel raporu ve fotoğraf dili",
   punchCaptureHint:"Fotoğraflar ve konum yalnızca bu telefonda saklanır ve hiçbir sunucuya gönderilmez. Tarih, saat ve konum fotoğrafın kendisine de yazılır. İzin vermezseniz veya kamerayı iptal ederseniz giriş/çıkış saatiniz yine kaydedilir.",
   photoIn:"Giriş fotoğrafı", photoOut:"Çıkış fotoğrafı", locationWord:"Konum", accuracyWord:"doğruluk", metersWord:"m",
   viewOnMap:"Haritada gör", closeWord:"Kapat", noLocationStamp:"Konum yok",
@@ -1013,6 +1019,13 @@ function applyPunchCapture(shift, kind, result) {
                ? "photoCancelled" : "photoUnavailable");
   return notes;
 }
+function resolvePhotoLang(settings) {
+  if (settings && ["fa","en","tr"].indexOf(settings.photoLang) >= 0)
+    return settings.photoLang;
+  if (settings && ["fa","en","tr"].indexOf(settings.lang) >= 0)
+    return settings.lang;
+  return "en";
+}
 /* Text stamped onto the photo: label + date + time (tap time), then
    coordinates with accuracy, or the no-location note. */
 function stampText(kind, punchMs, loc, langCode) {
@@ -1099,7 +1112,7 @@ function makeBackupText(state, exportedAt, maxBytes) {
 }
 function defaultSettings(todayS) {
   return { biweeklyAnchor: todayS, weekStart: 1, hourlyRate: 0, commissionPercent: 0,
-           lang: "en", taxRate: 13, photoOnPunch: true, locationOnPunch: true };
+           lang: "en", taxRate: 13, photoOnPunch: true, locationOnPunch: true, photoLang: null };
 }
 function normalizeState(s, todayS) {
   if (!s || !Array.isArray(s.shifts) || !s.settings) return null;
@@ -1110,6 +1123,10 @@ function normalizeState(s, todayS) {
     if (s.settings[k] == null) s.settings[k] = d[k];
   });
   if (["fa","en","tr"].indexOf(s.settings.lang) < 0) s.settings.lang = "en";
+  /* Photo stamp language (v3.1): independent of UI language;
+     unset/invalid defaults to the current app language, then persists. */
+  if (["fa","en","tr"].indexOf(s.settings.photoLang) < 0)
+    s.settings.photoLang = s.settings.lang;
   delete s.settings.commissionBase;
   s.settings.photoOnPunch = !!s.settings.photoOnPunch;
   s.settings.locationOnPunch = !!s.settings.locationOnPunch;
@@ -1145,7 +1162,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "3.0";
+var APP_VERSION = "3.1";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1186,7 +1203,7 @@ if (typeof module !== "undefined" && module.exports) {
     PHOTO_MARKER:PHOTO_MARKER, BACKUP_PHOTO_LIMIT_BYTES:BACKUP_PHOTO_LIMIT_BYTES,
     isPhotoDataUrl:isPhotoDataUrl, sanitizeLoc:sanitizeLoc,
     locFromPosition:locFromPosition, osmUrl:osmUrl,
-    applyPunchCapture:applyPunchCapture, stampText:stampText,
+    applyPunchCapture:applyPunchCapture, stampText:stampText, resolvePhotoLang:resolvePhotoLang,
     stampLayout:stampLayout, stateForLocalStorage:stateForLocalStorage,
     backupState:backupState, makeBackupText:makeBackupText };
 }
@@ -1393,7 +1410,7 @@ if (typeof document !== "undefined") (function () {
     lblRate:"hourlyRate", lblPercent:"commissionPercent",
     lblTaxRate:"taxRate", lblAnchor:"anchor", lblWeekStart:"weekStart",
     optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings",
-    lblPhotoOnPunch:"photoOnPunch", lblLocationOnPunch:"locationOnPunch",
+    lblPhotoOnPunch:"photoOnPunch", lblLocationOnPunch:"locationOnPunch", lblPhotoLang:"photoLang",
     punchCaptureHint:"punchCaptureHint", photoOverlayClose:"closeWord"
   };
   function applyLang() {
@@ -1947,8 +1964,9 @@ if (typeof document !== "undefined") (function () {
   }
   function drawStamp(ctx, w, h, kind, punchMs, loc) {
     var layout = stampLayout(w, h);
-    var txt = stampText(kind, punchMs, loc, lang());
-    var rtl = lang() === "fa";
+    var pl = resolvePhotoLang(state.settings);
+    var txt = stampText(kind, punchMs, loc, pl);
+    var rtl = pl === "fa";
     var y = h - layout.bandH;
     ctx.fillStyle = "rgba(0,0,0,0.80)";
     ctx.fillRect(0, y, w, layout.bandH);
@@ -2140,13 +2158,19 @@ if (typeof document !== "undefined") (function () {
   /* One row set for both exports: strings stay text, amounts/hours are
      numbers (CSV prints them with two decimals, XLSX keeps them numeric). */
   function buildReportRows(now, range) {
+    /* Excel/CSV report language = photo stamp language (one
+       selector in Settings, v3.1), independent of UI language. */
+    var el = resolvePhotoLang(state.settings);
+    function t(k) { return STRINGS[el][k] || STRINGS.en[k] || k; }
+    function eweekdays() { return el === "fa" ? WEEKDAYS_FA
+      : el === "tr" ? WEEKDAYS_TR : WEEKDAYS_EN; }
     function r2(n) { return Math.round(n * 100) / 100; }
     var list = shiftsInRange(state.shifts, range);
     var rows = [[t("colDate"), t("csvDay"), t("colIn"), t("colOut"),
                  t("csvDurationHM"), t("csvDurationH"), t("csvRate"), t("colAmount")]];
     list.forEach(function (sh) {
       var m = shiftMinutes(sh, now);
-      rows.push([dateStr(new Date(sh.in)), weekdays()[new Date(sh.in).getDay()],
+      rows.push([dateStr(new Date(sh.in)), eweekdays()[new Date(sh.in).getDay()],
         timeStr(sh.in),
         sh.out == null ? "" : dateStr(new Date(sh.out)) + " " + timeStr(sh.out),
         fmtDuration(m), r2(m / 60), r2(rate()),
@@ -2224,7 +2248,7 @@ if (typeof document !== "undefined") (function () {
     var range = currentReportRange();
     var rows = buildReportRows(Date.now(), range);
     download("workhours-report-" + dateStr(range.start) + ".xlsx",
-             buildXlsx(rows, t("reportTitle"), lang() === "fa"),
+             buildXlsx(rows, STRINGS[resolvePhotoLang(state.settings)].reportTitle, resolvePhotoLang(state.settings) === "fa"),
              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   };
 
@@ -2436,6 +2460,7 @@ if (typeof document !== "undefined") (function () {
     $("photoOnPunchInput").checked = state.settings.photoOnPunch !== false;
     $("locationOnPunchInput").checked =
       state.settings.locationOnPunch !== false;
+    $("photoLangSelect").value = resolvePhotoLang(state.settings);
   }
   function readNonNegative(id, errKey) {
     var v = $(id).value;
@@ -2456,6 +2481,7 @@ if (typeof document !== "undefined") (function () {
     state.settings.taxRate = tx;
     state.settings.photoOnPunch = $("photoOnPunchInput").checked;
     state.settings.locationOnPunch = $("locationOnPunchInput").checked;
+    state.settings.photoLang = $("photoLangSelect").value;
     save(); periodOffset = 0; render(); updateSalePreview();
     alert(t("settingsSaved"));
   };
@@ -2466,6 +2492,9 @@ if (typeof document !== "undefined") (function () {
   };
   $("locationOnPunchInput").onchange = function () {
     state.settings.locationOnPunch = this.checked; save();
+  };
+  $("photoLangSelect").onchange = function () {
+    state.settings.photoLang = this.value; save();
   };
   $("photoOverlay").onclick = function () {
     this.className = "";
