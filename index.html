@@ -191,7 +191,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.3</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.4</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -426,7 +426,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 3.3", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 3.4", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -509,7 +509,7 @@ fa: {
   confirmDeleteAllPhotos:"همه {count} عکس داخل برنامه (حدود {size}) حذف شوند؟ فقط نسخه‌های داخل برنامه حذف می‌شوند؛ ساعت ورود و خروج، موقعیت و حقوق سر جایش می‌ماند. نسخه‌هایی که در گالری گوشی ذخیره شده‌اند حذف نمی‌شوند."
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 3.3", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 3.4", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -592,7 +592,7 @@ en: {
   confirmDeleteAllPhotos:"Delete all {count} photos inside the app (about {size})? Only the in-app copies are deleted; your clock-in/out times, locations and pay stay as they are. Copies saved in your phone gallery are NOT deleted."
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.3", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.4", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -1255,7 +1255,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "3.3";
+var APP_VERSION = "3.4";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1308,7 +1308,7 @@ if (typeof module !== "undefined" && module.exports) {
 if (typeof document !== "undefined") (function () {
   var KEY = "workhours-v1";
   var state = load();
-  var periodType = "range", periodOffset = 0, editingId = null, editingSaleId = null, editingAddId = null;
+  var periodType = "range", periodOffset = 0, editingId = null, editingSaleId = null, editingAddId = null, editingDedId = null;
   var currentView = "home";
 
   function defaults() {
@@ -1456,7 +1456,7 @@ if (typeof document !== "undefined") (function () {
       if (rec.ts && state.meta.savedAt && rec.ts <= state.meta.savedAt) return;
       var s = normalizeState(JSON.parse(rec.json), dateStr(startOfDay(new Date())));
       if (!s) return;
-      state = s; editingId = null; editingSaleId = null;
+      state = s; editingId = null; editingSaleId = null; editingAddId = null; editingDedId = null;
       save(); syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
       loadPhotosFromIdb();
     }).catch(function () {});
@@ -1925,9 +1925,21 @@ if (typeof document !== "undefined") (function () {
           (x.recurring ? " <span class='hint'>(" + esc(t("recurringTag")) + ")</span>" : "") +
           (r.times > 1 ? " <span class='hint'>× " + r.times + " " + esc(t("monthsWord")) + "</span>" : "") +
           "</span><span class='a'>-" + money(num(x.amount) * r.times) + "</span>" +
+          "<button type='button' data-editded='" + x.id + "'>" + esc(t("edit")) + "</button>" +
           "<button type='button' class='del' data-delded='" + x.id + "'>" +
           esc(t("del")) + "</button></div>";
       }).join("");
+      Array.prototype.forEach.call($("dedList").querySelectorAll("[data-editded]"), function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute("data-editded"), row = null;
+          state.deductions.forEach(function (x) { if (x.id === id) row = x; });
+          if (!row) return;
+          editingDedId = id;
+          $("dedTitle").value = row.title; $("dedAmount").value = row.amount;
+          $("dedRecurring").checked = !!row.recurring;
+          showView("add", "dedAddCard");
+        };
+      });
       Array.prototype.forEach.call($("dedList").querySelectorAll("[data-delded]"), function (b) {
         b.onclick = function () {
           var id = b.getAttribute("data-delded"), row = null;
@@ -1935,6 +1947,7 @@ if (typeof document !== "undefined") (function () {
           if (!confirm(row && row.recurring
               ? t("confirmDeleteRecurring") : t("confirmDeleteDed"))) return;
           state.deductions = state.deductions.filter(function (x) { return x.id !== id; });
+          if (editingDedId === id) editingDedId = null;
           save(); render();
         };
       });
@@ -2051,8 +2064,17 @@ if (typeof document !== "undefined") (function () {
     var amount = parseFloat($("dedAmount").value);
     if (!title) { alert(t("enterDedTitle")); return; }
     if (!isFinite(amount) || amount <= 0) { alert(t("enterDedAmount")); return; }
-    state.deductions.push({ id: newId("d"), month: currentMonthKey, title: title,
-      amount: Math.round(amount * 100) / 100, recurring: $("dedRecurring").checked });
+    amount = Math.round(amount * 100) / 100;
+    if (editingDedId) {
+      state.deductions.forEach(function (x) {
+        if (x.id === editingDedId) { x.title = title; x.amount = amount;
+          x.recurring = $("dedRecurring").checked; }
+      });
+      editingDedId = null;
+    } else {
+      state.deductions.push({ id: newId("d"), month: currentMonthKey, title: title,
+        amount: amount, recurring: $("dedRecurring").checked });
+    }
     $("dedTitle").value = ""; $("dedAmount").value = ""; $("dedRecurring").checked = false;
     save(); render();
   };
@@ -2683,7 +2705,7 @@ if (typeof document !== "undefined") (function () {
                                dateStr(startOfDay(new Date())));
         if (!s) throw new Error("bad");
         if (!confirm(t("confirmImport"))) return;
-        state = s; editingId = null; editingSaleId = null;
+        state = s; editingId = null; editingSaleId = null; editingAddId = null; editingDedId = null;
         /* Restored photos replace the stored ones; a backup without
            photos clears them so old photos cannot reattach. */
         photoClearAll = true; photoQueue = {}; queueAllPhotos();
