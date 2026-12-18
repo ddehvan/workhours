@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7c86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ساعت کاری">
+<title>ساعت کاری</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    background: #e8f6f8; color: #14313a;
+    padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 28px);
+    max-width: 640px; margin: 0 auto; font-size: 17px; line-height: 1.7;
+  }
+  h1 { font-size: 26px; margin: 4px 0 2px; color: #0b5560; }
+  .sub { color: #3d6470; font-size: 14px; margin-bottom: 14px; }
+  .card { background: #fff; border-radius: 18px; padding: 16px; margin-bottom: 14px;
+          box-shadow: 0 2px 10px rgba(11,85,96,.10); }
+  .card h2 { font-size: 19px; margin: 0 0 10px; color: #0b5560; }
+  .topRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .langToggle { display: flex; gap: 6px; flex: none; margin-top: 6px; }
+  .langToggle button {
+    font-family: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
+    border: 2px solid #0e7c86; background: #fff; color: #0b5560;
+    border-radius: 12px; padding: 8px 14px;
+  }
+  .langToggle button.on { background: #0e7c86; color: #fff; }
+  #clockBtn {
+    display: block; width: 100%; border: 0; border-radius: 20px; cursor: pointer;
+    font-family: inherit; font-size: 30px; font-weight: bold; color: #fff;
+    padding: 26px 10px; background: #159947; box-shadow: 0 4px 14px rgba(21,153,71,.35);
+  }
+  #clockBtn.out { background: #e8590c; box-shadow: 0 4px 14px rgba(232,89,12,.35); }
+  #clockBtn:active { transform: scale(.985); }
+  #status { text-align: center; font-size: 17px; margin-top: 12px; min-height: 30px; }
+  #elapsed { text-align: center; font-size: 40px; font-weight: bold; color: #0b5560;
+             direction: ltr; font-variant-numeric: tabular-nums; }
+  .todayTotal { text-align: center; font-size: 16px; color: #3d6470; }
+  .todayTotal b { color: #14313a; font-size: 19px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button {
+    flex: 1; font-family: inherit; font-size: 17px; font-weight: bold; cursor: pointer;
+    border: 2px solid #0e7c86; background: #fff; color: #0b5560;
+    border-radius: 14px; padding: 12px 4px;
+  }
+  .tabs button.on { background: #0e7c86; color: #fff; }
+  .periodNav { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .periodNav button {
+    font-family: inherit; font-size: 20px; cursor: pointer; border: 0; border-radius: 12px;
+    background: #d7eef2; color: #0b5560; width: 48px; height: 48px; flex: none;
+  }
+  #periodLabel { flex: 1; text-align: center; font-weight: bold; font-size: 16px; }
+  #periodTotal { text-align: center; font-size: 19px; margin: 8px 0 12px; }
+  #periodTotal b { font-size: 26px; color: #0b5560; }
+  #periodTotal .amount { display: block; font-size: 20px; margin-top: 2px; }
+  #periodTotal .amount b { color: #159947; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px 3px; text-align: center; border-bottom: 1px solid #e3eef0;
+           font-variant-numeric: tabular-nums; }
+  th { color: #3d6470; font-size: 14px; }
+  tr.dayTotal td { background: #eef8f9; font-weight: bold; color: #0b5560; }
+  .rowBtns button {
+    font-family: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 10px;
+    padding: 7px 10px; margin: 2px; background: #d7eef2; color: #0b5560;
+  }
+  .rowBtns .del { background: #ffe3e3; color: #a61e1e; }
+  .empty { text-align: center; color: #3d6470; padding: 18px 0; }
+  label { display: block; font-size: 15px; color: #3d6470; margin: 10px 0 4px; }
+  input, select {
+    width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+    font-family: inherit; font-size: 17px; padding: 12px;
+    border: 2px solid #bcd9de; border-radius: 12px; background: #fff; color: #14313a;
+  }
+  /* iOS Safari/Chrome render date/time fields wider than other inputs;
+     pin them inside their frame like every other field. */
+  input[type="date"], input[type="time"] {
+    direction: ltr; text-align: center; width: 100%; max-width: 100%;
+    min-width: 0; -webkit-appearance: none; appearance: none;
+    min-height: 52px; padding: 12px 6px;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value { text-align: center; margin: 0; }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin: 0; padding: 0; }
+  input:disabled { background: #eef3f4; color: #7a97a0; }
+  .btn {
+    display: block; width: 100%; font-family: inherit; font-size: 18px; font-weight: bold;
+    cursor: pointer; border: 0; border-radius: 14px; padding: 15px 10px; margin-top: 12px;
+    background: #0e7c86; color: #fff;
+  }
+  .btn.alt { background: #fff; color: #0b5560; border: 2px solid #0e7c86; }
+  .two { display: flex; gap: 10px; } .two > * { flex: 1; min-width: 0; }
+  .hint { font-size: 14px; color: #3d6470; }
+  details summary { font-size: 18px; font-weight: bold; color: #0b5560; cursor: pointer; padding: 4px 0; }
+  .ltr { direction: ltr; unicode-bidi: embed; }
+  .checkRow { display: flex; align-items: center; gap: 8px; font-size: 16px; color: #14313a; }
+  .checkRow input { width: 24px; height: 24px; flex: none; }
+  .dedRow, .saleRow { padding: 10px 2px; border-bottom: 1px solid #e3eef0; font-size: 15px; }
+  .dedRow { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  .dedRow .t { flex: 1; }
+  .dedRow .a { font-weight: bold; color: #a61e1e; }
+  .dedRow button, .saleRow button { font-family: inherit; font-size: 14px; cursor: pointer; border: 0;
+                   border-radius: 10px; padding: 7px 10px; margin: 2px; background: #d7eef2; color: #0b5560; }
+  .dedRow button.del, .saleRow button.del { background: #ffe3e3; color: #a61e1e; }
+  .saleHead { display: flex; justify-content: space-between; gap: 8px; font-weight: bold; color: #0b5560; }
+  .saleMeta { color: #3d6470; font-size: 14px; }
+  .sumLine { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; padding: 4px 2px; }
+  .sumLine.net { font-weight: bold; font-size: 20px; color: #0b5560;
+                 border-top: 2px solid #bcd9de; margin-top: 6px; padding-top: 10px; }
+  .sumBox { background: #eef8f9; border-radius: 14px; padding: 10px 12px; margin-top: 12px; }
+  .backupStatus { display: none; border-radius: 12px; padding: 10px 12px; margin-top: 10px;
+                  font-size: 15px; overflow-wrap: anywhere; }
+  .backupStatus.ok { display: block; background: #e6f7ec; color: #14632f; }
+  .backupStatus.err { display: block; background: #ffe9e9; color: #8f1d1d; }
+</style>
+</head>
+<body>
+
+<div class="topRow">
+  <div>
+    <h1 id="appTitle">ساعت کاری</h1>
+    <div class="sub" id="todayLabel"></div>
+  </div>
+  <div class="langToggle">
+    <button type="button" id="langFa">فارسی</button>
+    <button type="button" id="langEn">English</button>
+  </div>
+</div>
+
+<div class="card">
+  <button id="clockBtn" type="button">ورود</button>
+  <div id="status"></div>
+  <div id="elapsed"></div>
+  <div class="todayTotal" id="todayTotal"></div>
+  <button type="button" class="btn alt" id="manualJumpBtn">ثبت دستی ساعت / اصلاح</button>
+</div>
+
+
+<div class="card" id="saleCard">
+    <h2 id="saleFormTitle">افزودن فروش</h2>
+    <div class="hint" id="saleFormHint"></div>
+    <div class="two">
+      <div><label for="saleInvoice" id="lblInvoice">شماره فاکتور</label><input type="text" id="saleInvoice"></div>
+      <div><label for="saleDate" id="lblSaleDate">تاریخ فروش</label><input type="date" id="saleDate"></div>
+    </div>
+    <div class="two">
+      <div><label for="saleAmount" id="lblSaleAmount">مبلغ فروش با تکس (دلار)</label><input type="number" id="saleAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+      <div><label for="saleDelivery" id="lblDelivery">دلیوری (دلار)</label><input type="number" id="saleDelivery" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    </div>
+    <label class="checkRow">
+      <input type="checkbox" id="saleCash">
+      <span id="lblCash">فروش نقدی است، تکس گرفته نشده</span>
+    </label>
+    <div class="hint" id="salePreview" style="margin-top:8px"></div>
+    <button type="button" class="btn" id="saveSaleBtn">افزودن فروش</button>
+    <button type="button" class="btn alt" id="cancelSaleBtn" style="display:none">انصراف از ویرایش فروش</button>
+</div>
+
+<div class="card" id="backupCard">
+  <h2 id="backupTitle">پشتیبان‌گیری</h2>
+  <div class="hint" id="backupHint"></div>
+  <button type="button" class="btn" id="backupBtn">انتخاب محل ذخیره پشتیبان</button>
+  <div class="two">
+    <button type="button" class="btn alt" id="downloadBackupBtn">دانلود مستقیم پشتیبان</button>
+    <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
+  </div>
+  <div class="backupStatus" id="backupStatus" role="alert"></div>
+  <input type="file" id="importFile" style="display:none">
+  <div class="hint" id="lastBackupLabel" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2 id="reportTitle">گزارش</h2>
+  <div class="tabs">
+    <button type="button" data-period="week" class="on" id="tabWeek">هفته</button>
+    <button type="button" data-period="biweek" id="tabBiweek">دو هفته</button>
+    <button type="button" data-period="month" id="tabMonth">ماه</button>
+    <button type="button" data-period="range" id="tabRange">از تاریخ تا تاریخ</button>
+  </div>
+  <div class="two" id="rangeRow" style="display:none">
+    <div><label for="rangeFrom" id="lblFrom">از تاریخ</label><input type="date" id="rangeFrom"></div>
+    <div><label for="rangeTo" id="lblTo">تا تاریخ</label><input type="date" id="rangeTo"></div>
+  </div>
+  <div class="periodNav">
+    <button type="button" id="prevPeriod">‹</button>
+    <div id="periodLabel"></div>
+    <button type="button" id="nextPeriod">›</button>
+  </div>
+  <div id="periodTotal"></div>
+  <div id="detail"></div>
+
+  <div id="monthBox" style="display:none">
+    <h2 style="margin-top:18px" id="salesTitle">فروش این ماه</h2>
+    <div class="hint" id="salesHint"></div>
+    <div id="saleList"></div>
+    <div id="salesTotals"></div>
+
+    <h2 style="margin-top:18px" id="dedTitleH">کسورات این ماه</h2>
+    <div id="dedList"></div>
+    <div class="two">
+      <div><label for="dedTitle" id="lblDedTitle">عنوان کسر</label><input type="text" id="dedTitle"></div>
+      <div><label for="dedAmount" id="lblDedAmount">مبلغ (دلار)</label><input type="number" id="dedAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    </div>
+    <label class="checkRow">
+      <input type="checkbox" id="dedRecurring">
+      <span id="lblRecurring">هر ماه تکرار شود (مثل اقساط مبل)</span>
+    </label>
+    <button type="button" class="btn" id="addDedBtn">افزودن کسر</button>
+    <div id="dedSummary"></div>
+  </div>
+  <button type="button" class="btn alt" id="csvBtn">خروجی اکسل (CSV) همین گزارش</button>
+</div>
+
+<div class="card" id="manualCard">
+  <h2 id="formTitle">افزودن دستی ساعت</h2>
+  <div class="hint" id="manualHint"></div>
+  <label for="fDate" id="lblDate">تاریخ</label>
+  <input type="date" id="fDate">
+  <div class="two">
+    <div><label for="fIn" id="lblIn">ساعت ورود</label><input type="time" id="fIn"></div>
+    <div><label for="fOut" id="lblOut">ساعت خروج</label><input type="time" id="fOut"></div>
+  </div>
+  <button type="button" class="btn" id="saveBtn">ثبت</button>
+  <button type="button" class="btn alt" id="cancelEditBtn" style="display:none">انصراف از ویرایش</button>
+</div>
+
+<div class="card">
+  <details>
+    <summary id="settingsTitle">تنظیمات</summary>
+    <label for="rateInput" id="lblRate">نرخ ساعتی (دلار)</label>
+    <input type="number" id="rateInput" min="0" step="0.01" inputmode="decimal" placeholder="25">
+    <label for="percentInput" id="lblPercent">درصد پورسانت</label>
+    <input type="number" id="percentInput" min="0" step="0.01" inputmode="decimal" placeholder="5">
+    <label for="commissionBaseSelect" id="lblCommissionBase">پورسانت روی چه مبلغی حساب شود؟</label>
+    <select id="commissionBaseSelect">
+      <option value="preTax" id="optBasePreTax">مبلغ قبل از تکس، بدون دلیوری</option>
+      <option value="invoiceTotal" id="optBaseInvoice">کل فاکتور با تکس و دلیوری</option>
+    </select>
+    <label for="taxRateInput" id="lblTaxRate">نرخ تکس (درصد، HST انتاریو ۱۳٪)</label>
+    <input type="number" id="taxRateInput" min="0" step="0.01" inputmode="decimal" placeholder="13">
+    <label for="anchorInput" id="lblAnchor">تاریخ شروع دوره‌ی دو هفته‌ای</label>
+    <input type="date" id="anchorInput">
+    <label for="weekStartSelect" id="lblWeekStart">روز شروع هفته</label>
+    <select id="weekStartSelect">
+      <option value="6" id="optSat">شنبه</option>
+      <option value="0" id="optSun">یکشنبه</option>
+      <option value="1" id="optMon">دوشنبه</option>
+    </select>
+    <button type="button" class="btn" id="saveSettingsBtn">ذخیره تنظیمات</button>
+  </details>
+</div>
+
+<script>
+"use strict";
+/* ---------- strings ---------- */
+var WEEKDAYS_FA = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
+var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var STRINGS = {
+fa: {
+  appTitle:"ساعت کاری", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
+  noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
+  backupTitle:"پشتیبان‌گیری",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با «انتخاب محل ذخیره پشتیبان» خودتان پوشه را انتخاب می‌کنید؛ در آیفون Save to Files و در اندروید Files و پوشه‌ی دلخواه، مثلاً DCIM. اگر نشد، دانلود مستقیم هست.",
+  backupBtn:"انتخاب محل ذخیره پشتیبان", downloadBackupBtn:"دانلود مستقیم پشتیبان",
+  importBtn:"برگرداندن پشتیبان",
+  backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
+  backupCancelled:"ذخیره‌ی پشتیبان لغو شد؛ فایلی ذخیره نشد.",
+  backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
+  backupTryDownload:"دکمه‌ی «دانلود مستقیم پشتیبان» را امتحان کنید.",
+  lastBackup:"آخرین پشتیبان:", neverBackup:"هنوز پشتیبانی گرفته نشده است",
+  reportTitle:"گزارش", tabWeek:"هفته", tabBiweek:"دو هفته", tabMonth:"ماه",
+  tabRange:"از تاریخ تا تاریخ", fromDate:"از تاریخ", toDate:"تا تاریخ",
+  prevPeriod:"دوره قبل", nextPeriod:"دوره بعد", toWord:"تا", totalWord:"مجموع",
+  setRateHint:"برای دیدن مبلغ، نرخ ساعتی را در تنظیمات وارد کنید",
+  noRecords:"در این دوره ثبتی نیست", colDate:"تاریخ", colIn:"ورود", colOut:"خروج",
+  colDuration:"مدت", colAmount:"مبلغ", dayTotal:"مجموع روز", workingNow:"در حال کار",
+  nextDay:"روز بعد", edit:"ویرایش", del:"حذف", confirmDeleteShift:"این ثبت حذف شود؟",
+  salesTitle:"فروش این ماه", salesTitleRange:"فروش‌های این بازه",
+  salesHint:"اگر نقدی بدهند تکس نمی‌گیرند: تیک نقدی را بزنید تا تکس صفر و پورسانت روی کل مبلغ فروش، بدون دلیوری، حساب شود. بدون تیک نقدی فروش کارتی و مبلغ تکس اینکلود است. جمع فاکتور = مبلغ فروش + دلیوری.",
+  noSales:"فروشی برای این ماه ثبت نشده", addSale:"افزودن فروش", editSale:"ویرایش فروش",
+  invoice:"شماره فاکتور", saleDate:"تاریخ فروش", saleAmountTaxIncl:"مبلغ فروش با تکس (دلار)",
+  delivery:"دلیوری (دلار)",  cashSale:"فروش نقدی است، تکس گرفته نشده",
+  saleAmountCash:"مبلغ فروش نقدی، بدون تکس (دلار)",
+  cashTag:"نقدی، بدون تکس", cardTag:"کارتی، تکس اینکلود",
+  cancelSaleEdit:"انصراف از ویرایش فروش", invoiceNo:"فاکتور", noInvoice:"بدون شماره فاکتور",
+  taxPortion:"تکس", invoiceTotal:"جمع فاکتور",
+  commissionWord:"پورسانت", confirmDeleteSale:"این فروش حذف شود؟",
+  enterSaleAmount:"مبلغ فروش را درست وارد کنید", enterSaleDate:"تاریخ فروش را وارد کنید",
+  enterDelivery:"مبلغ دلیوری را درست وارد کنید",  salesCount:"تعداد فروش", totalInvoiced:"جمع کل فاکتورها", totalTax:"جمع تکس",
+  totalDelivery:"جمع دلیوری",
+  totalCommission:"جمع پورسانت",
+  deductionsTitle:"کسورات این ماه", deductionsTitleRange:"کسورات این بازه",
+  noDeductions:"کسری برای این ماه ثبت نشده", monthsWord:"ماه",
+  dedTitle:"عنوان کسر", dedAmount:"مبلغ (دلار)", dedTitlePh:"مثلاً اقساط مبل",
+  recurring:"هر ماه تکرار شود (مثل اقساط مبل)", recurringTag:"تکرار ماهانه",
+  addDeduction:"افزودن کسر", confirmDeleteDed:"این کسر حذف شود؟",
+  confirmDeleteRecurring:"این کسر ماهانه است و با حذف، از همه ماه‌ها حذف می‌شود. حذف شود؟",
+  enterDedTitle:"عنوان کسر را وارد کنید، مثلاً اقساط مبل", enterDedAmount:"مبلغ کسر را درست وارد کنید",
+  basePay:"مبلغ پایه (ساعت × نرخ ساعتی)", totalDeductions:"جمع کسورات", netMonth:"مبلغ خالص ماه",
+  netRange:"مبلغ خالص این بازه",
+  csvBtn:"خروجی اکسل (CSV) همین گزارش",
+  manualTitle:"افزودن دستی ساعت", editShiftTitle:"ویرایش ثبت",
+  manualHint:"اگر ورود یا خروج را فراموش کردید، اینجا دستی ثبت یا اصلاح کنید. اگر ساعت خروج از ورود کمتر باشد، خروج روز بعد حساب می‌شود (شیفت شب).",
+  dateWord:"تاریخ", inTime:"ساعت ورود", outTime:"ساعت خروج", saveWord:"ثبت",
+  saveEdit:"ذخیره ویرایش", cancelEdit:"انصراف از ویرایش",
+  enterDateIn:"تاریخ و ساعت ورود را وارد کنید", enterOut:"ساعت خروج را هم وارد کنید",
+  settingsTitle:"تنظیمات", hourlyRate:"نرخ ساعتی (دلار)", commissionPercent:"درصد پورسانت",
+  commissionBase:"پورسانت روی چه مبلغی حساب شود؟",
+  basePreTax:"مبلغ قبل از تکس، بدون دلیوری", baseInvoiceTotal:"کل فاکتور با تکس و دلیوری",
+  taxRate:"نرخ تکس (درصد، HST انتاریو ۱۳٪)",
+  anchor:"تاریخ شروع دوره‌ی دو هفته‌ای (اولین روز یکی از دوره‌ها)", weekStart:"روز شروع هفته",
+  saturday:"شنبه", sunday:"یکشنبه", monday:"دوشنبه", saveSettings:"ذخیره تنظیمات",
+  settingsSaved:"تنظیمات ذخیره شد", enterRate:"نرخ ساعتی را درست وارد کنید",
+  enterPercent:"درصد پورسانت را درست وارد کنید", enterTaxRate:"نرخ تکس را درست وارد کنید",
+  confirmImport:"اطلاعات فعلی با فایل پشتیبان جایگزین شود؟",
+  importDone:"پشتیبان برگردانده شد", importBad:"این فایل، فایل پشتیبان ساعت کاری نیست؛ فایل workhours-backup را انتخاب کنید. چیزی جایگزین نشد.",
+  csvDay:"روز", csvDurationHM:"مدت (ساعت:دقیقه)", csvDurationH:"مدت (ساعت)",
+  csvRate:"نرخ ساعتی", csvTotalBase:"مجموع ساعت و مبلغ پایه",
+  csvSaleAmount:"مبلغ فروش با تکس", csvTax:"تکس", csvDelivery:"دلیوری",
+  csvInvoiceTotal:"جمع فاکتور", csvInstallment:"اقساطی", csvDown:"پیش‌پرداخت",
+ csvCommission:"پورسانت", yesWord:"بله", noWord:"نه",
+  csvSaleType:"نوع فروش", csvSaleAmountPlain:"مبلغ فروش",
+  csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
+},
+en: {
+  appTitle:"Work Hours", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
+  noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
+  backupTitle:"Backup",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Choose backup location lets you pick the folder yourself: Save to Files on iPhone, Files and any folder such as DCIM on Android. If that fails, use direct download.",
+  backupBtn:"Choose backup location", downloadBackupBtn:"Direct backup download",
+  importBtn:"Restore backup",
+  backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
+  backupCancelled:"Backup save was cancelled; no file was saved.",
+  backupFailed:"The backup was not saved. The browser error is:",
+  backupTryDownload:"Try the Direct backup download button.",
+  lastBackup:"Last backup:", neverBackup:"No backup taken yet",
+  reportTitle:"Report", tabWeek:"Week", tabBiweek:"Two weeks", tabMonth:"Month",
+  tabRange:"Date range", fromDate:"From date", toDate:"To date",
+  prevPeriod:"Previous period", nextPeriod:"Next period", toWord:"to", totalWord:"Total",
+  setRateHint:"Enter your hourly rate in Settings to see amounts",
+  noRecords:"Nothing recorded in this period", colDate:"Date", colIn:"In", colOut:"Out",
+  colDuration:"Duration", colAmount:"Amount", dayTotal:"Day total", workingNow:"Working now",
+  nextDay:"next day", edit:"Edit", del:"Delete", confirmDeleteShift:"Delete this entry?",
+  salesTitle:"Sales this month", salesTitleRange:"Sales in this range",
+  salesHint:"Cash sales have no tax charged: tick Cash so tax is zero and commission is on the full sale amount excluding delivery. Without the cash tick it is a card sale and the amount is tax included. Invoice total = sale amount + delivery.",
+  noSales:"No sales recorded for this month", addSale:"Add sale", editSale:"Edit sale",
+  invoice:"Invoice number", saleDate:"Sale date", saleAmountTaxIncl:"Sale amount, tax included ($)",
+  delivery:"Delivery ($)",  cashSale:"Cash sale, no tax charged",
+  saleAmountCash:"Cash sale amount, no tax ($)",
+  cashTag:"Cash, no tax", cardTag:"Card, tax included",
+  cancelSaleEdit:"Cancel sale edit", invoiceNo:"Invoice", noInvoice:"No invoice number",
+  taxPortion:"Tax", invoiceTotal:"Invoice total",
+  commissionWord:"Commission", confirmDeleteSale:"Delete this sale?",
+  enterSaleAmount:"Enter a valid sale amount", enterSaleDate:"Enter the sale date",
+  enterDelivery:"Enter a valid delivery amount",  salesCount:"Number of sales", totalInvoiced:"Total invoiced", totalTax:"Total tax",
+  totalDelivery:"Total delivery",
+  totalCommission:"Total commission",
+  deductionsTitle:"Deductions this month", deductionsTitleRange:"Deductions in this range",
+  noDeductions:"No deductions recorded for this month", monthsWord:"months",
+  dedTitle:"Deduction title", dedAmount:"Amount ($)", dedTitlePh:"e.g. Sofa installments",
+  recurring:"Repeat every month (e.g. sofa installments)", recurringTag:"monthly recurring",
+  addDeduction:"Add deduction", confirmDeleteDed:"Delete this deduction?",
+  confirmDeleteRecurring:"This is a monthly recurring deduction; deleting it removes it from all months. Delete?",
+  enterDedTitle:"Enter a deduction title, e.g. Sofa installments", enterDedAmount:"Enter a valid deduction amount",
+  basePay:"Base amount (hours × hourly rate)", totalDeductions:"Total deductions", netMonth:"Net amount for the month",
+  netRange:"Net amount for this range",
+  csvBtn:"Excel (CSV) export of this report",
+  manualTitle:"Manual time entry", editShiftTitle:"Edit entry",
+  manualHint:"If you forgot to clock in or out, add or fix it here. If the out time is earlier than the in time, it counts as the next day (night shift).",
+  dateWord:"Date", inTime:"Clock-in time", outTime:"Clock-out time", saveWord:"Save",
+  saveEdit:"Save edit", cancelEdit:"Cancel edit",
+  enterDateIn:"Enter the date and clock-in time", enterOut:"Enter the clock-out time too",
+  settingsTitle:"Settings", hourlyRate:"Hourly rate ($)", commissionPercent:"Commission percent",
+  commissionBase:"Commission is calculated on:",
+  basePreTax:"Amount before tax, excluding delivery", baseInvoiceTotal:"Full invoice total incl. tax and delivery",
+  taxRate:"Tax rate (%, Ontario HST 13%)",
+  anchor:"Two-week period start date (first day of one period)", weekStart:"Week starts on",
+  saturday:"Saturday", sunday:"Sunday", monday:"Monday", saveSettings:"Save settings",
+  settingsSaved:"Settings saved", enterRate:"Enter a valid hourly rate",
+  enterPercent:"Enter a valid commission percent", enterTaxRate:"Enter a valid tax rate",
+  confirmImport:"Replace current data with the backup file?",
+  importDone:"Backup restored", importBad:"This is not a Work Hours backup file; choose the workhours-backup file. Nothing was replaced.",
+  csvDay:"Day", csvDurationHM:"Duration (H:MM)", csvDurationH:"Duration (hours)",
+  csvRate:"Hourly rate", csvTotalBase:"Total hours and base amount",
+  csvSaleAmount:"Sale amount tax incl.", csvTax:"Tax", csvDelivery:"Delivery",
+  csvInvoiceTotal:"Invoice total", csvInstallment:"Installment", csvDown:"Down payment",
+ csvCommission:"Commission", yesWord:"Yes", noWord:"No",
+  csvSaleType:"Sale type", csvSaleAmountPlain:"Sale amount",
+  csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
+}};
+
+/* ---------- pure logic (also tested under node) ---------- */
+var DAY = 86400000;
+function num(v) { var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+function startOfDay(d) { var x = new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function parseDateStr(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function dateStr(d) {
+  function z(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
+}
+function timeStr(ms) {
+  var d = new Date(ms);
+  function z(n){ return (n<10?"0":"")+n; }
+  return z(d.getHours())+":"+z(d.getMinutes());
+}
+function shiftMinutes(shift, nowMs) {
+  var end = shift.out == null ? nowMs : shift.out;
+  return Math.max(0, (end - shift.in) / 60000);
+}
+function manualShift(dateS, inS, outS) {
+  var d = parseDateStr(dateS);
+  var ip = inS.split(":"), op = outS.split(":");
+  var inMs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +ip[0], +ip[1]).getTime();
+  var outMs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +op[0], +op[1]).getTime();
+  if (outMs <= inMs) outMs += DAY;
+  return { in: inMs, out: outMs };
+}
+function periodRange(type, offset, settings, ref) {
+  ref = startOfDay(ref || new Date());
+  var start, end;
+  if (type === "month") {
+    start = new Date(ref.getFullYear(), ref.getMonth() + offset, 1);
+    end = new Date(ref.getFullYear(), ref.getMonth() + offset + 1, 1);
+  } else if (type === "biweek") {
+    var anchor = startOfDay(parseDateStr(settings.biweeklyAnchor));
+    var diffDays = Math.round((ref - anchor) / DAY);
+    var k = Math.floor(diffDays / 14) + offset;
+    start = addDays(anchor, k * 14);
+    end = addDays(start, 14);
+  } else {
+    var ws = settings.weekStart;
+    var back = (ref.getDay() - ws + 7) % 7;
+    start = addDays(ref, -back + offset * 7);
+    end = addDays(start, 7);
+  }
+  return { start: start, end: end };
+}
+function shiftsInRange(shifts, range) {
+  var s = range.start.getTime(), e = range.end.getTime();
+  return shifts.filter(function (sh) { return sh.in >= s && sh.in < e; })
+               .sort(function (a, b) { return a.in - b.in; });
+}
+function totalMinutes(shifts, nowMs) {
+  return shifts.reduce(function (sum, sh) { return sum + shiftMinutes(sh, nowMs); }, 0);
+}
+function fmtDuration(mins) {
+  var t = Math.round(mins);
+  var h = Math.floor(t / 60), m = t % 60;
+  return h + ":" + (m < 10 ? "0" : "") + m;
+}
+function fmtHoursDecimal(mins) { return (mins / 60).toFixed(2); }
+function amountForMinutes(mins, rate) { return (mins / 60) * num(rate); }
+function fmtMoney(n) {
+  var v = Math.round((+n || 0) * 100) / 100;
+  var sign = v < 0 ? "-" : "";
+  var parts = Math.abs(v).toFixed(2).split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return sign + parts.join(".");
+}
+function monthKey(d) {
+  var m = d.getMonth() + 1;
+  return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m;
+}
+function deductionsForMonth(list, key) {
+  return (list || []).filter(function (x) {
+    return x.month === key || (x.recurring && x.month < key);
+  });
+}
+function monthKeysInRange(range) {
+  var keys = [], cur = new Date(range.start.getFullYear(), range.start.getMonth(), 1);
+  var last = addDays(range.end, -1);
+  var lastMonth = new Date(last.getFullYear(), last.getMonth(), 1);
+  while (cur <= lastMonth) { keys.push(monthKey(cur)); cur.setMonth(cur.getMonth() + 1); }
+  return keys;
+}
+/* Deductions applying to any month overlapped by the range, each with
+   how many of those months it applies to (recurring counts per month). */
+function deductionsInRange(list, range) {
+  var keys = monthKeysInRange(range);
+  return (list || []).map(function (x) {
+    var times = keys.filter(function (k) {
+      return x.month === k || (x.recurring && x.month < k);
+    }).length;
+    return { deduction: x, times: times };
+  }).filter(function (r) { return r.times > 0; });
+}
+function deductionsTotalInRange(list, range) {
+  return deductionsInRange(list, range).reduce(function (sum, r) {
+    return sum + num(r.deduction.amount) * r.times;
+  }, 0);
+}
+function customRange(fromS, toS) {
+  var from = parseDateStr(fromS), to = parseDateStr(toS);
+  if (to < from) to = from;
+  return { start: from, end: addDays(to, 1) };
+}
+function totalDeductions(list) {
+  return (list || []).reduce(function (sum, x) { return sum + num(x.amount); }, 0);
+}
+function monthNet(base, commission, deductionsTotal) {
+  return base + commission - deductionsTotal;
+}
+/* ---------- sales ----------
+   sale: {id, date:"YYYY-MM-DD", invoice, amountTaxIncl, delivery,
+          cash:bool}
+   Cash (Dec 18 2026): no tax charged, tax portion 0, commission on the
+   full entered amount excl. delivery. Unticked: card sale, amount
+   tax-included, tax extracted. Old sales without cash stay
+   tax-included; legacy installment/downPayment fields in old backups
+   are ignored (removed Dec 18 2026). Invoice total = amount + delivery. */
+function saleTotal(s) { return num(s.amountTaxIncl) + num(s.delivery); }
+function preTaxAmount(amountTaxIncl, taxRate) {
+  var r = parseFloat(taxRate);
+  if (!isFinite(r) || r < 0) r = 0;
+  return num(amountTaxIncl) / (1 + r / 100);
+}
+function taxPortion(amountTaxIncl, taxRate) {
+  return num(amountTaxIncl) - preTaxAmount(amountTaxIncl, taxRate);
+}
+function salePreTaxAmount(s, taxRate) {
+  return s && s.cash ? num(s.amountTaxIncl)
+                     : preTaxAmount(s.amountTaxIncl, taxRate);
+}
+function saleTaxPortion(s, taxRate) {
+  return s && s.cash ? 0 : taxPortion(s.amountTaxIncl, taxRate);
+}
+function saleType(s) {
+  return s && s.cash ? "cash" : "card";
+}
+/* Commission base modes: "preTax" (default, before tax excl. delivery;
+   cash sales have no tax so the full amount excl. delivery),
+   "invoiceTotal" (incl. tax and delivery). */
+function commissionBaseAmount(s, mode, taxRate) {
+  if (mode === "invoiceTotal") return saleTotal(s);
+  return salePreTaxAmount(s, taxRate);
+}
+function saleCommission(s, percent, mode, taxRate) {
+  return commissionBaseAmount(s, mode, taxRate) * num(percent) / 100;
+}
+function salesInRange(sales, range) {
+  var s = dateStr(range.start), e = dateStr(range.end);
+  return (sales || []).filter(function (x) { return x.date >= s && x.date < e; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+}
+function salesTotals(list, percent, mode, taxRate) {
+  var t = { count: list.length, invoiced: 0, saleTaxIncl: 0, tax: 0, delivery: 0,
+            commission: 0 };
+  list.forEach(function (s) {
+    t.invoiced += saleTotal(s);
+    t.saleTaxIncl += num(s.amountTaxIncl);
+    t.tax += saleTaxPortion(s, taxRate);
+    t.delivery += num(s.delivery);
+    t.commission += saleCommission(s, percent, mode, taxRate);
+  });
+  return t;
+}
+/* ---------- state / backup ---------- */
+function defaultSettings(todayS) {
+  return { biweeklyAnchor: todayS, weekStart: 1, hourlyRate: 0, commissionPercent: 0,
+           lang: "fa", taxRate: 13, commissionBase: "preTax" };
+}
+function normalizeState(s, todayS) {
+  if (!s || !Array.isArray(s.shifts) || !s.settings) return null;
+  if (!Array.isArray(s.deductions)) s.deductions = [];
+  var d = defaultSettings(todayS);
+  Object.keys(d).forEach(function (k) {
+    if (s.settings[k] == null) s.settings[k] = d[k];
+  });
+  if (s.settings.lang !== "en") s.settings.lang = "fa";
+  if (["preTax","invoiceTotal"].indexOf(s.settings.commissionBase) < 0)
+    s.settings.commissionBase = "preTax";
+  if (!Array.isArray(s.sales)) {
+    /* Migrate legacy single monthly sales amount into one sale record per
+       month (dated the 1st, paid in full, no delivery). */
+    s.sales = [];
+    var legacy = s.monthlySales || {};
+    Object.keys(legacy).sort().forEach(function (key) {
+      var amt = num(legacy[key]);
+      if (amt > 0) s.sales.push({ id: "legacy-" + key, date: key + "-01", invoice: "",
+        amountTaxIncl: amt, delivery: 0, cash: false,
+        legacy: true });
+    });
+  }
+  delete s.monthlySales;
+  s.sales.forEach(function (x) {
+    x.cash = !!x.cash;
+    delete x.installment; delete x.downPayment; /* legacy fields ignored */
+  });
+  if (!s.meta || typeof s.meta !== "object") s.meta = {};
+  return s;
+}
+function makeBackup(state, exportedAt) {
+  return { app: "workhours-payroll", version: 2, exportedAt: exportedAt, data: state };
+}
+function unwrapBackup(obj) {
+  if (obj && obj.data && obj.app === "workhours-payroll") return obj.data;
+  return obj; /* old backups were the raw state */
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { STRINGS:STRINGS, WEEKDAYS_FA:WEEKDAYS_FA, WEEKDAYS_EN:WEEKDAYS_EN,
+    num:num, startOfDay:startOfDay, addDays:addDays, parseDateStr:parseDateStr,
+    dateStr:dateStr, timeStr:timeStr, shiftMinutes:shiftMinutes, manualShift:manualShift,
+    periodRange:periodRange, shiftsInRange:shiftsInRange, totalMinutes:totalMinutes,
+    fmtDuration:fmtDuration, fmtHoursDecimal:fmtHoursDecimal,
+    amountForMinutes:amountForMinutes, fmtMoney:fmtMoney, monthKey:monthKey,
+    deductionsForMonth:deductionsForMonth, totalDeductions:totalDeductions,
+    monthNet:monthNet, saleTotal:saleTotal, preTaxAmount:preTaxAmount,
+    taxPortion:taxPortion,
+    commissionBaseAmount:commissionBaseAmount, saleCommission:saleCommission,
+    salePreTaxAmount:salePreTaxAmount, saleTaxPortion:saleTaxPortion,
+    saleType:saleType, monthKeysInRange:monthKeysInRange,
+    deductionsInRange:deductionsInRange,
+    deductionsTotalInRange:deductionsTotalInRange, customRange:customRange,
+    salesInRange:salesInRange, salesTotals:salesTotals,
+    defaultSettings:defaultSettings, normalizeState:normalizeState,
+    makeBackup:makeBackup, unwrapBackup:unwrapBackup };
+}
+
+/* ---------- app ---------- */
+if (typeof document !== "undefined") (function () {
+  var KEY = "workhours-v1";
+  var state = load();
+  var periodType = "week", periodOffset = 0, editingId = null, editingSaleId = null;
+
+  function defaults() {
+    return normalizeState({ shifts: [], deductions: [], sales: [], settings: {}, meta: {} },
+                          dateStr(startOfDay(new Date())));
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return defaults();
+      return normalizeState(JSON.parse(raw), dateStr(startOfDay(new Date()))) || defaults();
+    } catch (e) { return defaults(); }
+  }
+  var idbPromise = null;
+  function idb() {
+    if (!("indexedDB" in window)) return Promise.reject(new Error("no indexedDB"));
+    if (!idbPromise) idbPromise = new Promise(function (resolve, reject) {
+      var req = indexedDB.open("workhours-db", 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    return idbPromise;
+  }
+  function mirrorSave(json, ts) {
+    idb().then(function (db) {
+      var tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put({ json: json, ts: ts }, KEY);
+    }).catch(function () {});
+  }
+  function save() {
+    state.meta.savedAt = Date.now();
+    var json = JSON.stringify(state);
+    try {
+      localStorage.setItem(KEY, json);
+      if (localStorage.getItem(KEY) !== json) throw new Error("storage verify failed");
+    } catch (e) { /* IndexedDB mirror below is the second copy */ }
+    mirrorSave(json, state.meta.savedAt);
+  }
+  /* If localStorage was cleared but the IndexedDB mirror survived (or is
+     newer), restore from the mirror so a clock-in is not lost. */
+  function recoverFromMirror() {
+    idb().then(function (db) {
+      return new Promise(function (resolve) {
+        var req = db.transaction("kv", "readonly").objectStore("kv").get(KEY);
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      });
+    }).then(function (rec) {
+      if (!rec || !rec.json) return;
+      if (rec.ts && state.meta.savedAt && rec.ts <= state.meta.savedAt) return;
+      var s = normalizeState(JSON.parse(rec.json), dateStr(startOfDay(new Date())));
+      if (!s) return;
+      state = s; editingId = null; editingSaleId = null;
+      save(); syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
+    }).catch(function () {});
+  }
+  function $(id) { return document.getElementById(id); }
+  function lang() { return state.settings.lang === "en" ? "en" : "fa"; }
+  function t(k) { return STRINGS[lang()][k] || STRINGS.fa[k] || k; }
+  function weekdays() { return lang() === "en" ? WEEKDAYS_EN : WEEKDAYS_FA; }
+  function rate() { return num(state.settings.hourlyRate); }
+  function pct() { return num(state.settings.commissionPercent); }
+  function taxRate() {
+    var r = parseFloat(state.settings.taxRate);
+    return isFinite(r) && r >= 0 ? r : 13;
+  }
+  function baseMode() { return state.settings.commissionBase; }
+  function money(n) { return "<span class='ltr'>$" + fmtMoney(n) + "</span>"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function openShift() {
+    for (var i = 0; i < state.shifts.length; i++)
+      if (state.shifts[i].out == null) return state.shifts[i];
+    return null;
+  }
+  function newId(p) { return p + Date.now() + Math.floor(Math.random() * 1e6); }
+
+  var STATIC_TEXT = {
+    appTitle:"appTitle", manualJumpBtn:"manualJump", backupTitle:"backupTitle",
+    backupHint:"backupHint", backupBtn:"backupBtn", downloadBackupBtn:"downloadBackupBtn",
+    importBtn:"importBtn",
+    reportTitle:"reportTitle", tabWeek:"tabWeek", tabBiweek:"tabBiweek", tabMonth:"tabMonth",
+    tabRange:"tabRange", lblFrom:"fromDate", lblTo:"toDate",
+    salesHint:"salesHint", saleFormHint:"salesHint", lblInvoice:"invoice",
+    lblSaleDate:"saleDate", lblDelivery:"delivery", lblCash:"cashSale",
+    dedTitleH:"deductionsTitle",
+    lblDedTitle:"dedTitle", lblDedAmount:"dedAmount", lblRecurring:"recurring",
+    addDedBtn:"addDeduction", csvBtn:"csvBtn", manualHint:"manualHint",
+    lblDate:"dateWord", lblIn:"inTime", lblOut:"outTime", settingsTitle:"settingsTitle",
+    lblRate:"hourlyRate", lblPercent:"commissionPercent",
+    lblCommissionBase:"commissionBase", optBasePreTax:"basePreTax",
+    optBaseInvoice:"baseInvoiceTotal",
+    lblTaxRate:"taxRate", lblAnchor:"anchor", lblWeekStart:"weekStart",
+    optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings"
+  };
+  function applyLang() {
+    var en = lang() === "en";
+    document.documentElement.lang = en ? "en" : "fa";
+    document.documentElement.dir = en ? "ltr" : "rtl";
+    document.title = t("appTitle");
+    Object.keys(STATIC_TEXT).forEach(function (id) {
+      var el = $(id); if (el) el.textContent = t(STATIC_TEXT[id]);
+    });
+    $("dedTitle").placeholder = t("dedTitlePh");
+    $("prevPeriod").setAttribute("aria-label", t("prevPeriod"));
+    $("nextPeriod").setAttribute("aria-label", t("nextPeriod"));
+    /* In RTL the right-pointing chevron goes to the previous period;
+       in LTR the left-pointing one does. Swap glyphs with direction. */
+    $("prevPeriod").textContent = en ? "‹" : "›";
+    $("nextPeriod").textContent = en ? "›" : "‹";
+    $("langFa").className = en ? "" : "on";
+    $("langEn").className = en ? "on" : "";
+    $("saleFormTitle").textContent = editingSaleId ? t("editSale") : t("addSale");
+    $("lblSaleAmount").textContent = $("saleCash").checked
+      ? t("saleAmountCash") : t("saleAmountTaxIncl");
+    $("saveSaleBtn").textContent = editingSaleId ? t("saveEdit") : t("addSale");
+    $("cancelSaleBtn").textContent = t("cancelSaleEdit");
+    $("formTitle").textContent = editingId ? t("editShiftTitle") : t("manualTitle");
+    $("saveBtn").textContent = editingId ? t("saveEdit") : t("saveWord");
+    $("cancelEditBtn").textContent = t("cancelEdit");
+    $("lastBackupLabel").textContent = state.meta.lastBackupAt
+      ? t("lastBackup") + " " + state.meta.lastBackupAt : t("neverBackup");
+  }
+  function setLang(l) {
+    state.settings.lang = l; save(); applyLang(); render(); updateSalePreview();
+  }
+  $("langFa").onclick = function () { setLang("fa"); };
+  $("langEn").onclick = function () { setLang("en"); };
+
+  function render() {
+    var now = Date.now(), today = startOfDay(new Date());
+    $("todayLabel").textContent = weekdays()[today.getDay()] + " " + dateStr(today);
+    var open = openShift(), btn = $("clockBtn");
+    if (open) {
+      btn.textContent = t("clockOut"); btn.className = "out";
+      $("status").innerHTML = esc(t("workingSince")) +
+        " <span class='ltr'>" + timeStr(open.in) + "</span>";
+      $("elapsed").textContent = fmtDuration(shiftMinutes(open, now)) + ":" +
+        (function(){ var s = Math.floor((now - open.in) / 1000) % 60;
+                     return (s<10?"0":"")+s; })();
+    } else {
+      btn.textContent = t("clockIn"); btn.className = "";
+      $("status").textContent = t("notWorking");
+      $("elapsed").textContent = "";
+    }
+    var todayShifts = shiftsInRange(state.shifts, { start: today, end: addDays(today, 1) });
+    var tMin = totalMinutes(todayShifts, now);
+    $("todayTotal").innerHTML = todayShifts.length
+      ? esc(t("todayTotal")) + ": <b class='ltr'>" + fmtDuration(tMin) + "</b> " +
+        esc(t("hoursWord")) + " (" + fmtHoursDecimal(tMin) + ")" +
+        (rate() > 0 ? " — " + esc(t("amountWord")) + ": <b>" +
+          money(amountForMinutes(tMin, rate())) + "</b>" : "")
+      : esc(t("noToday"));
+    renderReport(now);
+  }
+
+  function periodName() {
+    return periodType === "week" ? t("tabWeek")
+         : periodType === "biweek" ? t("tabBiweek")
+         : periodType === "range" ? t("tabRange") : t("tabMonth");
+  }
+  function currentReportRange() {
+    if (periodType === "range") {
+      if (!$("rangeFrom").value || !$("rangeTo").value) {
+        var nowD = new Date();
+        $("rangeFrom").value = dateStr(new Date(nowD.getFullYear(), nowD.getMonth(), 1));
+        $("rangeTo").value = dateStr(new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0));
+      }
+      return customRange($("rangeFrom").value, $("rangeTo").value);
+    }
+    return periodRange(periodType, periodOffset, state.settings, new Date());
+  }
+  function renderReport(now) {
+    var range = currentReportRange();
+    $("rangeRow").style.display = periodType === "range" ? "flex" : "none";
+    $("prevPeriod").style.display = periodType === "range" ? "none" : "";
+    $("nextPeriod").style.display = periodType === "range" ? "none" : "";
+    $("periodLabel").innerHTML = esc(periodName()) + ": <span class='ltr'>" +
+      dateStr(range.start) + "</span> " + esc(t("toWord")) +
+      " <span class='ltr'>" + dateStr(addDays(range.end, -1)) + "</span>";
+    var list = shiftsInRange(state.shifts, range);
+    var mins = totalMinutes(list, now);
+    var gross = amountForMinutes(mins, rate());
+    var totalHtml = esc(t("totalWord")) + ": <b class='ltr'>" + fmtDuration(mins) +
+      "</b> " + esc(t("hoursWord")) + " (" + fmtHoursDecimal(mins) + " " +
+      esc(t("hoursWord")) + ")";
+    if (rate() > 0)
+      totalHtml += "<span class='amount'>" + esc(t("amountWord")) + ": <b>" +
+        money(gross) + "</b></span>";
+    else
+      totalHtml += "<span class='amount hint'>" + esc(t("setRateHint")) + "</span>";
+    $("periodTotal").innerHTML = totalHtml;
+    renderSalesBox(range, gross);
+    if (!list.length) {
+      $("detail").innerHTML = "<div class='empty'>" + esc(t("noRecords")) + "</div>";
+      return;
+    }
+    var html = "<table><tr><th>" + esc(t("colDate")) + "</th><th>" + esc(t("colIn")) +
+      "</th><th>" + esc(t("colOut")) + "</th><th>" + esc(t("colDuration")) +
+      "</th><th>" + esc(t("colAmount")) + "</th><th></th></tr>";
+    var curDay = null, dayMins = 0;
+    function dayRow() {
+      if (curDay !== null)
+        html += "<tr class='dayTotal'><td colspan='3'>" + esc(t("dayTotal")) +
+          "</td><td class='ltr'>" + fmtDuration(dayMins) + "</td><td>" +
+          money(amountForMinutes(dayMins, rate())) + "</td><td></td></tr>";
+    }
+    list.forEach(function (sh) {
+      var d = dateStr(new Date(sh.in));
+      if (d !== curDay) { dayRow(); curDay = d; dayMins = 0; }
+      var m = shiftMinutes(sh, now); dayMins += m;
+      var outTxt = sh.out == null ? t("workingNow") :
+        timeStr(sh.out) + (dateStr(new Date(sh.out)) !== d
+          ? " (" + t("nextDay") + ")" : "");
+      html += "<tr><td>" + esc(weekdays()[new Date(sh.in).getDay()]) +
+        "<br><span class='ltr'>" + d + "</span></td>" +
+        "<td class='ltr'>" + timeStr(sh.in) + "</td>" +
+        "<td class='ltr'>" + esc(outTxt) + "</td>" +
+        "<td class='ltr'>" + fmtDuration(m) + "</td>" +
+        "<td>" + money(amountForMinutes(m, rate())) + "</td>" +
+        "<td class='rowBtns'><button type='button' data-edit='" + sh.id + "'>" +
+        esc(t("edit")) + "</button>" +
+        "<button type='button' class='del' data-del='" + sh.id + "'>" +
+        esc(t("del")) + "</button></td></tr>";
+    });
+    dayRow();
+    html += "</table>";
+    $("detail").innerHTML = html;
+    Array.prototype.forEach.call($("detail").querySelectorAll("[data-edit]"), function (b) {
+      b.onclick = function () { startEdit(b.getAttribute("data-edit")); };
+    });
+    Array.prototype.forEach.call($("detail").querySelectorAll("[data-del]"), function (b) {
+      b.onclick = function () {
+        if (!confirm(t("confirmDeleteShift"))) return;
+        state.shifts = state.shifts.filter(function (s) {
+          return s.id !== b.getAttribute("data-del"); });
+        save(); render();
+      };
+    });
+  }
+
+  var currentMonthKey = null, currentRange = null;
+  function sumLine(label, value, cls) {
+    return "<div class='sumLine" + (cls ? " " + cls : "") + "'><span>" + label +
+      "</span><span>" + value + "</span></div>";
+  }
+  function renderSalesBox(range, gross) {
+    var box = $("monthBox");
+    if (periodType !== "month" && periodType !== "range") {
+      box.style.display = "none"; currentMonthKey = null; currentRange = null; return;
+    }
+    box.style.display = "block";
+    currentRange = range;
+    currentMonthKey = monthKey(range.start);
+    $("salesTitle").textContent = periodType === "range"
+      ? t("salesTitleRange") : t("salesTitle");
+    $("dedTitleH").textContent = periodType === "range"
+      ? t("deductionsTitleRange") : t("deductionsTitle");
+    if (!$("saleDate").value) $("saleDate").value = dateStr(new Date());
+    /* sales list */
+    var sales = salesInRange(state.sales, range);
+    var totals = salesTotals(sales, pct(), baseMode(), taxRate());
+    if (!sales.length) {
+      $("saleList").innerHTML = "<div class='empty'>" + esc(t("noSales")) + "</div>";
+    } else {
+      $("saleList").innerHTML = sales.map(function (s) {
+        var meta = [
+          esc(t(s.cash ? "cashTag" : "cardTag")),
+          esc(t("csvSaleAmountPlain")) + ": " + money(s.amountTaxIncl),
+          esc(t("taxPortion")) + ": " + money(saleTaxPortion(s, taxRate())),
+          esc(t("delivery").replace(/\s*\(.*\)\s*$/, "")) + ": " + money(s.delivery),
+          esc(t("commissionWord")) + ": " +
+            money(saleCommission(s, pct(), baseMode(), taxRate()))
+        ].join(" &middot; ");
+        return "<div class='saleRow'><div class='saleHead'><span>" +
+          (s.invoice ? esc(t("invoiceNo")) + " <span class='ltr'>" + esc(s.invoice) + "</span>"
+                     : esc(t("noInvoice"))) +
+          " &middot; <span class='ltr'>" + esc(s.date) + "</span>" +
+          "</span><span>" + money(saleTotal(s)) + "</span></div>" +
+          "<div class='saleMeta'>" + meta + "</div>" +
+          "<button type='button' data-editsale='" + s.id + "'>" + esc(t("edit")) + "</button>" +
+          "<button type='button' class='del' data-delsale='" + s.id + "'>" +
+          esc(t("del")) + "</button></div>";
+      }).join("");
+      Array.prototype.forEach.call($("saleList").querySelectorAll("[data-editsale]"), function (b) {
+        b.onclick = function () { startEditSale(b.getAttribute("data-editsale")); };
+      });
+      Array.prototype.forEach.call($("saleList").querySelectorAll("[data-delsale]"), function (b) {
+        b.onclick = function () {
+          if (!confirm(t("confirmDeleteSale"))) return;
+          state.sales = state.sales.filter(function (x) {
+            return x.id !== b.getAttribute("data-delsale"); });
+          if (editingSaleId === b.getAttribute("data-delsale")) resetSaleForm();
+          save(); render();
+        };
+      });
+    }
+    $("salesTotals").innerHTML = sales.length ? "<div class='sumBox'>" +
+      sumLine(esc(t("salesCount")), "<span class='ltr'>" + totals.count + "</span>") +
+      sumLine(esc(t("totalInvoiced")), money(totals.invoiced)) +
+      sumLine(esc(t("totalTax")), money(totals.tax)) +
+      sumLine(esc(t("totalDelivery")), money(totals.delivery)) +
+      sumLine(esc(t("totalCommission")) + " (<span class='ltr'>" + pct() + "%</span>)",
+              "+" + money(totals.commission)) +
+      "</div>" : "";
+    /* deductions (month tab: that month; range: months overlapped,
+       recurring counted once per overlapped month) */
+    var dedRows = deductionsInRange(state.deductions, range);
+    if (!dedRows.length) {
+      $("dedList").innerHTML = "<div class='empty'>" + esc(t("noDeductions")) + "</div>";
+    } else {
+      $("dedList").innerHTML = dedRows.map(function (r) {
+        var x = r.deduction;
+        return "<div class='dedRow'><span class='t'>" + esc(x.title) +
+          (x.recurring ? " <span class='hint'>(" + esc(t("recurringTag")) + ")</span>" : "") +
+          (r.times > 1 ? " <span class='hint'>× " + r.times + " " + esc(t("monthsWord")) + "</span>" : "") +
+          "</span><span class='a'>-" + money(num(x.amount) * r.times) + "</span>" +
+          "<button type='button' class='del' data-delded='" + x.id + "'>" +
+          esc(t("del")) + "</button></div>";
+      }).join("");
+      Array.prototype.forEach.call($("dedList").querySelectorAll("[data-delded]"), function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute("data-delded"), row = null;
+          state.deductions.forEach(function (x) { if (x.id === id) row = x; });
+          if (!confirm(row && row.recurring
+              ? t("confirmDeleteRecurring") : t("confirmDeleteDed"))) return;
+          state.deductions = state.deductions.filter(function (x) { return x.id !== id; });
+          save(); render();
+        };
+      });
+    }
+    var ded = deductionsTotalInRange(state.deductions, range);
+    $("dedSummary").innerHTML = "<div class='sumBox'>" +
+      sumLine(esc(t("basePay")), money(gross)) +
+      sumLine(esc(t("commissionWord")) + " (<span class='ltr'>" + pct() + "%</span>)",
+              "+" + money(totals.commission)) +
+      sumLine(esc(t("totalDeductions")), "-" + money(ded)) +
+      sumLine(esc(t(periodType === "range" ? "netRange" : "netMonth")),
+              money(monthNet(gross, totals.commission, ded)), "net") +
+      "</div>";
+  }
+
+  function readSaleForm() {
+    return { invoice: $("saleInvoice").value.trim(), date: $("saleDate").value,
+      amountTaxIncl: parseFloat($("saleAmount").value),
+      delivery: $("saleDelivery").value === "" ? 0 : parseFloat($("saleDelivery").value),
+      cash: $("saleCash").checked };
+  }
+  function updateSalePreview() {
+    var s = readSaleForm();
+    $("lblSaleAmount").textContent = s.cash
+      ? t("saleAmountCash") : t("saleAmountTaxIncl");
+    if (!isFinite(s.amountTaxIncl)) { $("salePreview").textContent = ""; return; }
+    $("salePreview").innerHTML =
+      esc(t(s.cash ? "cashTag" : "cardTag")) + " &middot; " +
+      esc(t("invoiceTotal")) + ": <b>" + money(saleTotal(s)) + "</b> &middot; " +
+      esc(t("taxPortion")) + ": " + money(saleTaxPortion(s, taxRate())) +
+      " &middot; " + esc(t("commissionWord")) + ": " +
+      money(saleCommission(s, pct(), baseMode(), taxRate()));
+  }
+  ["saleAmount","saleDelivery","saleCash"].forEach(function (id) {
+    $(id).addEventListener("input", updateSalePreview);
+    $(id).addEventListener("change", updateSalePreview);
+  });
+  function resetSaleForm() {
+    editingSaleId = null;
+    $("saleInvoice").value = ""; $("saleAmount").value = "";
+    $("saleDelivery").value = "";
+    $("saleCash").checked = false;
+    $("saleDate").value = dateStr(new Date());
+    $("cancelSaleBtn").style.display = "none";
+    applyLang(); updateSalePreview();
+  }
+  function startEditSale(id) {
+    var s = null;
+    state.sales.forEach(function (x) { if (x.id === id) s = x; });
+    if (!s) return;
+    editingSaleId = id;
+    $("saleInvoice").value = s.invoice || "";
+    $("saleDate").value = s.date;
+    $("saleAmount").value = s.amountTaxIncl;
+    $("saleDelivery").value = s.delivery || "";
+    $("saleCash").checked = !!s.cash;
+    $("cancelSaleBtn").style.display = "block";
+    applyLang(); updateSalePreview();
+    $("saleCard").scrollIntoView({ behavior: "smooth" });
+  }
+  $("cancelSaleBtn").onclick = resetSaleForm;
+  $("saveSaleBtn").onclick = function () {
+    var s = readSaleForm();
+    if (!s.date) { alert(t("enterSaleDate")); return; }
+    if (!isFinite(s.amountTaxIncl) || s.amountTaxIncl <= 0) {
+      alert(t("enterSaleAmount")); return; }
+    if (!isFinite(s.delivery) || s.delivery < 0) { alert(t("enterDelivery")); return; }
+    s.amountTaxIncl = Math.round(s.amountTaxIncl * 100) / 100;
+    s.delivery = Math.round(s.delivery * 100) / 100;
+    if (editingSaleId) {
+      state.sales.forEach(function (x) {
+        if (x.id === editingSaleId) { x.invoice = s.invoice; x.date = s.date;
+          x.amountTaxIncl = s.amountTaxIncl; x.delivery = s.delivery;
+          x.cash = s.cash;
+          delete x.installment; delete x.downPayment; delete x.legacy; }
+      });
+    } else {
+      s.id = newId("sale"); state.sales.push(s);
+    }
+    save(); resetSaleForm(); render();
+  };
+  $("addDedBtn").onclick = function () {
+    if (!currentMonthKey) return;
+    var title = $("dedTitle").value.trim();
+    var amount = parseFloat($("dedAmount").value);
+    if (!title) { alert(t("enterDedTitle")); return; }
+    if (!isFinite(amount) || amount <= 0) { alert(t("enterDedAmount")); return; }
+    state.deductions.push({ id: newId("d"), month: currentMonthKey, title: title,
+      amount: Math.round(amount * 100) / 100, recurring: $("dedRecurring").checked });
+    $("dedTitle").value = ""; $("dedAmount").value = ""; $("dedRecurring").checked = false;
+    save(); render();
+  };
+
+  $("clockBtn").onclick = function () {
+    var open = openShift();
+    if (open) { open.out = Date.now(); }
+    else state.shifts.push({ id: newId("s"), in: Date.now(), out: null });
+    save(); render();
+  };
+  $("manualJumpBtn").onclick = function () {
+    $("manualCard").scrollIntoView({ behavior: "smooth" });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (b) {
+    b.onclick = function () {
+      periodType = b.getAttribute("data-period"); periodOffset = 0;
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (x) {
+        x.className = x === b ? "on" : "";
+      });
+      render();
+    };
+  });
+  $("prevPeriod").onclick = function () { periodOffset--; render(); };
+  $("nextPeriod").onclick = function () { periodOffset++; render(); };
+  ["rangeFrom","rangeTo"].forEach(function (id) {
+    $(id).addEventListener("change", render);
+    $(id).addEventListener("input", render);
+  });
+
+  function startEdit(id) {
+    var sh = null;
+    state.shifts.forEach(function (s) { if (s.id === id) sh = s; });
+    if (!sh) return;
+    editingId = id;
+    $("fDate").value = dateStr(new Date(sh.in));
+    $("fIn").value = timeStr(sh.in);
+    $("fOut").value = sh.out == null ? "" : timeStr(sh.out);
+    $("cancelEditBtn").style.display = "block";
+    applyLang();
+    $("manualCard").scrollIntoView({ behavior: "smooth" });
+  }
+  function resetForm() {
+    editingId = null;
+    $("fDate").value = dateStr(new Date());
+    $("fIn").value = ""; $("fOut").value = "";
+    $("cancelEditBtn").style.display = "none";
+    applyLang();
+  }
+  $("cancelEditBtn").onclick = resetForm;
+  $("saveBtn").onclick = function () {
+    var d = $("fDate").value, i = $("fIn").value, o = $("fOut").value;
+    if (!d || !i) { alert(t("enterDateIn")); return; }
+    if (editingId) {
+      state.shifts.forEach(function (s) {
+        if (s.id !== editingId) return;
+        if (o) { var m = manualShift(d, i, o); s.in = m.in; s.out = m.out; }
+        else { s.in = manualShift(d, i, i).in; s.out = null; }
+      });
+    } else {
+      if (!o) { alert(t("enterOut")); return; }
+      var m2 = manualShift(d, i, o);
+      state.shifts.push({ id: newId("s"), in: m2.in, out: m2.out });
+    }
+    save(); resetForm(); render();
+  };
+
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $("csvBtn").onclick = function () {
+    var now = Date.now();
+    var range = currentReportRange();
+    var list = shiftsInRange(state.shifts, range);
+    var rows = [[t("colDate"), t("csvDay"), t("colIn"), t("colOut"),
+                 t("csvDurationHM"), t("csvDurationH"), t("csvRate"), t("colAmount")]];
+    list.forEach(function (sh) {
+      var m = shiftMinutes(sh, now);
+      rows.push([dateStr(new Date(sh.in)), weekdays()[new Date(sh.in).getDay()],
+        timeStr(sh.in),
+        sh.out == null ? "" : dateStr(new Date(sh.out)) + " " + timeStr(sh.out),
+        fmtDuration(m), fmtHoursDecimal(m), rate().toFixed(2),
+        amountForMinutes(m, rate()).toFixed(2)]);
+    });
+    var mins = totalMinutes(list, now);
+    var gross = amountForMinutes(mins, rate());
+    rows.push([t("csvTotalBase"), "", "", "", fmtDuration(mins),
+               fmtHoursDecimal(mins), rate().toFixed(2), gross.toFixed(2)]);
+    if (periodType === "month" || periodType === "range") {
+      var sales = salesInRange(state.sales, range);
+      var totals = salesTotals(sales, pct(), baseMode(), taxRate());
+      rows.push([]);
+      rows.push([t("invoice"), t("saleDate"), t("csvSaleType"),
+                 t("csvSaleAmountPlain"), t("csvTax"),
+                 t("csvDelivery"), t("csvInvoiceTotal"), t("csvCommission")]);
+      sales.forEach(function (s) {
+        rows.push([s.invoice || "", s.date, t(s.cash ? "cashTag" : "cardTag"),
+          num(s.amountTaxIncl).toFixed(2),
+          saleTaxPortion(s, taxRate()).toFixed(2),
+          num(s.delivery).toFixed(2), saleTotal(s).toFixed(2),
+          saleCommission(s, pct(), baseMode(), taxRate()).toFixed(2)]);
+      });
+      rows.push([t("totalInvoiced"), "", "", totals.saleTaxIncl.toFixed(2),
+                 totals.tax.toFixed(2), totals.delivery.toFixed(2),
+                 totals.invoiced.toFixed(2), totals.commission.toFixed(2)]);
+      rows.push([]);
+      deductionsInRange(state.deductions, range).forEach(function (r) {
+        var x = r.deduction;
+        rows.push([t("csvDeduction") + ": " + x.title +
+                   (x.recurring ? " (" + t("recurringTag") + ")" : "") +
+                   (r.times > 1 ? " × " + r.times : ""),
+                   "", "", "", "", "", "",
+                   (-num(x.amount) * r.times).toFixed(2)]);
+      });
+      var ded = deductionsTotalInRange(state.deductions, range);
+      rows.push([t("totalDeductions"), "", "", "", "", "", "", (-ded).toFixed(2)]);
+      rows.push([t("commissionWord") + " (" + pct() + "%)", "", "", "", "", "", "",
+                 totals.commission.toFixed(2)]);
+      rows.push([t(periodType === "range" ? "csvNetRange" : "csvNet"),
+                 "", "", "", "", "", "",
+                 monthNet(gross, totals.commission, ded).toFixed(2)]);
+    }
+    var csv = "\uFEFF" + rows.map(function (r) {
+      return r.map(function (c) {
+        return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
+    }).join("\r\n");
+    download("workhours-" + periodType + "-" + dateStr(range.start) + ".csv",
+             csv, "text/csv;charset=utf-8");
+  };
+
+  function backupStatus(msg, isErr) {
+    var el = $("backupStatus");
+    el.textContent = msg;
+    el.className = "backupStatus " + (isErr ? "err" : "ok");
+  }
+  function backupPayload() {
+    var stamp = dateStr(new Date()) + " " + timeStr(Date.now());
+    return { stamp: stamp,
+             name: "workhours-backup-" + dateStr(new Date()) + ".json",
+             text: JSON.stringify(makeBackup(state, stamp), null, 2) };
+  }
+  function markBackupSaved(p) {
+    state.meta.lastBackupAt = p.stamp; save(); applyLang();
+    backupStatus(t("backupSaved") + " " + p.name, false);
+  }
+  function backupError(e) {
+    if (e && e.name === "AbortError") { backupStatus(t("backupCancelled"), true); return; }
+    var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
+    backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true);
+  }
+  /* Primary: choose the destination. On a phone the share sheet is called
+     synchronously inside the tap (Save to Files on iPhone; Files/DCIM on
+     Android). On desktop the save-file picker chooses the folder.
+     Fallback: direct download. Success is claimed only when the browser
+     confirms it; every failure shows the real error name and message. */
+  $("backupBtn").onclick = function () {
+    var p = backupPayload();
+    if (navigator.share && navigator.canShare && typeof File !== "undefined") {
+      var variants = [
+        new File([p.text], p.name, { type: "application/json" }),
+        new File([p.text], p.name + ".txt", { type: "text/plain" })
+      ];
+      for (var i = 0; i < variants.length; i++) {
+        if (navigator.canShare({ files: [variants[i]] })) {
+          navigator.share({ files: [variants[i]], title: p.name })
+            .then(function () { markBackupSaved(p); })
+            .catch(backupError);
+          return;
+        }
+      }
+    }
+    if (window.showSaveFilePicker && window.self === window.top) {
+      window.showSaveFilePicker({ suggestedName: p.name,
+        types: [{ description: "JSON", accept: { "application/json": [".json"] } }] })
+        .then(function (handle) { return handle.createWritable(); })
+        .then(function (w) { return w.write(p.text).then(function () { return w.close(); }); })
+        .then(function () { markBackupSaved(p); })
+        .catch(backupError);
+      return;
+    }
+    download(p.name, p.text, "application/json");
+    backupStatus(t("backupDownloadStarted") + " " + p.name, false);
+  };
+  $("downloadBackupBtn").onclick = function () {
+    var p = backupPayload();
+    download(p.name, p.text, "application/json");
+    backupStatus(t("backupDownloadStarted") + " " + p.name, false);
+  };
+  $("importBtn").onclick = function () { $("importFile").click(); };
+  $("importFile").onchange = function () {
+    var f = $("importFile").files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var s = normalizeState(unwrapBackup(JSON.parse(reader.result)),
+                               dateStr(startOfDay(new Date())));
+        if (!s) throw new Error("bad");
+        if (!confirm(t("confirmImport"))) return;
+        state = s; editingId = null; editingSaleId = null;
+        save(); syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
+        alert(t("importDone"));
+      } catch (e) { alert(t("importBad")); }
+      $("importFile").value = "";
+    };
+    reader.onerror = function () {
+      backupStatus(t("backupFailed") + " " +
+        (reader.error ? reader.error.name + ": " + reader.error.message : "read error"), true);
+      $("importFile").value = "";
+    };
+    reader.readAsText(f);
+  };
+
+  function syncSettings() {
+    $("anchorInput").value = state.settings.biweeklyAnchor;
+    $("weekStartSelect").value = String(state.settings.weekStart);
+    $("rateInput").value = state.settings.hourlyRate || "";
+    $("percentInput").value = state.settings.commissionPercent || "";
+    $("commissionBaseSelect").value = baseMode();
+    $("taxRateInput").value = taxRate();
+  }
+  function readNonNegative(id, errKey) {
+    var v = $(id).value;
+    if (v === "") return 0;
+    var n = parseFloat(v);
+    if (!isFinite(n) || n < 0) { alert(t(errKey)); return null; }
+    return n;
+  }
+  $("saveSettingsBtn").onclick = function () {
+    var r = readNonNegative("rateInput", "enterRate"); if (r === null) return;
+    var p = readNonNegative("percentInput", "enterPercent"); if (p === null) return;
+    var tx = readNonNegative("taxRateInput", "enterTaxRate"); if (tx === null) return;
+    if ($("anchorInput").value) state.settings.biweeklyAnchor = $("anchorInput").value;
+    state.settings.weekStart = parseInt($("weekStartSelect").value, 10);
+    state.settings.hourlyRate = Math.round(r * 100) / 100;
+    state.settings.commissionPercent = p;
+    state.settings.taxRate = tx;
+    state.settings.commissionBase = $("commissionBaseSelect").value;
+    save(); periodOffset = 0; render(); updateSalePreview();
+    alert(t("settingsSaved"));
+  };
+
+  syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
+  recoverFromMirror();
+  if (navigator.storage && navigator.storage.persist)
+    navigator.storage.persist().catch(function () {});
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") save();
+  });
+  window.addEventListener("pagehide", save);
+  setInterval(function () { if (openShift()) render(); }, 1000);
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (swReloaded) return; swReloaded = true; window.location.reload();
+    });
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      reg.update().catch(function () {});
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
