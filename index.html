@@ -127,7 +127,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.1</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -210,7 +210,14 @@
     <div id="saleList"></div>
     <div id="salesTotals"></div>
 
-    <h2 style="margin-top:18px" id="dedTitleH">کسورات این ماه</h2>
+    <div id="dedSummary"></div>
+  </div>
+  <button type="button" class="btn alt" id="csvBtn">Excel (CSV) export of this report</button>
+  <button type="button" class="btn alt" id="xlsxBtn">Excel (.xlsx) export of this report</button>
+</div>
+
+<div class="card" id="dedCard">
+    <h2 id="dedTitleH">کسورات این ماه</h2>
     <div id="dedList"></div>
     <div class="two">
       <div><label for="dedTitle" id="lblDedTitle">عنوان کسر</label><input type="text" id="dedTitle"></div>
@@ -221,10 +228,6 @@
       <span id="lblRecurring">هر ماه تکرار شود (مثل اقساط مبل)</span>
     </label>
     <button type="button" class="btn" id="addDedBtn">افزودن کسر</button>
-    <div id="dedSummary"></div>
-  </div>
-  <button type="button" class="btn alt" id="csvBtn">Excel (CSV) export of this report</button>
-  <button type="button" class="btn alt" id="xlsxBtn">Excel (.xlsx) export of this report</button>
 </div>
 
 <div class="card" id="manualCard">
@@ -274,7 +277,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.1", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
@@ -340,7 +343,7 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 1.9", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 1.9.1", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
@@ -406,7 +409,7 @@ en: {
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.1", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok", manualJump:"Manuel saat girişi / düzeltme",
   backupTitle:"Yedekleme",
@@ -1116,15 +1119,17 @@ if (typeof document !== "undefined") (function () {
   function renderSalesBox(range, gross) {
     var box = $("monthBox");
     if (periodType !== "month" && periodType !== "range") {
-      box.style.display = "none"; currentMonthKey = null; currentRange = null; return;
+      box.style.display = "none"; currentRange = null;
+      /* Deductions card is always visible (v1.9.1): on week/two-week
+         tabs it shows the current month, so it never looks deleted. */
+      renderDeductions(periodRange("month", 0, state.settings, new Date()));
+      return;
     }
     box.style.display = "block";
     currentRange = range;
     currentMonthKey = monthKey(range.start);
     $("salesTitle").textContent = periodType === "range"
       ? t("salesTitleRange") : t("salesTitle");
-    $("dedTitleH").textContent = periodType === "range"
-      ? t("deductionsTitleRange") : t("deductionsTitle");
     if (!$("saleDate").value) $("saleDate").value = dateStr(new Date());
     /* sales list */
     var sales = salesInRange(state.sales, range);
@@ -1172,8 +1177,25 @@ if (typeof document !== "undefined") (function () {
       sumLine(esc(t("totalCommission")) + " (<span class='ltr'>" + pct() + "%</span>)",
               "+" + money(totals.commission)) +
       "</div>" : "";
-    /* deductions (month tab: that month; range: months overlapped,
-       recurring counted once per overlapped month) */
+    renderDeductions(range);
+    var ded = deductionsTotalInRange(state.deductions, range);
+    $("dedSummary").innerHTML = "<div class='sumBox'>" +
+      sumLine(esc(t("basePay")), money(gross)) +
+      sumLine(esc(t("commissionWord")) + " (<span class='ltr'>" + pct() + "%</span>)",
+              "+" + money(totals.commission)) +
+      sumLine(esc(t("totalDeductions")), "-" + money(ded)) +
+      sumLine(esc(t(periodType === "range" ? "netRange" : "netMonth")),
+              money(monthNet(gross, totals.commission, ded)), "net") +
+      "</div>";
+  }
+  /* Deductions list + inputs, always visible. Month tab: that month;
+     range: months overlapped, recurring counted once per overlapped
+     month; week/two-week: current month. Adding uses the first month
+     of the shown range. */
+  function renderDeductions(range) {
+    currentMonthKey = monthKey(range.start);
+    $("dedTitleH").textContent = periodType === "range"
+      ? t("deductionsTitleRange") : t("deductionsTitle");
     var dedRows = deductionsInRange(state.deductions, range);
     if (!dedRows.length) {
       $("dedList").innerHTML = "<div class='empty'>" + esc(t("noDeductions")) + "</div>";
@@ -1198,15 +1220,6 @@ if (typeof document !== "undefined") (function () {
         };
       });
     }
-    var ded = deductionsTotalInRange(state.deductions, range);
-    $("dedSummary").innerHTML = "<div class='sumBox'>" +
-      sumLine(esc(t("basePay")), money(gross)) +
-      sumLine(esc(t("commissionWord")) + " (<span class='ltr'>" + pct() + "%</span>)",
-              "+" + money(totals.commission)) +
-      sumLine(esc(t("totalDeductions")), "-" + money(ded)) +
-      sumLine(esc(t(periodType === "range" ? "netRange" : "netMonth")),
-              money(monthNet(gross, totals.commission, ded)), "net") +
-      "</div>";
   }
 
   function readSaleForm() {

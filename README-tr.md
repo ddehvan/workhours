@@ -1,6 +1,6 @@
 # Çalışma Saatleri — Web sürümü (iPhone için)
 
-Sürüm 1.9
+Sürüm 1.9.1
 
 Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar, komisyon ve aylık kesintilerle **hafta**, **iki hafta**, **ay** ve **tarih aralığı** raporları (tarih aralığı varsayılan olarak içinde bulunulan aydır). Yalnızca sizin için, kendi telefonunuzda; hesap yoktur ve hiçbir veri sunucuya gönderilmez. Uygulama **Farsça, İngilizce ve Türkçe**dir; ilk açılışta İngilizce başlar, üstteki düğmelerle dili değiştirin, seçiminiz hatırlanır.
 
@@ -13,7 +13,7 @@ Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar
 - **Satış ekle** ana sayfadadır, her zaman erişilebilir: her satış için fatura numarasını, tarihi, **satış tutarını**, **teslimatı** ve **"Nakit satış, vergi alınmadı"** işaretini girersiniz; satışlar düzenlenebilir veya silinebilir. **Fatura toplamı = satış tutarı + teslimat**. Nakit satışlarda vergi alınmaz: nakit işaretiyle vergi sıfır olur ve komisyon teslimat hariç satış tutarının tamamı üzerinden hesaplanır; işaret yoksa kartlı satıştır ve tutar vergi dahildir
 - **Komisyon**: yüzde Ayarlar'dadır ve ne üzerinden hesaplanacağını siz seçersiniz: teslimat hariç vergi öncesi tutar (varsayılan) veya vergi ve teslimat dahil fatura toplamı. Vergi oranı da Ayarlar'dadır, varsayılan Ontario HST %13'tür; kartlı satışlarda vergi, vergi dahil tutardan ayrılır, nakit satışlarda vergi sıfırdır
 - Satış toplamları gösterilir: toplam faturalanan, toplam vergi, toplam teslimat ve toplam komisyon
-- Kendiniz girdiğiniz **aylık kesintiler**: serbest bir başlık (örn. "Koltuk taksitleri") ve tutar, **her ay tekrarla** seçeneğiyle. Tekrar eden kesinti, oluşturduğunuz aydan itibaren otomatik görünür; silerseniz tüm aylardan kaldırılır
+- **Aylık kesintiler** ana sayfada kendi kartındadır, her zaman görünür; kendiniz girersiniz: serbest bir başlık (örn. "Koltuk taksitleri") ve tutar, **her ay tekrarla** seçeneğiyle. Tekrar eden kesinti, oluşturduğunuz aydan itibaren otomatik görünür; silerseniz tüm aylardan kaldırılır
 - Ay ve tarih aralığı özeti: temel tutar (saat × ücret) + komisyon − toplam kesintiler = **net tutar**. Hafta ve iki hafta raporları yalnızca saat tutarını gösterir
 - Seçilen raporun, seçili uygulama dilinde Excel çıktısı, **CSV** veya gerçek **.xlsx** dosyası olarak (sayılar sayı olarak kalır, Excel'de toplayabilirsiniz); ay ve tarih aralığı çıktılarında ayrıntılı satışlar (fatura numarası, satış türü, satış tutarı, vergi, teslimat, fatura toplamı, komisyon), kesintiler ve net tutar da yer alır
 - Mola, izin veya fazla mesai yoktur

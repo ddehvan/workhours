@@ -1,6 +1,6 @@
 # Work Hours — Web version (for iPhone)
 
-Version 1.9
+Version 1.9.1
 
 A personal payroll app: clock in/out, **week**, **two-week**, **month** and **date-range** reports (date range defaults to the current month) with itemized daily detail, sales, commission and monthly deductions. For you only, on your own phone; no account, and no data is sent to any server. The app is in **Persian, English and Turkish**; it starts in English the first time, switch language with the buttons at the top and your choice is remembered.
 
@@ -13,7 +13,7 @@ A personal payroll app: clock in/out, **week**, **two-week**, **month** and **da
 - **Add Sale** is on the main page, always accessible: for each sale you enter the invoice number, date, **sale amount**, **delivery**, and the **"Cash sale, no tax charged"** tick; sales can be edited or deleted. **Invoice total = sale amount + delivery**. Cash sales have no tax charged: with the cash tick tax is zero and commission is on the full sale amount excluding delivery; without the tick it is a card sale and the amount is tax included
 - **Commission**: the percent is in Settings, and you choose what it is calculated on: amount before tax excluding delivery (default) or full invoice total including tax and delivery. The tax rate is also in Settings, defaulting to Ontario HST 13%; for card sales tax is extracted from the tax-included amount, for cash sales tax is zero
 - Sales totals are shown: total invoiced, total tax, total delivery and total commission
-- **Monthly deductions** you enter yourself: a free title (e.g. "Sofa installments") and amount, with a **repeat every month** option. A recurring deduction appears automatically from the month you created it onward; deleting it removes it from all months
+- **Monthly deductions** are in their own card on the main page, always visible; you enter them yourself: a free title (e.g. "Sofa installments") and amount, with a **repeat every month** option. A recurring deduction appears automatically from the month you created it onward; deleting it removes it from all months
 - Month and date-range summary: base amount (hours × rate) + commission − total deductions = **net amount**. Week and two-week reports show the hours amount only
 - Excel export of the chosen report, in the selected app language, as **CSV** or as a real **.xlsx** file (numbers stay numbers, so you can sum them in Excel); month and date-range exports include the itemized sales (invoice number, sale type, sale amount, tax, delivery, invoice total, commission), deductions and net amount
 - No breaks, leave or overtime
