@@ -1,5 +1,5 @@
 "use strict";
-var CACHE = "workhours-v32";
+var CACHE = "workhours-v33";
 var SHELL = ["./", "index.html", "manifest.webmanifest",
              "icon.svg"];
 

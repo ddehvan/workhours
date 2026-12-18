@@ -165,6 +165,11 @@
   .punchThumb { display: block; width: min(190px, 100%); height: auto; border-radius: 12px;
                 border: 2px solid #bcd9de; cursor: pointer; }
   .punchCoords { direction: ltr; unicode-bidi: embed; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .punchDelBtn { display: block; font-family: inherit; font-size: 14px; font-weight: bold;
+                 cursor: pointer; border: 0; border-radius: 10px; padding: 8px 14px;
+                 margin-top: 6px; background: #ffe3e3; color: #a61e1e; }
+  .btn.danger { background: #ffe3e3; color: #a61e1e; border: 2px solid #e5a3a3; }
+  .btn.danger:disabled { opacity: .45; cursor: default; }
   .mapLink { color: #0b5560; font-weight: bold; }
   #photoOverlay { display: none; position: fixed; inset: 0; z-index: 100;
                   background: rgba(0,0,0,.88); padding: 18px; text-align: center; }
@@ -186,7 +191,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.2</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.3</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -366,6 +371,10 @@
       <input type="checkbox" id="savePhotoToGalleryInput" checked>
       <span id="lblSavePhotoToGallery">Save photo to gallery</span>
     </label>
+    <label class="checkRow">
+      <input type="checkbox" id="savePhotoInAppInput">
+      <span id="lblSavePhotoInApp">Save photo inside the app</span>
+    </label>
     <label for="photoLangSelect" id="lblPhotoLang">Excel report and photo language</label>
     <select id="photoLangSelect">
       <option value="fa">فارسی</option>
@@ -374,6 +383,8 @@
     </select>
     <div class="hint" id="punchCaptureHint"></div>
     <button type="button" class="btn" id="saveSettingsBtn">ذخیره تنظیمات</button>
+    <div class="hint" id="photoStorageLabel" style="margin-top:14px"></div>
+    <button type="button" class="btn danger" id="deleteAllPhotosBtn">Delete all photos</button>
 </div>
 
 </section>
@@ -415,7 +426,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 3.2", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 3.3", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -483,17 +494,22 @@ fa: {
  csvCommission:"پورسانت", yesWord:"بله", noWord:"نه",
   csvSaleType:"نوع فروش", csvSaleAmountPlain:"مبلغ فروش",
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه",
-  photoOnPunch:"عکس گرفتن هنگام ورود و خروج", locationOnPunch:"ثبت موقعیت هنگام ورود و خروج", photoLang:"زبان گزارش اکسل و عکس", savePhotoToGallery:"ذخیره عکس در گالری", gallerySaveBtn:"ذخیره عکس در گالری", galleryTapSave:"برای ذخیره عکس در گالری آیفون، دکمه ذخیره عکس در گالری را بزنید و Save Image را انتخاب کنید.", gallerySaved:"عکس در پوشه Downloads ذخیره شد و در گالری دیده می‌شود.", gallerySaveFailed:"ذخیره عکس در گالری انجام نشد؛ عکس داخل برنامه و ساعت ثبت شده است.",
-  punchCaptureHint:"عکس و موقعیت فقط روی همین گوشی ذخیره می‌شود و به هیچ سروری فرستاده نمی‌شود. تاریخ، ساعت و موقعیت روی خود عکس هم نوشته می‌شود. اگر اجازه ندهید یا دوربین را لغو کنید، ساعت ورود و خروج باز هم ثبت می‌شود. اگر ذخیره عکس در گالری روشن باشد، در اندروید عکس در پوشه Downloads ذخیره و در گالری دیده می‌شود؛ در آیفون مرورگر نمی‌تواند خودش عکس را در گالری بگذارد، پس بعد از عکس دکمه ذخیره عکس در گالری می‌آید، آن را بزنید و Save Image را انتخاب کنید.",
+  photoOnPunch:"عکس گرفتن هنگام ورود و خروج", locationOnPunch:"ثبت موقعیت هنگام ورود و خروج", photoLang:"زبان گزارش اکسل و عکس", savePhotoToGallery:"ذخیره عکس در گالری", savePhotoInApp:"ذخیره عکس در خود برنامه", gallerySaveBtn:"ذخیره عکس در گالری", galleryTapSave:"برای ذخیره عکس در گالری آیفون، دکمه ذخیره عکس در گالری را بزنید و Save Image را انتخاب کنید.", gallerySaved:"عکس در پوشه Downloads ذخیره شد و در گالری دیده می‌شود.", gallerySaveFailed:"ذخیره عکس در گالری انجام نشد؛ عکس داخل برنامه و ساعت ثبت شده است.",
+  punchCaptureHint:"عکس‌ها فقط برای اثبات ورود و خروج برای خودتان است، نه سند رسمی. عکس فقط در گالری گوشی ذخیره می‌شود و داخل برنامه نگه داشته نمی‌شود؛ موقعیت روی همین گوشی ذخیره می‌شود و به هیچ سروری فرستاده نمی‌شود. تاریخ، ساعت و موقعیت روی خود عکس هم نوشته می‌شود. اگر اجازه ندهید یا دوربین را لغو کنید، ساعت ورود و خروج باز هم ثبت می‌شود. اگر ذخیره عکس در گالری روشن باشد، در اندروید عکس در پوشه Downloads ذخیره و در گالری دیده می‌شود؛ در آیفون مرورگر نمی‌تواند خودش عکس را در گالری بگذارد، پس بعد از عکس دکمه ذخیره عکس در گالری می‌آید، آن را بزنید و Save Image را انتخاب کنید.",
   photoIn:"عکس ورود", photoOut:"عکس خروج", locationWord:"موقعیت", accuracyWord:"دقت", metersWord:"متر",
   viewOnMap:"دیدن روی نقشه", closeWord:"بستن", noLocationStamp:"موقعیت ثبت نشد",
   photoCancelled:"عکس گرفته نشد؛ ساعت ثبت شد.", photoUnavailable:"عکس گرفته نشد؛ ساعت ثبت شد.",
   locationUnavailable:"موقعیت ثبت نشد؛ ساعت ثبت شد.",
   photoSaveFailed:"ذخیره عکس انجام نشد؛ ساعت ثبت شد.",
-  backupPhotosExcluded:"عکس‌ها به دلیل حجم زیاد در این پشتیبان نیامدند؛ بقیه اطلاعات و موقعیت‌ها ذخیره شدند."
+  backupPhotosExcluded:"عکس‌ها به دلیل حجم زیاد در این پشتیبان نیامدند؛ بقیه اطلاعات و موقعیت‌ها ذخیره شدند.",
+  deletePhoto:"حذف عکس", shareSavePhoto:"اشتراک", saveToGalleryBtn:"ذخیره در گالری", photoSavedGallery:"عکس در گالری ذخیره شد", photoNotSavedGallery:"عکس در گالری ذخیره نشد",
+  confirmDeletePhoto:"این عکس فقط از داخل برنامه حذف شود؟ ساعت ورود و خروج، موقعیت و حقوق سر جایش می‌ماند. نسخه‌ای که در گالری گوشی ذخیره شده حذف نمی‌شود.",
+  inAppPhotos:"عکس‌های داخل برنامه: {count} عکس، حدود {size}",
+  deleteAllPhotos:"حذف همه عکس‌ها",
+  confirmDeleteAllPhotos:"همه {count} عکس داخل برنامه (حدود {size}) حذف شوند؟ فقط نسخه‌های داخل برنامه حذف می‌شوند؛ ساعت ورود و خروج، موقعیت و حقوق سر جایش می‌ماند. نسخه‌هایی که در گالری گوشی ذخیره شده‌اند حذف نمی‌شوند."
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 3.2", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 3.3", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -561,17 +577,22 @@ en: {
  csvCommission:"Commission", yesWord:"Yes", noWord:"No",
   csvSaleType:"Sale type", csvSaleAmountPlain:"Sale amount",
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range",
-  photoOnPunch:"Take a photo on clock in/out", locationOnPunch:"Record location on clock in/out", photoLang:"Excel report and photo language", savePhotoToGallery:"Save photo to gallery", gallerySaveBtn:"Save photo to gallery", galleryTapSave:"To save the photo into the iPhone gallery, tap Save photo to gallery and choose Save Image.", gallerySaved:"Photo saved to the Downloads folder and visible in the gallery.", gallerySaveFailed:"The photo could not be saved to the gallery; the in-app photo and your time are recorded.",
-  punchCaptureHint:"Photos and location are stored only on this phone and are never sent to any server. The date, time and location are also stamped onto the photo itself. If you deny permission or cancel the camera, your clock in/out time is still recorded. With Save photo to gallery on, Android saves the photo to Downloads where the gallery shows it; on iPhone the browser cannot put a photo into the Photos gallery by itself, so after the photo a Save photo to gallery button appears: tap it and choose Save Image.",
+  photoOnPunch:"Take a photo on clock in/out", locationOnPunch:"Record location on clock in/out", photoLang:"Excel report and photo language", savePhotoToGallery:"Save photo to gallery", savePhotoInApp:"Save photo inside the app", gallerySaveBtn:"Save photo to gallery", galleryTapSave:"To save the photo into the iPhone gallery, tap Save photo to gallery and choose Save Image.", gallerySaved:"Photo saved to the Downloads folder and visible in the gallery.", gallerySaveFailed:"The photo could not be saved to the gallery; the in-app photo and your time are recorded.",
+  punchCaptureHint:"Photos are only proof of clock in/out for yourself, not an official document. The photo is saved only in the phone gallery and is not kept inside the app; location is stored only on this phone and are never sent to any server. The date, time and location are also stamped onto the photo itself. If you deny permission or cancel the camera, your clock in/out time is still recorded. With Save photo to gallery on, Android saves the photo to Downloads where the gallery shows it; on iPhone the browser cannot put a photo into the Photos gallery by itself, so after the photo a Save photo to gallery button appears: tap it and choose Save Image.",
   photoIn:"Clock-in photo", photoOut:"Clock-out photo", locationWord:"Location", accuracyWord:"accuracy", metersWord:"m",
   viewOnMap:"View on map", closeWord:"Close", noLocationStamp:"No location",
   photoCancelled:"No photo taken; your time was recorded.", photoUnavailable:"Photo not available; your time was recorded.",
   locationUnavailable:"Location not recorded; your time was recorded.",
   photoSaveFailed:"The photo could not be saved; your time was recorded.",
-  backupPhotosExcluded:"Photos were left out of this backup because of its size; everything else, including locations, was saved."
+  backupPhotosExcluded:"Photos were left out of this backup because of its size; everything else, including locations, was saved.",
+  deletePhoto:"Delete photo", shareSavePhoto:"Share", saveToGalleryBtn:"Save to gallery", photoSavedGallery:"Photo saved to gallery", photoNotSavedGallery:"Photo not saved to gallery",
+  confirmDeletePhoto:"Delete this photo from inside the app only? Your clock-in/out times, location and pay stay as they are. The copy saved in your phone gallery is NOT deleted.",
+  inAppPhotos:"Photos inside the app: {count} photos, about {size}",
+  deleteAllPhotos:"Delete all photos",
+  confirmDeleteAllPhotos:"Delete all {count} photos inside the app (about {size})? Only the in-app copies are deleted; your clock-in/out times, locations and pay stay as they are. Copies saved in your phone gallery are NOT deleted."
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.2", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.3", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -639,14 +660,19 @@ tr: {
  csvCommission:"Komisyon", yesWord:"Evet", noWord:"Hayır",
   csvSaleType:"Satış türü", csvSaleAmountPlain:"Satış tutarı",
   csvDeduction:"Kesinti", csvNet:"Ayın net tutarı", csvNetRange:"Bu aralığın net tutarı",
-  photoOnPunch:"Giriş/çıkışta fotoğraf çek", locationOnPunch:"Giriş/çıkışta konumu kaydet", photoLang:"Excel raporu ve fotoğraf dili", savePhotoToGallery:"Fotoğrafı galeriye kaydet", gallerySaveBtn:"Fotoğrafı galeriye kaydet", galleryTapSave:"Fotoğrafı iPhone galerisine kaydetmek için Fotoğrafı galeriye kaydet düğmesine dokunun ve Save Image seçeneğini seçin.", gallerySaved:"Fotoğraf Downloads klasörüne kaydedildi ve galeride görünür.", gallerySaveFailed:"Fotoğraf galeriye kaydedilemedi; uygulama içi fotoğraf ve saatiniz kaydedildi.",
-  punchCaptureHint:"Fotoğraflar ve konum yalnızca bu telefonda saklanır ve hiçbir sunucuya gönderilmez. Tarih, saat ve konum fotoğrafın kendisine de yazılır. İzin vermezseniz veya kamerayı iptal ederseniz giriş/çıkış saatiniz yine kaydedilir. Fotoğrafı galeriye kaydet açıkken Android fotoğrafı Downloads klasörüne kaydeder ve galeride görünür; iPhone tarayıcısı fotoğrafı kendisi Fotoğraflar galerisine koyamaz, bu yüzden fotoğraftan sonra Fotoğrafı galeriye kaydet düğmesi çıkar: ona dokunun ve Save Image seçeneğini seçin.",
+  photoOnPunch:"Giriş/çıkışta fotoğraf çek", locationOnPunch:"Giriş/çıkışta konumu kaydet", photoLang:"Excel raporu ve fotoğraf dili", savePhotoToGallery:"Fotoğrafı galeriye kaydet", savePhotoInApp:"Fotoğrafı uygulama içinde kaydet", gallerySaveBtn:"Fotoğrafı galeriye kaydet", galleryTapSave:"Fotoğrafı iPhone galerisine kaydetmek için Fotoğrafı galeriye kaydet düğmesine dokunun ve Save Image seçeneğini seçin.", gallerySaved:"Fotoğraf Downloads klasörüne kaydedildi ve galeride görünür.", gallerySaveFailed:"Fotoğraf galeriye kaydedilemedi; uygulama içi fotoğraf ve saatiniz kaydedildi.",
+  punchCaptureHint:"Fotoğraflar yalnızca kendiniz için giriş/çıkış kanıtıdır, resmi belge değildir. Fotoğraf yalnızca telefon galerisinde saklanır, uygulama içinde tutulmaz; konum yalnızca bu telefonda saklanır ve hiçbir sunucuya gönderilmez. Tarih, saat ve konum fotoğrafın kendisine de yazılır. İzin vermezseniz veya kamerayı iptal ederseniz giriş/çıkış saatiniz yine kaydedilir. Fotoğrafı galeriye kaydet açıkken Android fotoğrafı Downloads klasörüne kaydeder ve galeride görünür; iPhone tarayıcısı fotoğrafı kendisi Fotoğraflar galerisine koyamaz, bu yüzden fotoğraftan sonra Fotoğrafı galeriye kaydet düğmesi çıkar: ona dokunun ve Save Image seçeneğini seçin.",
   photoIn:"Giriş fotoğrafı", photoOut:"Çıkış fotoğrafı", locationWord:"Konum", accuracyWord:"doğruluk", metersWord:"m",
   viewOnMap:"Haritada gör", closeWord:"Kapat", noLocationStamp:"Konum yok",
   photoCancelled:"Fotoğraf çekilmedi; saatiniz kaydedildi.", photoUnavailable:"Fotoğraf alınamadı; saatiniz kaydedildi.",
   locationUnavailable:"Konum kaydedilmedi; saatiniz kaydedildi.",
   photoSaveFailed:"Fotoğraf kaydedilemedi; saatiniz kaydedildi.",
-  backupPhotosExcluded:"Boyutu nedeniyle fotoğraflar bu yedeğe konulmadı; konumlar dahil diğer her şey kaydedildi."
+  backupPhotosExcluded:"Boyutu nedeniyle fotoğraflar bu yedeğe konulmadı; konumlar dahil diğer her şey kaydedildi.",
+  deletePhoto:"Fotoğrafı sil", shareSavePhoto:"Paylaş", saveToGalleryBtn:"Galeriye kaydet", photoSavedGallery:"Fotoğraf galeriye kaydedildi", photoNotSavedGallery:"Fotoğraf galeriye kaydedilmedi",
+  confirmDeletePhoto:"Bu fotoğraf yalnızca uygulama içinden silinsin mi? Giriş/çıkış saatleriniz, konum ve maaşınız aynen kalır. Telefon galerisine kaydedilen kopya silinmez.",
+  inAppPhotos:"Uygulama içindeki fotoğraflar: {count} fotoğraf, yaklaşık {size}",
+  deleteAllPhotos:"Tüm fotoğrafları sil",
+  confirmDeleteAllPhotos:"Uygulama içindeki {count} fotoğrafın tamamı (yaklaşık {size}) silinsin mi? Yalnızca uygulama içi kopyalar silinir; giriş/çıkış saatleriniz, konumlar ve maaşınız aynen kalır. Telefon galerisine kaydedilen kopyalar silinmez."
 }};
 
 /* ---------- pure logic (also tested under node) ---------- */
@@ -988,6 +1014,60 @@ var BACKUP_PHOTO_LIMIT_BYTES = 8 * 1024 * 1024;
 function isPhotoDataUrl(v) {
   return typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(v);
 }
+/* In-app photo storage (v3.3): photos can be deleted from inside the
+   app when they grow too large. Deleting removes only the photo field
+   (the stamped data URL in memory, or the PHOTO_MARKER pointing at
+   IndexedDB); the punch times, locations and everything salary is
+   calculated from stay untouched, and a copy saved in the phone
+   gallery is a separate file the app never deletes. */
+function photoDataUrlBytes(v) {
+  if (!isPhotoDataUrl(v)) return 0;
+  var b64 = v.slice(v.indexOf(",") + 1);
+  var pad = /==$/.test(b64) ? 2 : /=$/.test(b64) ? 1 : 0;
+  return Math.max(0, Math.floor(b64.length * 3 / 4) - pad);
+}
+function photoStats(state) {
+  var count = 0, bytes = 0;
+  ((state && state.shifts) || []).forEach(function (sh) {
+    ["inPhoto", "outPhoto"].forEach(function (f) {
+      if (isPhotoDataUrl(sh[f])) { count++; bytes += photoDataUrlBytes(sh[f]); }
+      else if (sh[f] === PHOTO_MARKER) count++; /* size known once loaded */
+    });
+  });
+  return { count: count, bytes: bytes };
+}
+function formatPhotoSize(bytes) {
+  var n = isFinite(bytes) && bytes > 0 ? bytes : 0;
+  if (n < 1024) return Math.round(n) + " B";
+  var kb = n / 1024;
+  if (kb < 1024) return (Math.round(kb * 10) / 10) + " KB";
+  return (Math.round(kb / 1024 * 100) / 100) + " MB";
+}
+/* Remove one punch photo (kind "in"|"out"); returns true when a photo
+   was there. Only that photo field goes. */
+function deletePunchPhoto(state, shiftId, kind) {
+  var field = kind === "out" ? "outPhoto" : "inPhoto", removed = false;
+  ((state && state.shifts) || []).forEach(function (sh) {
+    if (sh.id === shiftId &&
+        (isPhotoDataUrl(sh[field]) || sh[field] === PHOTO_MARKER)) {
+      delete sh[field]; removed = true;
+    }
+  });
+  return removed;
+}
+/* Remove every in-app punch photo; returns how many were removed.
+   Punch times, locations and all other data stay. */
+function deleteAllPunchPhotos(state) {
+  var removed = 0;
+  ((state && state.shifts) || []).forEach(function (sh) {
+    ["inPhoto", "outPhoto"].forEach(function (f) {
+      if (isPhotoDataUrl(sh[f]) || sh[f] === PHOTO_MARKER) {
+        delete sh[f]; removed++;
+      }
+    });
+  });
+  return removed;
+}
 function sanitizeLoc(loc) {
   if (!loc) return null;
   var lat = parseFloat(loc.lat), lng = parseFloat(loc.lng);
@@ -1118,7 +1198,7 @@ function makeBackupText(state, exportedAt, maxBytes) {
 function defaultSettings(todayS) {
   return { biweeklyAnchor: todayS, weekStart: 1, hourlyRate: 0, commissionPercent: 0,
            lang: "en", taxRate: 13, photoOnPunch: true, locationOnPunch: true,
-           savePhotoToGallery: true, photoLang: null };
+           savePhotoToGallery: true, savePhotoInApp: false, photoLang: null };
 }
 function normalizeState(s, todayS) {
   if (!s || !Array.isArray(s.shifts) || !s.settings) return null;
@@ -1139,6 +1219,7 @@ function normalizeState(s, todayS) {
   /* v3.2 gallery copy: default ON (Davoud asked for it); only an
      explicit saved false turns it off, old backups keep the default. */
   s.settings.savePhotoToGallery = s.settings.savePhotoToGallery !== false;
+  s.settings.savePhotoInApp = s.settings.savePhotoInApp === true;
   s.shifts = s.shifts.filter(function (sh) {
     return sh && isFinite(sh.in);
   }).map(function (sh) {
@@ -1148,6 +1229,9 @@ function normalizeState(s, todayS) {
     var ol = sanitizeLoc(sh.outLoc); if (ol) out.outLoc = ol;
     ["inPhoto", "outPhoto"].forEach(function (f) {
       if (isPhotoDataUrl(sh[f]) || sh[f] === PHOTO_MARKER) out[f] = sh[f];
+    });
+    ["inPhotoGallery", "outPhotoGallery"].forEach(function (f) {
+      if (typeof sh[f] === "boolean") out[f] = sh[f];
     });
     return out;
   });
@@ -1171,7 +1255,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "3.2";
+var APP_VERSION = "3.3";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1214,7 +1298,10 @@ if (typeof module !== "undefined" && module.exports) {
     locFromPosition:locFromPosition, osmUrl:osmUrl,
     applyPunchCapture:applyPunchCapture, stampText:stampText, resolvePhotoLang:resolvePhotoLang,
     stampLayout:stampLayout, stateForLocalStorage:stateForLocalStorage,
-    backupState:backupState, makeBackupText:makeBackupText };
+    backupState:backupState, makeBackupText:makeBackupText,
+    photoDataUrlBytes:photoDataUrlBytes, photoStats:photoStats,
+    formatPhotoSize:formatPhotoSize, deletePunchPhoto:deletePunchPhoto,
+    deleteAllPunchPhotos:deleteAllPunchPhotos };
 }
 
 /* ---------- app ---------- */
@@ -1420,7 +1507,7 @@ if (typeof document !== "undefined") (function () {
     lblTaxRate:"taxRate", lblAnchor:"anchor", lblWeekStart:"weekStart",
     optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings",
     lblPhotoOnPunch:"photoOnPunch", lblLocationOnPunch:"locationOnPunch",
-    lblSavePhotoToGallery:"savePhotoToGallery", gallerySaveBtn:"gallerySaveBtn", lblPhotoLang:"photoLang",
+    lblSavePhotoToGallery:"savePhotoToGallery", lblSavePhotoInApp:"savePhotoInApp", gallerySaveBtn:"gallerySaveBtn", lblPhotoLang:"photoLang",
     punchCaptureHint:"punchCaptureHint", photoOverlayClose:"closeWord"
   };
   function applyLang() {
@@ -1454,6 +1541,19 @@ if (typeof document !== "undefined") (function () {
     $("lastBackupLabel").textContent = state.meta.lastBackupAt
       ? t("lastBackup") + " " + state.meta.lastBackupAt : t("neverBackup");
     renderPunchNotes();
+    renderPhotoStorage();
+  }
+  /* Settings photo storage (v3.3): current in-app photo count and
+     approximate size, and the delete-all button carrying both. */
+  function renderPhotoStorage() {
+    var label = $("photoStorageLabel"), btn = $("deleteAllPhotosBtn");
+    if (!label || !btn) return;
+    var stats = photoStats(state), size = formatPhotoSize(stats.bytes);
+    label.textContent = t("inAppPhotos")
+      .replace("{count}", stats.count).replace("{size}", size);
+    btn.textContent = t("deleteAllPhotos") +
+      " (" + stats.count + ", " + size + ")";
+    btn.disabled = !stats.count;
   }
   function setLang(l) {
     state.settings.lang = l; save(); applyLang(); render(); updateSalePreview();
@@ -1512,6 +1612,7 @@ if (typeof document !== "undefined") (function () {
         (rate() > 0 ? " — " + esc(t("amountWord")) + ": <b>" +
           money(amountForMinutes(tMin, rate())) + "</b>" : "")
       : esc(t("noToday"));
+    renderPhotoStorage();
     renderReport(now);
   }
 
@@ -1536,14 +1637,24 @@ if (typeof document !== "undefined") (function () {
     }
     return periodRange(periodType, periodOffset, state.settings, new Date());
   }
-  function punchItemHtml(labelKey, photo, loc, shiftId, kind) {
+  function punchItemHtml(labelKey, photo, loc, shiftId, kind, gallerySaved) {
     var hasPhoto = isPhotoDataUrl(photo), l = sanitizeLoc(loc);
-    if (!hasPhoto && !l) return "";
+    if (!hasPhoto && !l && gallerySaved == null) return "";
     var html = "<div class='punchItem'><div class='punchLabel'>" +
       esc(t(labelKey)) + "</div>";
-    if (hasPhoto)
+    if (hasPhoto) {
       html += "<img class='punchThumb' data-photo='" + esc(shiftId) + ":" +
         kind + "' src='" + esc(photo) + "' alt='" + esc(t(labelKey)) + "'>";
+      html += "<button type='button' class='punchShareBtn' data-share-photo='" +
+        esc(shiftId) + ":" + kind + "'>" + esc(t("shareSavePhoto")) + "</button>";
+      html += "<button type='button' class='punchShareBtn' data-gallery-photo='" +
+        esc(shiftId) + ":" + kind + "'>" + esc(t("saveToGalleryBtn")) + "</button>";
+      html += "<button type='button' class='punchDelBtn' data-del-photo='" +
+        esc(shiftId) + ":" + kind + "'>" + esc(t("deletePhoto")) + "</button>";
+    }
+    if (!hasPhoto && gallerySaved != null)
+      html += "<div class='punchCoords'>" +
+        esc(t(gallerySaved ? "photoSavedGallery" : "photoNotSavedGallery")) + "</div>";
     if (l) {
       html += "<div class='punchCoords'>" + esc(t("locationWord")) + ": " +
         l.lat.toFixed(6) + ", " + l.lng.toFixed(6) +
@@ -1556,8 +1667,8 @@ if (typeof document !== "undefined") (function () {
     return html + "</div>";
   }
   function punchMetaHtml(sh) {
-    var items = punchItemHtml("photoIn", sh.inPhoto, sh.inLoc, sh.id, "in") +
-                punchItemHtml("photoOut", sh.outPhoto, sh.outLoc, sh.id, "out");
+    var items = punchItemHtml("photoIn", sh.inPhoto, sh.inLoc, sh.id, "in", sh.inPhotoGallery) +
+                punchItemHtml("photoOut", sh.outPhoto, sh.outLoc, sh.id, "out", sh.outPhotoGallery);
     if (!items) return "";
     return "<tr class='shiftMeta'><td colspan='6'><div class='punchMeta'>" +
            items + "</div></td></tr>";
@@ -1647,6 +1758,52 @@ if (typeof document !== "undefined") (function () {
         var sh = null;
         state.shifts.forEach(function (x) { if (x.id === id) sh = x; });
         if (sh) openPhotoOverlay(sh, kind);
+      };
+    });
+    Array.prototype.forEach.call($("detail").querySelectorAll("[data-share-photo]"), function (b) {
+      b.onclick = async function () {
+        var parts = b.getAttribute("data-share-photo").split(":");
+        var kind = parts.pop(), id = parts.join(":");
+        var sh = state.shifts.filter(function (x) { return x.id === id; })[0];
+        if (!sh) return;
+        var src = kind === "out" ? sh.outPhoto : sh.inPhoto;
+        if (!isPhotoDataUrl(src)) return;
+        var punchMs = kind === "out" ? (sh.out || sh.in) : sh.in;
+        var name = galleryPhotoName(kind, punchMs);
+        var blob = dataUrlBlob(src), file = null;
+        try { file = new File([blob], name, { type: "image/jpeg" }); } catch (e) {}
+        if (file && navigator.share &&
+            (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          try { await navigator.share({ files: [file], title: name }); return; }
+          catch (e) { if (e && e.name === "AbortError") return; }
+        }
+        downloadBlob(blob, name);
+      };
+    });
+    Array.prototype.forEach.call($("detail").querySelectorAll("[data-gallery-photo]"), function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute("data-gallery-photo").split(":");
+        var kind = parts.pop(), id = parts.join(":");
+        var sh = state.shifts.filter(function (x) { return x.id === id; })[0];
+        if (!sh) return;
+        var src = kind === "out" ? sh.outPhoto : sh.inPhoto;
+        if (!isPhotoDataUrl(src)) return;
+        var was = state.settings.savePhotoToGallery;
+        state.settings.savePhotoToGallery = true;
+        saveStampedPhotoToGallery(src, kind, kind === "out" ? (sh.out || sh.in) : sh.in);
+        state.settings.savePhotoToGallery = was;
+      };
+    });
+    Array.prototype.forEach.call($("detail").querySelectorAll("[data-del-photo]"), function (b) {
+      b.onclick = function () {
+        var parts = b.getAttribute("data-del-photo").split(":");
+        var kind = parts.pop(), id = parts.join(":");
+        if (!confirm(t("confirmDeletePhoto"))) return;
+        if (!deletePunchPhoto(state, id, kind)) return;
+        /* Queue the IndexedDB delete (null) before save() flushes it;
+           only the in-app copy goes, never the phone gallery copy. */
+        photoQueue[photoKey(id, kind === "out" ? "outPhoto" : "inPhoto")] = null;
+        save(); render();
       };
     });
   }
@@ -2127,11 +2284,16 @@ if (typeof document !== "undefined") (function () {
         .then(function (dataUrl) {
           var sh = findShift(p.shiftId);
           if (!sh) return;
-          var result = { photo: dataUrl };
+          /* v3.3 final: stamped photo goes to gallery only, never
+             stored inside the app; keep time + location + gallery note. */
+          var result = state.settings.savePhotoInApp ? { photo: dataUrl } : {};
           if (locErr) result.locError = true;
           else if (loc) result.loc = loc;
           showPunchNotes(applyPunchCapture(sh, p.kind, result));
-          queuePhoto(sh, p.kind === "out" ? "outPhoto" : "inPhoto");
+          if (state.settings.savePhotoInApp)
+            queuePhoto(sh, p.kind === "out" ? "outPhoto" : "inPhoto");
+          sh[p.kind === "out" ? "outPhotoGallery" : "inPhotoGallery"] =
+            state.settings.savePhotoToGallery !== false;
           save(); render();
           saveStampedPhotoToGallery(dataUrl, p.kind, p.punchMs);
         })
@@ -2549,6 +2711,8 @@ if (typeof document !== "undefined") (function () {
       state.settings.locationOnPunch !== false;
     $("savePhotoToGalleryInput").checked =
       state.settings.savePhotoToGallery !== false;
+    $("savePhotoInAppInput").checked =
+      state.settings.savePhotoInApp === true;
     $("photoLangSelect").value = resolvePhotoLang(state.settings);
   }
   function readNonNegative(id, errKey) {
@@ -2571,6 +2735,7 @@ if (typeof document !== "undefined") (function () {
     state.settings.photoOnPunch = $("photoOnPunchInput").checked;
     state.settings.locationOnPunch = $("locationOnPunchInput").checked;
     state.settings.savePhotoToGallery = $("savePhotoToGalleryInput").checked;
+    state.settings.savePhotoInApp = $("savePhotoInAppInput").checked;
     state.settings.photoLang = $("photoLangSelect").value;
     save(); periodOffset = 0; render(); updateSalePreview();
     alert(t("settingsSaved"));
@@ -2586,8 +2751,25 @@ if (typeof document !== "undefined") (function () {
   $("savePhotoToGalleryInput").onchange = function () {
     state.settings.savePhotoToGallery = this.checked; save();
   };
+  $("savePhotoInAppInput").onchange = function () {
+    state.settings.savePhotoInApp = this.checked; save();
+  };
   $("photoLangSelect").onchange = function () {
     state.settings.photoLang = this.value; save();
+  };
+  $("deleteAllPhotosBtn").onclick = function () {
+    var stats = photoStats(state);
+    if (!stats.count) return;
+    var msg = t("confirmDeleteAllPhotos")
+      .replace("{count}", stats.count)
+      .replace("{size}", formatPhotoSize(stats.bytes));
+    if (!confirm(msg)) return;
+    deleteAllPunchPhotos(state);
+    /* Queue an IndexedDB delete for every shift's photos (null in the
+       existing photoQueue mechanism) before save() flushes it; only
+       the in-app copies go, never the phone gallery copies. */
+    state.shifts.forEach(function (sh) { queuePhotoDelete(sh.id); });
+    save(); render();
   };
   $("photoOverlay").onclick = function () {
     this.className = "";
