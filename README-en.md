@@ -18,7 +18,7 @@ A personal payroll app: clock in/out, **week**, **two-week**, **month** and **da
 
 ## Backup — important
 
-- **Backup** card: **Take backup** downloads the backup file directly; **Restore backup** shows only backup (json) files and replaces current data. Tapping it opens the phone chooser so you pick the save location yourself (iPhone: Save to Files); if that cannot open, the file downloads directly. **Also send by email** also opens with a tick.
+- **Backup** card: **Take backup** downloads the backup file directly; **Restore backup** shows only backup (json) files and replaces current data. It downloads to the Downloads folder by default; the small **Choose save location** link under it opens the phone chooser so you pick the folder yourself (iPhone: Save to Files). **Also send by email** also opens with a tick.
 - Backup files from the previous version of the app can still be restored; an old single monthly sales amount is converted automatically into one sale record dated the 1st of that month, and legacy installment/down-payment fields are ignored
 - Data is stored only in this phone's browser storage, never on a server. If you clear Safari data or change phones, records are lost, so take a backup regularly and keep the file somewhere safe
 
