@@ -127,7 +127,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">نسخه 1.7</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">نسخه 1.8</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -271,16 +271,16 @@ var WEEKDAYS_FA = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشن
 var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 1.7", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 1.8", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. «گرفتن پشتیبان» فایل را در پوشه‌ی Downloads دانلود می‌کند.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
-  backupTryDownload:"دوباره دکمه‌ی «گرفتن پشتیبان» را بزنید.",
+  backupTryDownload:"دوباره دکمه‌ی «گرفتن پشتیبان» را بزنید.", backupCancelled:"ذخیره‌ی پشتیبان لغو شد و فایلی ذخیره نشد.",
   lastBackup:"آخرین پشتیبان:", neverBackup:"هنوز پشتیبانی گرفته نشده است",
   reportTitle:"گزارش", tabWeek:"هفته", tabBiweek:"دو هفته", tabMonth:"ماه",
   tabRange:"از تاریخ تا تاریخ", fromDate:"از تاریخ", toDate:"تا تاریخ",
@@ -337,16 +337,16 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 1.7", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 1.8", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Take backup downloads it to the Downloads folder.",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupFailed:"The backup was not saved. The browser error is:",
-  backupTryDownload:"Tap Take backup again.",
+  backupTryDownload:"Tap Take backup again.", backupCancelled:"Backup save cancelled; no file was saved.",
   lastBackup:"Last backup:", neverBackup:"No backup taken yet",
   reportTitle:"Report", tabWeek:"Week", tabBiweek:"Two weeks", tabMonth:"Month",
   tabRange:"Date range", fromDate:"From date", toDate:"To date",
@@ -1204,16 +1204,43 @@ if (typeof document !== "undefined") (function () {
     var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
     backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true);
   }
-  /* Take backup = direct download to Downloads (the path Davoud
-     verified works). No location chooser: he removed that option.
-     Last-backup time recorded only after the download dispatch. */
+  /* Take backup (v1.8, option A verified by Davoud on Android Chrome):
+     system save picker first when available in a top-level secure
+     context (inside the Muse iframe it throws NotAllowedError, so it
+     is skipped there); the browser defaults the folder (Downloads)
+     and he can change folder/name. Cancel = no fallback, no stamp.
+     Picker unavailable (iOS Safari) or any other failure = automatic
+     direct blob download. Last-backup stamped only after the picker
+     write or the download dispatch. */
   function directBackupDownload(p) {
     download(p.name, p.text, "application/json");
     state.meta.lastBackupAt = p.stamp; save(); applyLang();
     backupStatus(t("backupDownloadStarted") + " " + p.name, false);
   }
-  $("backupBtn").onclick = function () {
+  $("backupBtn").onclick = async function () {
     var p = backupPayload();
+    if (window.isSecureContext && window.self === window.top &&
+        typeof window.showSaveFilePicker === "function") {
+      try {
+        var handle = await window.showSaveFilePicker({
+          suggestedName: p.name,
+          types: [{ description: "Work Hours backup",
+                    accept: { "application/json": [".json"] } }]
+        });
+        var writable = await handle.createWritable();
+        await writable.write(p.text);
+        await writable.close();
+        p.name = handle.name || p.name;
+        markBackupSaved(p);
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") {
+          backupStatus(t("backupCancelled"), true);
+          return;
+        }
+        /* fall through to direct download */
+      }
+    }
     try { directBackupDownload(p); } catch (e) { backupError(e); }
   };
   $("emailBackupTick").onchange = function () {

@@ -1,5 +1,7 @@
 # Work Hours — Web version (for iPhone)
 
+Version 1.8
+
 A personal payroll app: clock in/out, **week**, **two-week**, **month** and **date-range** reports (date range defaults to the current month) with itemized daily detail, sales, commission and monthly deductions. For you only, on your own phone; no account, and no data is sent to any server. The app is in **Persian and English**; switch language with the buttons at the top and your choice is remembered.
 
 ## What it has
@@ -18,7 +20,7 @@ A personal payroll app: clock in/out, **week**, **two-week**, **month** and **da
 
 ## Backup — important
 
-- **Backup** card: **Take backup** downloads the backup file directly; **Restore backup** shows only backup (json) files and replaces current data. It downloads to the Downloads folder. **Also send by email** also opens with a tick.
+- **Backup** card: **Take backup** opens a folder and file-name picker so you choose where to save (Downloads by default); browsers without a picker, such as iPhone Safari, download directly to the Downloads folder. **Restore backup** shows only backup (json) files and replaces current data. **Also send by email** also opens with a tick.
 - Backup files from the previous version of the app can still be restored; an old single monthly sales amount is converted automatically into one sale record dated the 1st of that month, and legacy installment/down-payment fields are ignored
 - Data is stored only in this phone's browser storage, never on a server. If you clear Safari data or change phones, records are lost, so take a backup regularly and keep the file somewhere safe
 
