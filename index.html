@@ -193,7 +193,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.5</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 3.6</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -434,7 +434,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 3.5", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 3.6", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -522,10 +522,18 @@ fa: {
   clearAllDataDone:"کل دیتا پاک شد؛ تنظیمات و زبان برنامه سر جایش ماند.",
   resetSettings:"برگشت به تنظیمات اولیه",
   confirmResetSettings:"تنظیمات به حالت اولیه برگردد؟ زبان برنامه و زبان گزارش اکسل و عکس انگلیسی می‌شود، نرخ ساعتی و درصد پورسانت صفر، نرخ تکس ۱۳٪، شروع هفته دوشنبه و شروع دوره دو هفته‌ای امروز می‌شود؛ عکس، موقعیت و ذخیره در گالری روشن و ذخیره عکس در خود برنامه خاموش می‌شود. رکوردها (ساعت‌ها، فروش‌ها، کسورات، اضافات و عکس‌های داخل برنامه) حذف نمی‌شوند و سر جایشان می‌مانند.",
-  resetSettingsDone:"Settings were reset to defaults; your records were kept."
+  resetSettingsDone:"Settings were reset to defaults; your records were kept.",
+  confirmCreateFileTitle:"ساختن فایل",
+  confirmCreateBackup:"فایل پشتیبان ساخته شود؟\nفایل: {name}\nتعداد رکورد ساعت: {count}\nتا وقتی تأیید نکنید هیچ فایلی ساخته نمی‌شود. لغو کنید، هیچ فایلی ساخته نمی‌شود.",
+  confirmCreateEmailBackup:"فایل پشتیبان برای ارسال با ایمیل ساخته شود؟\nفایل: {name}\nایمیل: {email}\nتعداد رکورد ساعت: {count}\nتا وقتی تأیید نکنید هیچ فایلی ساخته نمی‌شود. لغو کنید، هیچ فایلی ساخته نمی‌شود.",
+  confirmCreateCsv:"فایل CSV ساخته شود؟\nفایل: {name}\nزبان گزارش: {lang}\nبازه: {range}\nتعداد رکورد ساعت: {count}\nتا وقتی تأیید نکنید هیچ فایلی ساخته نمی‌شود. لغو کنید، هیچ فایلی ساخته نمی‌شود.",
+  confirmCreateXlsx:"فایل اکسل ساخته شود؟\nفایل: {name}\nزبان گزارش: {lang}\nبازه: {range}\nتعداد رکورد ساعت: {count}\nتا وقتی تأیید نکنید هیچ فایلی ساخته نمی‌شود. لغو کنید، هیچ فایلی ساخته نمی‌شود.",
+  confirmSharePhoto:"فایل عکس برای اشتراک ساخته شود؟\nفایل: {name}\nتا وقتی تأیید نکنید هیچ فایلی ساخته نمی‌شود. لغو کنید، هیچ فایلی ساخته نمی‌شود.",
+  confirmSavePhotoGallery:"فایل عکس در گالری ذخیره شود؟\nفایل: {name}\nتا وقتی تأیید نکنید هیچ فایلی ساخته نمی‌شود. لغو کنید، هیچ فایلی ساخته نمی‌شود.",
+  langNameFa:"فارسی", langNameEn:"انگلیسی", langNameTr:"ترکی"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 3.5", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 3.6", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -613,10 +621,18 @@ en: {
   clearAllDataDone:"All data was cleared; your settings and app language were kept.",
   resetSettings:"Reset to default settings",
   confirmResetSettings:"Reset settings to defaults? App language and Excel report and photo language become English, hourly rate and commission percent become 0, tax rate becomes 13%, the week starts on Monday and the two-week period starts today; photo, location and save-to-gallery turn on and save-photo-inside-the-app turns off. Your records (times, sales, deductions, additions and in-app photos) are NOT deleted and stay as they are.",
-  resetSettingsDone:"Settings were reset to defaults; your records were kept."
+  resetSettingsDone:"Settings were reset to defaults; your records were kept.",
+  confirmCreateFileTitle:"Create file",
+  confirmCreateBackup:"Create the backup file?\nFile: {name}\nShift records: {count}\nNo file is created until you confirm. If you cancel, no file is created.",
+  confirmCreateEmailBackup:"Create the backup file to send by email?\nFile: {name}\nEmail: {email}\nShift records: {count}\nNo file is created until you confirm. If you cancel, no file is created.",
+  confirmCreateCsv:"Create the CSV file?\nFile: {name}\nReport language: {lang}\nRange: {range}\nShift records: {count}\nNo file is created until you confirm. If you cancel, no file is created.",
+  confirmCreateXlsx:"Create the Excel file?\nFile: {name}\nReport language: {lang}\nRange: {range}\nShift records: {count}\nNo file is created until you confirm. If you cancel, no file is created.",
+  confirmSharePhoto:"Create the photo file to share?\nFile: {name}\nNo file is created until you confirm. If you cancel, no file is created.",
+  confirmSavePhotoGallery:"Save the photo file to the gallery?\nFile: {name}\nNo file is created until you confirm. If you cancel, no file is created.",
+  langNameFa:"Persian", langNameEn:"English", langNameTr:"Turkish"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.5", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 3.6", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -704,7 +720,15 @@ tr: {
   clearAllDataDone:"Tüm veriler temizlendi; ayarlarınız ve uygulama dili korundu.",
   resetSettings:"Varsayılan ayarlara dön",
   confirmResetSettings:"Ayarlar varsayılanlara dönsün mü? Uygulama dili ile Excel raporu ve fotoğraf dili İngilizce olur, saat ücreti ve komisyon yüzdesi 0, vergi oranı %13 olur, hafta Pazartesi başlar ve iki haftalık dönem bugün başlar; fotoğraf, konum ve galeriye kaydetme açılır, fotoğrafı uygulama içinde kaydetme kapanır. Kayıtlarınız (saatler, satışlar, kesintiler, ekler ve uygulama içi fotoğraflar) silinmez ve aynen kalır.",
-  resetSettingsDone:"Settings were reset to defaults; your records were kept."
+  resetSettingsDone:"Settings were reset to defaults; your records were kept.",
+  confirmCreateFileTitle:"Dosya oluştur",
+  confirmCreateBackup:"Yedek dosyası oluşturulsun mu?\nDosya: {name}\nVardiya kaydı: {count}\nOnaylamadan hiçbir dosya oluşturulmaz. İptal ederseniz hiçbir dosya oluşturulmaz.",
+  confirmCreateEmailBackup:"E-postayla göndermek için yedek dosyası oluşturulsun mu?\nDosya: {name}\nE-posta: {email}\nVardiya kaydı: {count}\nOnaylamadan hiçbir dosya oluşturulmaz. İptal ederseniz hiçbir dosya oluşturulmaz.",
+  confirmCreateCsv:"CSV dosyası oluşturulsun mu?\nDosya: {name}\nRapor dili: {lang}\nAralık: {range}\nVardiya kaydı: {count}\nOnaylamadan hiçbir dosya oluşturulmaz. İptal ederseniz hiçbir dosya oluşturulmaz.",
+  confirmCreateXlsx:"Excel dosyası oluşturulsun mu?\nDosya: {name}\nRapor dili: {lang}\nAralık: {range}\nVardiya kaydı: {count}\nOnaylamadan hiçbir dosya oluşturulmaz. İptal ederseniz hiçbir dosya oluşturulmaz.",
+  confirmSharePhoto:"Paylaşmak için fotoğraf dosyası oluşturulsun mu?\nDosya: {name}\nOnaylamadan hiçbir dosya oluşturulmaz. İptal ederseniz hiçbir dosya oluşturulmaz.",
+  confirmSavePhotoGallery:"Fotoğraf dosyası galeriye kaydedilsin mi?\nDosya: {name}\nOnaylamadan hiçbir dosya oluşturulmaz. İptal ederseniz hiçbir dosya oluşturulmaz.",
+  langNameFa:"Farsça", langNameEn:"İngilizce", langNameTr:"Türkçe"
 }};
 
 /* ---------- pure logic (also tested under node) ---------- */
@@ -1313,7 +1337,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "3.5";
+var APP_VERSION = "3.6";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1831,6 +1855,7 @@ if (typeof document !== "undefined") (function () {
         if (!isPhotoDataUrl(src)) return;
         var punchMs = kind === "out" ? (sh.out || sh.in) : sh.in;
         var name = galleryPhotoName(kind, punchMs);
+        if (!confirmCreate("confirmSharePhoto", { name: name })) return;
         var blob = dataUrlBlob(src), file = null;
         try { file = new File([blob], name, { type: "image/jpeg" }); } catch (e) {}
         if (file && navigator.share &&
@@ -1849,6 +1874,9 @@ if (typeof document !== "undefined") (function () {
         if (!sh) return;
         var src = kind === "out" ? sh.outPhoto : sh.inPhoto;
         if (!isPhotoDataUrl(src)) return;
+        if (!confirmCreate("confirmSavePhotoGallery", {
+            name: galleryPhotoName(kind,
+              kind === "out" ? (sh.out || sh.in) : sh.in) })) return;
         var was = state.settings.savePhotoToGallery;
         state.settings.savePhotoToGallery = true;
         saveStampedPhotoToGallery(src, kind, kind === "out" ? (sh.out || sh.in) : sh.in);
@@ -2328,6 +2356,7 @@ if (typeof document !== "undefined") (function () {
   $("gallerySaveBtn").onclick = async function () {
     var p = pendingGalleryPhoto;
     if (!p) { hideGalleryButton(); return; }
+    if (!confirmCreate("confirmSavePhotoGallery", { name: p.name })) return;
     var file = null;
     try { file = new File([p.blob], p.name, { type: "image/jpeg" }); }
     catch (e) { file = null; }
@@ -2480,6 +2509,30 @@ if (typeof document !== "undefined") (function () {
     save(); resetForm(); render();
   };
 
+  /* v3.6 (Davoud: «تا نهایی نشدن و تایید کاربر فایلی ایجاد نشود»):
+     no file is created until the user confirms the final action.
+     Every file-creating path (backup, email backup attachment,
+     Excel, CSV, photo share/save-to-gallery from the report and
+     the iPhone gallery button) asks first, naming the file (and
+     language/range/count where relevant); cancelling creates
+     nothing, no temp or download is left. The automatic gallery
+     save at punch time is the one standing confirmation: the
+     save-to-gallery tick in Settings. */
+  function reportLangName(code) {
+    return t(code === "fa" ? "langNameFa"
+           : code === "tr" ? "langNameTr" : "langNameEn");
+  }
+  function confirmCreate(key, vals) {
+    var msg = t(key);
+    Object.keys(vals || {}).forEach(function (k) {
+      msg = msg.split("{" + k + "}").join(String(vals[k]));
+    });
+    return confirm(msg);
+  }
+  function rangeLabel(range) {
+    return dateStr(range.start) + " - " +
+      dateStr(addDays(range.end, -1));
+  }
   function download(name, text, type) {
     var blob = new Blob([text], { type: type });
     var a = document.createElement("a");
@@ -2567,19 +2620,28 @@ if (typeof document !== "undefined") (function () {
   }
   $("csvBtn").onclick = function () {
     var range = currentReportRange();
+    var name = "workhours-" + periodType + "-" + dateStr(range.start) + ".csv";
+    if (!confirmCreate("confirmCreateCsv", { name: name,
+        lang: reportLangName(resolvePhotoLang(state.settings)),
+        range: rangeLabel(range),
+        count: shiftsInRange(state.shifts, range).length })) return;
     var rows = buildReportRows(Date.now(), range);
     var csv = "\uFEFF" + rows.map(function (r) {
       return r.map(function (c) {
         var v = typeof c === "number" ? c.toFixed(2) : String(c);
         return '"' + v.replace(/"/g, '""') + '"'; }).join(",");
     }).join("\r\n");
-    download("workhours-" + periodType + "-" + dateStr(range.start) + ".csv",
-             csv, "text/csv;charset=utf-8");
+    download(name, csv, "text/csv;charset=utf-8");
   };
   $("xlsxBtn").onclick = function () {
     var range = currentReportRange();
+    var name = "workhours-report-" + dateStr(range.start) + ".xlsx";
+    if (!confirmCreate("confirmCreateXlsx", { name: name,
+        lang: reportLangName(resolvePhotoLang(state.settings)),
+        range: rangeLabel(range),
+        count: shiftsInRange(state.shifts, range).length })) return;
     var rows = buildReportRows(Date.now(), range);
-    download("workhours-report-" + dateStr(range.start) + ".xlsx",
+    download(name,
              buildXlsx(rows, STRINGS[resolvePhotoLang(state.settings)].reportTitle, resolvePhotoLang(state.settings) === "fa"),
              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   };
@@ -2634,7 +2696,11 @@ if (typeof document !== "undefined") (function () {
        showSaveFilePicker is called synchronously, first thing in the
        tap, with no async step or email check before it, so the tap's
        user activation is intact for the picker. */
-    var p = backupPayload();
+    var confirmedName = backupFileName(new Date());
+    if (!confirmCreate("confirmCreateBackup", {
+        name: confirmedName,
+        count: state.shifts.length })) return;
+    var p = backupPayload(); p.name = confirmedName;
     if (window.isSecureContext && window.self === window.top &&
         typeof window.showSaveFilePicker === "function") {
       var pickerPromise;
@@ -2705,8 +2771,12 @@ if (typeof document !== "undefined") (function () {
   async function emailBackup() {
     var email = $("backupEmail").value.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert(t("enterEmail")); return; }
+    var confirmedName = backupFileName(new Date());
+    if (!confirmCreate("confirmCreateEmailBackup", {
+        name: confirmedName, email: email,
+        count: state.shifts.length })) return;
     clearBackupStatus();
-    var p = backupPayload();
+    var p = backupPayload(); p.name = confirmedName;
     async function tryShare(name, type, text) {
       if (!navigator.share) return "fail";
       var file = null;
