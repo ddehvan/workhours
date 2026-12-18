@@ -166,13 +166,19 @@
 <div class="card" id="backupCard">
   <h2 id="backupTitle">پشتیبان‌گیری</h2>
   <div class="hint" id="backupHint"></div>
-  <button type="button" class="btn" id="backupBtn">انتخاب محل ذخیره پشتیبان</button>
-  <div class="two">
-    <button type="button" class="btn alt" id="downloadBackupBtn">دانلود مستقیم پشتیبان</button>
-    <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
+  <button type="button" class="btn" id="backupBtn">گرفتن پشتیبان</button>
+  <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
+  <label class="checkRow">
+    <input type="checkbox" id="emailBackupTick">
+    <span id="lblEmailBackup">ارسال پشتیبان با ایمیل</span>
+  </label>
+  <div id="emailBackupBox" style="display:none">
+    <label for="backupEmail" id="lblBackupEmail">ایمیل</label>
+    <input type="email" id="backupEmail" dir="ltr" placeholder="name@example.com">
+    <button type="button" class="btn alt" id="emailBackupBtn">ارسال با ایمیل</button>
   </div>
   <div class="backupStatus" id="backupStatus" role="alert"></div>
-  <input type="file" id="importFile" style="display:none">
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none">
   <div class="hint" id="lastBackupLabel" style="margin-top:8px"></div>
 </div>
 
@@ -268,13 +274,13 @@ fa: {
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با «انتخاب محل ذخیره پشتیبان» خودتان پوشه را انتخاب می‌کنید؛ در آیفون Save to Files و در اندروید Files و پوشه‌ی دلخواه، مثلاً DCIM. اگر نشد، دانلود مستقیم هست.",
-  backupBtn:"انتخاب محل ذخیره پشتیبان", downloadBackupBtn:"دانلود مستقیم پشتیبان",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با زدن «گرفتن پشتیبان» خودتان محل ذخیره را انتخاب می‌کنید.",
+  backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال پشتیبان با ایمیل", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupCancelled:"ذخیره‌ی پشتیبان لغو شد؛ فایلی ذخیره نشد.",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
-  backupTryDownload:"دکمه‌ی «دانلود مستقیم پشتیبان» را امتحان کنید.",
+  backupTryDownload:"دوباره دکمه‌ی «گرفتن پشتیبان» را بزنید.",
   lastBackup:"آخرین پشتیبان:", neverBackup:"هنوز پشتیبانی گرفته نشده است",
   reportTitle:"گزارش", tabWeek:"هفته", tabBiweek:"دو هفته", tabMonth:"ماه",
   tabRange:"از تاریخ تا تاریخ", fromDate:"از تاریخ", toDate:"تا تاریخ",
@@ -335,13 +341,13 @@ en: {
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Choose backup location lets you pick the folder yourself: Save to Files on iPhone, Files and any folder such as DCIM on Android. If that fails, use direct download.",
-  backupBtn:"Choose backup location", downloadBackupBtn:"Direct backup download",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Tap Take backup and choose where to save it.",
+  backupBtn:"Take backup", emailBackupTick:"Send backup by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupCancelled:"Backup save was cancelled; no file was saved.",
   backupFailed:"The backup was not saved. The browser error is:",
-  backupTryDownload:"Try the Direct backup download button.",
+  backupTryDownload:"Tap Take backup again.",
   lastBackup:"Last backup:", neverBackup:"No backup taken yet",
   reportTitle:"Report", tabWeek:"Week", tabBiweek:"Two weeks", tabMonth:"Month",
   tabRange:"Date range", fromDate:"From date", toDate:"To date",
@@ -710,7 +716,7 @@ if (typeof document !== "undefined") (function () {
 
   var STATIC_TEXT = {
     appTitle:"appTitle", manualJumpBtn:"manualJump", backupTitle:"backupTitle",
-    backupHint:"backupHint", backupBtn:"backupBtn", downloadBackupBtn:"downloadBackupBtn",
+    backupHint:"backupHint", backupBtn:"backupBtn", lblEmailBackup:"emailBackupTick", lblBackupEmail:"backupEmail", emailBackupBtn:"emailBackupBtn",
     importBtn:"importBtn",
     reportTitle:"reportTitle", tabWeek:"tabWeek", tabBiweek:"tabBiweek", tabMonth:"tabMonth",
     tabRange:"tabRange", lblFrom:"fromDate", lblTo:"toDate",
@@ -1233,10 +1239,16 @@ if (typeof document !== "undefined") (function () {
     download(p.name, p.text, "application/json");
     backupStatus(t("backupDownloadStarted") + " " + p.name, false);
   };
-  $("downloadBackupBtn").onclick = function () {
+  $("emailBackupTick").onchange = function () {
+    $("emailBackupBox").style.display = this.checked ? "" : "none";
+  };
+  $("emailBackupBtn").onclick = function () {
+    var email = $("backupEmail").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { alert(t("enterEmail")); return; }
     var p = backupPayload();
-    download(p.name, p.text, "application/json");
-    backupStatus(t("backupDownloadStarted") + " " + p.name, false);
+    window.location.href = "mailto:" + encodeURIComponent(email) +
+      "?subject=" + encodeURIComponent(t("emailBackupSubject") + " " + p.name) +
+      "&body=" + encodeURIComponent(p.text);
   };
   $("importBtn").onclick = function () { $("importFile").click(); };
   $("importFile").onchange = function () {

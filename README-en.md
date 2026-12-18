@@ -18,7 +18,7 @@ A personal payroll app: clock in/out, **week**, **two-week**, **month** and **da
 
 ## Backup — important
 
-- The **Backup** card is near the top of the app and offers two ways: **Choose backup location** opens the phone's own picker so you choose the folder yourself (**Save to Files** on iPhone, **Files** and any folder such as **DCIM** on Android, a save dialog on desktop); **Direct backup download** puts the file in Downloads. If saving fails, the real browser error is shown in the card and no false success is recorded. **Restore backup** lets you pick that file from any folder and replaces current data; picking the wrong file shows a message and replaces nothing
+- **Backup** card: **Take backup** lets you choose where to save; **Restore backup** shows only backup (json) files and replaces current data. **Send backup by email** opens with a tick.
 - Backup files from the previous version of the app can still be restored; an old single monthly sales amount is converted automatically into one sale record dated the 1st of that month, and legacy installment/down-payment fields are ignored
 - Data is stored only in this phone's browser storage, never on a server. If you clear Safari data or change phones, records are lost, so take a backup regularly and keep the file somewhere safe
 
