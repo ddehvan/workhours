@@ -129,7 +129,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.4</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9.5</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -280,11 +280,11 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.4", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9.5", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. اگر تیک ایمیل روشن باشد، با «گرفتن پشتیبان» مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و اگر اشتراک اصلاً ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ اگر مرورگر فایل json را قبول نکند، همان فایل با پسوند txt پیوست می‌شود (برای برگرداندن پسوندش را json کنید) و اگر اشتراک اصلاً ممکن نباشد، فایل بی‌صدا دانلود و ایمیل باز می‌شود تا فایل را دستی پیوست کنید.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   emailBackupShareText:"فایل پشتیبان ساعت کاری پیوست است:",
   emailBackupBody:"فایل پشتیبان ساعت کاری را از پوشه‌ی Downloads به این ایمیل پیوست کنید:",
@@ -352,11 +352,11 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 1.9.4", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 1.9.5", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. With the email tick on, Take backup opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), and if sharing is not possible at all, the file downloads quietly and an email opens so you can attach the file yourself.",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; if the browser refuses the .json file, the same file is attached with a .txt extension instead (rename it to .json to restore), and if sharing is not possible at all, the file downloads quietly and an email opens so you can attach the file yourself.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   emailBackupShareText:"Work Hours backup file attached:",
   emailBackupBody:"Attach the Work Hours backup file from the Downloads folder to this email:",
@@ -424,11 +424,11 @@ en: {
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.4", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9.5", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok", manualJump:"Manuel saat girişi / düzeltme",
   backupTitle:"Yedekleme",
-  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. E-posta işareti açıkken Yedek al, yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), paylaşım hiç mümkün değilse dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
+  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; tarayıcı .json dosyasını kabul etmezse aynı dosya .txt uzantısıyla eklenir (geri yüklemek için uzantıyı .json yapın), paylaşım hiç mümkün değilse dosya sessizce indirilir ve dosyayı kendiniz eklemeniz için bir e-posta açılır.",
   backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
   emailBackupShareText:"Çalışma Saatleri yedek dosyası ektedir:",
   emailBackupBody:"Çalışma Saatleri yedek dosyasını Downloads klasöründen bu e-postaya ekleyin:",
@@ -850,10 +850,10 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "1.9.4";
-/* Backup file name (v1.9.4): date + time + version, used everywhere the
+var APP_VERSION = "1.9.5";
+/* Backup file name (v1.9.5): date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
-   workhours-backup-YYYY-MM-DD-HHMM-v1.9.4.json */
+   workhours-backup-YYYY-MM-DD-HHMM-v1.9.5.json */
 function backupFileName(d) {
   function z(n){ return (n<10?"0":"")+n; }
   return "workhours-backup-" + dateStr(d) + "-" + z(d.getHours()) +
@@ -1539,32 +1539,51 @@ if (typeof document !== "undefined") (function () {
     state.meta.lastBackupAt = p.stamp; save(); applyLang();
     backupStatus(t("backupDownloadStarted") + " " + p.name, false);
   }
-  $("backupBtn").onclick = async function () {
-    /* Email tick on: Take backup sends the backup silently as an email
-       attachment instead of opening the save picker. */
-    if ($("emailBackupTick").checked) { emailBackup(); return; }
+  $("backupBtn").onclick = function () {
+    /* v1.9.5: Take backup ALWAYS does the normal v1.8 save (folder/name
+       picker, else direct download), whatever the email tick says; the
+       tick is not even read here. Email sending happens only via the
+       Send by email button. The payload is prepared synchronously and
+       showSaveFilePicker is called synchronously, first thing in the
+       tap, with no async step or email check before it, so the tap's
+       user activation is intact for the picker. */
     var p = backupPayload();
     if (window.isSecureContext && window.self === window.top &&
         typeof window.showSaveFilePicker === "function") {
+      var pickerPromise;
       try {
-        var handle = await window.showSaveFilePicker({
+        pickerPromise = window.showSaveFilePicker({
           suggestedName: p.name,
           types: [{ description: "Work Hours backup",
                     accept: { "application/json": [".json"] } }]
         });
-        var writable = await handle.createWritable();
-        await writable.write(p.text);
-        await writable.close();
-        p.name = handle.name || p.name;
-        markBackupSaved(p);
-        return;
       } catch (e) {
+        try { directBackupDownload(p); } catch (e2) { backupError(e2); }
+        return;
+      }
+      pickerPromise.then(async function (handle) {
+        try {
+          var writable = await handle.createWritable();
+          await writable.write(p.text);
+          await writable.close();
+          p.name = handle.name || p.name;
+          markBackupSaved(p);
+        } catch (e) {
+          if (e && e.name === "AbortError") {
+            backupStatus(t("backupCancelled"), true);
+            return;
+          }
+          try { directBackupDownload(p); } catch (e2) { backupError(e2); }
+        }
+      }, function (e) {
         if (e && e.name === "AbortError") {
+          /* Cancelled in the picker: no fallback download, no stamp. */
           backupStatus(t("backupCancelled"), true);
           return;
         }
-        /* fall through to direct download */
-      }
+        try { directBackupDownload(p); } catch (e2) { backupError(e2); }
+      });
+      return;
     }
     try { directBackupDownload(p); } catch (e) { backupError(e); }
   };
@@ -1578,7 +1597,8 @@ if (typeof document !== "undefined") (function () {
     try { localStorage.setItem("workhours-backup-email", this.value.trim()); }
     catch (e) {}
   });
-  /* Email backup (v1.9.4, silent, attachment first): no in-app message
+  /* Email backup (v1.9.5: only via the Send by email button, never
+     replacing Take backup; silent, attachment first): no in-app message
      on any attachment path, cancel included (any older status line is
      cleared first). Order: 1) share the .json file directly (Safari
      accepts it); 2) if that is refused - Chrome's share allowlist
