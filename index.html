@@ -170,7 +170,7 @@
   <button type="button" class="btn alt" id="importBtn">برگرداندن پشتیبان</button>
   <label class="checkRow">
     <input type="checkbox" id="emailBackupTick">
-    <span id="lblEmailBackup">ارسال پشتیبان با ایمیل</span>
+    <span id="lblEmailBackup">ارسال با ایمیل هم انجام شود</span>
   </label>
   <div id="emailBackupBox" style="display:none">
     <label for="backupEmail" id="lblBackupEmail">ایمیل</label>
@@ -274,11 +274,10 @@ fa: {
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با زدن «گرفتن پشتیبان» فایل ذخیره می‌شود؛ اگر پنجره‌ی انتخاب محل یا اشتراک‌گذاری باز شد، محل ذخیره را خودتان انتخاب کنید.",
-  backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال پشتیبان با ایمیل", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
+  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات و تنظیمات) در یک فایل ذخیره می‌شود. با زدن «گرفتن پشتیبان» فایل دانلود می‌شود؛ اگر در تنظیمات مرورگر انتخاب محل دانلود روشن باشد، مرورگر محل ذخیره را می‌پرسد.",
+  backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   importBtn:"برگرداندن پشتیبان",
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
-  backupCancelled:"ذخیره‌ی پشتیبان لغو شد؛ فایلی ذخیره نشد.",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
   backupTryDownload:"دوباره دکمه‌ی «گرفتن پشتیبان» را بزنید.",
   lastBackup:"آخرین پشتیبان:", neverBackup:"هنوز پشتیبانی گرفته نشده است",
@@ -341,11 +340,10 @@ en: {
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Tap Take backup to save the file; if a save or share sheet opens, choose where to save it.",
-  backupBtn:"Take backup", emailBackupTick:"Send backup by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
+  backupHint:"All data (shifts, sales, deductions and settings) is saved in one file. Tap Take backup and the file downloads; if your browser is set to ask where to save downloads, it will ask for the location.",
+  backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   importBtn:"Restore backup",
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
-  backupCancelled:"Backup save was cancelled; no file was saved.",
   backupFailed:"The backup was not saved. The browser error is:",
   backupTryDownload:"Tap Take backup again.",
   lastBackup:"Last backup:", neverBackup:"No backup taken yet",
@@ -1202,75 +1200,21 @@ if (typeof document !== "undefined") (function () {
     backupStatus(t("backupSaved") + " " + p.name, false);
   }
   function backupError(e) {
-    if (e && e.name === "AbortError") { backupStatus(t("backupCancelled"), true); return; }
     var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
     backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true);
   }
-  /* One button, layered save paths, all from the same tap:
-     1) showSaveFilePicker, only in a top-level secure context where it
-        can actually open (never inside an iframe such as the Muse
-        space, where it is denied with NotAllowedError);
-     2) navigator.share with the file (Save to Files on iPhone,
-        Files/Downloads on Android);
-     3) direct blob download.
-     A denial/failure on one path automatically tries the next in the
-     same tap; an error is shown only if every path fails. Cancelling
-     a picker/share sheet (AbortError) is the user's choice, so it
-     stops there. Last-backup time is recorded only after a path
-     actually succeeds. */
-  function backupDownload(p, priorError) {
+  /* One button, one save path: direct blob download of
+     workhours-backup-YYYY-MM-DD.json. Davoud verified on his phone
+     that direct download works while the save picker does not, so
+     there is deliberately no picker and no share sheet here.
+     Last-backup time is recorded only after the download dispatch. */
+  $("backupBtn").onclick = function () {
+    var p = backupPayload();
     try {
       download(p.name, p.text, "application/json");
       state.meta.lastBackupAt = p.stamp; save(); applyLang();
       backupStatus(t("backupDownloadStarted") + " " + p.name, false);
-    } catch (e) { backupError(priorError || e); }
-  }
-  function backupShare(p, priorError) {
-    if (navigator.share && navigator.canShare && typeof File !== "undefined") {
-      var variants = [
-        new File([p.text], p.name, { type: "application/json" }),
-        new File([p.text], p.name + ".txt", { type: "text/plain" })
-      ];
-      for (var i = 0; i < variants.length; i++) {
-        var ok = false;
-        try { ok = navigator.canShare({ files: [variants[i]] }); } catch (e) { ok = false; }
-        if (ok) {
-          navigator.share({ files: [variants[i]], title: p.name })
-            .then(function () { markBackupSaved(p); })
-            .catch(function (e) {
-              if (e && e.name === "AbortError") { backupError(e); return; }
-              backupDownload(p, e);
-            });
-          return;
-        }
-      }
-    }
-    backupDownload(p, priorError);
-  }
-  $("backupBtn").onclick = function () {
-    var p = backupPayload();
-    var pickerUsable = false;
-    try {
-      pickerUsable = typeof window.showSaveFilePicker === "function" &&
-        window.isSecureContext && window.self === window.top;
-    } catch (e) { pickerUsable = false; }
-    if (pickerUsable) {
-      var pickerPromise;
-      try {
-        pickerPromise = window.showSaveFilePicker({ suggestedName: p.name,
-          types: [{ description: "JSON", accept: { "application/json": [".json"] } }] });
-      } catch (e) { backupShare(p, e); return; }
-      pickerPromise
-        .then(function (handle) { return handle.createWritable(); })
-        .then(function (w) { return w.write(p.text).then(function () { return w.close(); }); })
-        .then(function () { markBackupSaved(p); })
-        .catch(function (e) {
-          if (e && e.name === "AbortError") { backupError(e); return; }
-          backupShare(p, e);
-        });
-      return;
-    }
-    backupShare(p, null);
+    } catch (e) { backupError(e); }
   };
   $("emailBackupTick").onchange = function () {
     $("emailBackupBox").style.display = this.checked ? "" : "none";
