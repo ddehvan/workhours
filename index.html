@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e7c86">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="ساعت کاری">
-<title>ساعت کاری</title>
+<meta name="apple-mobile-web-app-title" content="Work Hours">
+<title>Work Hours</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg">
@@ -26,7 +26,7 @@
           box-shadow: 0 2px 10px rgba(11,85,96,.10); }
   .card h2 { font-size: 19px; margin: 0 0 10px; color: #0b5560; }
   .topRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .langToggle { display: flex; gap: 6px; flex: none; margin-top: 6px; }
+  .langToggle { display: flex; gap: 6px; flex: none; margin-top: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .langToggle button {
     font-family: inherit; font-size: 15px; font-weight: bold; cursor: pointer;
     border: 2px solid #0e7c86; background: #fff; color: #0b5560;
@@ -127,11 +127,12 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">نسخه 1.8</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 1.9</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
     <button type="button" id="langEn">English</button>
+    <button type="button" id="langTr">Türkçe</button>
   </div>
 </div>
 
@@ -222,7 +223,8 @@
     <button type="button" class="btn" id="addDedBtn">افزودن کسر</button>
     <div id="dedSummary"></div>
   </div>
-  <button type="button" class="btn alt" id="csvBtn">خروجی اکسل (CSV) همین گزارش</button>
+  <button type="button" class="btn alt" id="csvBtn">Excel (CSV) export of this report</button>
+  <button type="button" class="btn alt" id="xlsxBtn">Excel (.xlsx) export of this report</button>
 </div>
 
 <div class="card" id="manualCard">
@@ -269,9 +271,10 @@
 /* ---------- strings ---------- */
 var WEEKDAYS_FA = ["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"];
 var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 1.8", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 1.9", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست", manualJump:"ثبت دستی ساعت / اصلاح",
   backupTitle:"پشتیبان‌گیری",
@@ -312,7 +315,7 @@ fa: {
   enterDedTitle:"عنوان کسر را وارد کنید، مثلاً اقساط مبل", enterDedAmount:"مبلغ کسر را درست وارد کنید",
   basePay:"مبلغ پایه (ساعت × نرخ ساعتی)", totalDeductions:"جمع کسورات", netMonth:"مبلغ خالص ماه",
   netRange:"مبلغ خالص این بازه",
-  csvBtn:"خروجی اکسل (CSV) همین گزارش",
+  csvBtn:"خروجی اکسل (CSV) همین گزارش", xlsxBtn:"خروجی اکسل (XLSX) همین گزارش",
   manualTitle:"افزودن دستی ساعت", editShiftTitle:"ویرایش ثبت",
   manualHint:"اگر ورود یا خروج را فراموش کردید، اینجا دستی ثبت یا اصلاح کنید. اگر ساعت خروج از ورود کمتر باشد، خروج روز بعد حساب می‌شود (شیفت شب).",
   dateWord:"تاریخ", inTime:"ساعت ورود", outTime:"ساعت خروج", saveWord:"ثبت",
@@ -337,7 +340,7 @@ fa: {
   csvDeduction:"کسر", csvNet:"مبلغ خالص ماه", csvNetRange:"مبلغ خالص این بازه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 1.8", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 1.9", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet", manualJump:"Manual time entry / fix",
   backupTitle:"Backup",
@@ -378,7 +381,7 @@ en: {
   enterDedTitle:"Enter a deduction title, e.g. Sofa installments", enterDedAmount:"Enter a valid deduction amount",
   basePay:"Base amount (hours × hourly rate)", totalDeductions:"Total deductions", netMonth:"Net amount for the month",
   netRange:"Net amount for this range",
-  csvBtn:"Excel (CSV) export of this report",
+  csvBtn:"Excel (CSV) export of this report", xlsxBtn:"Excel (.xlsx) export of this report",
   manualTitle:"Manual time entry", editShiftTitle:"Edit entry",
   manualHint:"If you forgot to clock in or out, add or fix it here. If the out time is earlier than the in time, it counts as the next day (night shift).",
   dateWord:"Date", inTime:"Clock-in time", outTime:"Clock-out time", saveWord:"Save",
@@ -401,6 +404,72 @@ en: {
  csvCommission:"Commission", yesWord:"Yes", noWord:"No",
   csvSaleType:"Sale type", csvSaleAmountPlain:"Sale amount",
   csvDeduction:"Deduction", csvNet:"Net amount for the month", csvNetRange:"Net amount for this range"
+},
+tr: {
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 1.9", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
+  noToday:"Bugün henüz kayıt yok", manualJump:"Manuel saat girişi / düzeltme",
+  backupTitle:"Yedekleme",
+  backupHint:"Tüm veriler (saatler, satışlar, kesintiler ve ayarlar) tek dosyada saklanır. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir.",
+  backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
+  importBtn:"Yedeği geri yükle",
+  backupSaved:"Yedek kaydedildi:", backupDownloadStarted:"Yedek indirme başladı; dosyanın geldiğinden emin olmak için Downloads klasörüne bakın:",
+  backupFailed:"Yedek kaydedilmedi. Tarayıcı hatası:",
+  backupTryDownload:"Yedek al düğmesine tekrar basın.", backupCancelled:"Yedek kaydetme iptal edildi; dosya kaydedilmedi.",
+  lastBackup:"Son yedek:", neverBackup:"Henüz yedek alınmadı",
+  reportTitle:"Rapor", tabWeek:"Hafta", tabBiweek:"İki hafta", tabMonth:"Ay",
+  tabRange:"Tarih aralığı", fromDate:"Başlangıç tarihi", toDate:"Bitiş tarihi",
+  prevPeriod:"Önceki dönem", nextPeriod:"Sonraki dönem", toWord:"–", totalWord:"Toplam",
+  setRateHint:"Tutarları görmek için Ayarlar'da saat ücretinizi girin",
+  noRecords:"Bu dönemde kayıt yok", colDate:"Tarih", colIn:"Giriş", colOut:"Çıkış",
+  colDuration:"Süre", colAmount:"Tutar", dayTotal:"Gün toplamı", workingNow:"Şu an çalışıyor",
+  nextDay:"ertesi gün", edit:"Düzenle", del:"Sil", confirmDeleteShift:"Bu kayıt silinsin mi?",
+  salesTitle:"Bu ayın satışları", salesTitleRange:"Bu aralıktaki satışlar",
+  salesHint:"Nakit satışlarda vergi alınmaz: Nakit kutusunu işaretleyin, vergi sıfır olur ve komisyon teslimat hariç satış tutarının tamamı üzerinden hesaplanır. Nakit işareti yoksa kartlı satıştır ve tutar vergi dahildir. Fatura toplamı = satış tutarı + teslimat.",
+  noSales:"Bu ay için kayıtlı satış yok", addSale:"Satış ekle", editSale:"Satışı düzenle",
+  invoice:"Fatura numarası", saleDate:"Satış tarihi", saleAmountTaxIncl:"Satış tutarı, vergi dahil ($)",
+  delivery:"Teslimat ($)",  cashSale:"Nakit satış, vergi alınmadı",
+  saleAmountCash:"Nakit satış tutarı, vergisiz ($)",
+  cashTag:"Nakit, vergisiz", cardTag:"Kart, vergi dahil",
+  cancelSaleEdit:"Satış düzenlemesini iptal et", invoiceNo:"Fatura", noInvoice:"Fatura numarası yok",
+  taxPortion:"Vergi", invoiceTotal:"Fatura toplamı",
+  commissionWord:"Komisyon", confirmDeleteSale:"Bu satış silinsin mi?",
+  enterSaleAmount:"Geçerli bir satış tutarı girin", enterSaleDate:"Satış tarihini girin",
+  enterDelivery:"Geçerli bir teslimat tutarı girin",  salesCount:"Satış sayısı", totalInvoiced:"Toplam faturalanan", totalTax:"Toplam vergi",
+  totalDelivery:"Toplam teslimat",
+  totalCommission:"Toplam komisyon",
+  deductionsTitle:"Bu ayın kesintileri", deductionsTitleRange:"Bu aralıktaki kesintiler",
+  noDeductions:"Bu ay için kayıtlı kesinti yok", monthsWord:"ay",
+  dedTitle:"Kesinti başlığı", dedAmount:"Tutar ($)", dedTitlePh:"örn. Koltuk taksitleri",
+  recurring:"Her ay tekrarla (örn. koltuk taksitleri)", recurringTag:"aylık tekrar",
+  addDeduction:"Kesinti ekle", confirmDeleteDed:"Bu kesinti silinsin mi?",
+  confirmDeleteRecurring:"Bu aylık tekrar eden bir kesintidir; silerseniz tüm aylardan kaldırılır. Silinsin mi?",
+  enterDedTitle:"Bir kesinti başlığı girin, örn. Koltuk taksitleri", enterDedAmount:"Geçerli bir kesinti tutarı girin",
+  basePay:"Temel tutar (saat × saat ücreti)", totalDeductions:"Toplam kesintiler", netMonth:"Ayın net tutarı",
+  netRange:"Bu aralığın net tutarı",
+  csvBtn:"Bu raporun Excel (CSV) çıktısı", xlsxBtn:"Bu raporun Excel (.xlsx) çıktısı",
+  manualTitle:"Manuel saat girişi", editShiftTitle:"Kaydı düzenle",
+  manualHint:"Giriş veya çıkış yapmayı unuttuysanız buradan ekleyin veya düzeltin. Çıkış saati giriş saatinden erkense ertesi gün sayılır (gece vardiyası).",
+  dateWord:"Tarih", inTime:"Giriş saati", outTime:"Çıkış saati", saveWord:"Kaydet",
+  saveEdit:"Düzenlemeyi kaydet", cancelEdit:"Düzenlemeyi iptal et",
+  enterDateIn:"Tarihi ve giriş saatini girin", enterOut:"Çıkış saatini de girin",
+  settingsTitle:"Ayarlar", hourlyRate:"Saat ücreti ($)", commissionPercent:"Komisyon yüzdesi",
+  commissionBase:"Komisyon şunun üzerinden hesaplanır:",
+  basePreTax:"Vergi öncesi tutar, teslimat hariç", baseInvoiceTotal:"Vergi ve teslimat dahil fatura toplamı",
+  taxRate:"Vergi oranı (%, Ontario HST %13)",
+  anchor:"İki haftalık dönem başlangıç tarihi (bir dönemin ilk günü)", weekStart:"Hafta başlangıcı",
+  saturday:"Cumartesi", sunday:"Pazar", monday:"Pazartesi", saveSettings:"Ayarları kaydet",
+  settingsSaved:"Ayarlar kaydedildi", enterRate:"Geçerli bir saat ücreti girin",
+  enterPercent:"Geçerli bir komisyon yüzdesi girin", enterTaxRate:"Geçerli bir vergi oranı girin",
+  confirmImport:"Mevcut veriler yedek dosyasıyla değiştirilsin mi?",
+  importDone:"Yedek geri yüklendi", importBad:"Bu bir Çalışma Saatleri yedek dosyası değil; workhours-backup dosyasını seçin. Hiçbir şey değiştirilmedi.",
+  csvDay:"Gün", csvDurationHM:"Süre (S:DD)", csvDurationH:"Süre (saat)",
+  csvRate:"Saat ücreti", csvTotalBase:"Toplam saat ve temel tutar",
+  csvSaleAmount:"Satış tutarı vergi dahil", csvTax:"Vergi", csvDelivery:"Teslimat",
+  csvInvoiceTotal:"Fatura toplamı", csvInstallment:"Taksit", csvDown:"Peşinat",
+ csvCommission:"Komisyon", yesWord:"Evet", noWord:"Hayır",
+  csvSaleType:"Satış türü", csvSaleAmountPlain:"Satış tutarı",
+  csvDeduction:"Kesinti", csvNet:"Ayın net tutarı", csvNetRange:"Bu aralığın net tutarı"
 }};
 
 /* ---------- pure logic (also tested under node) ---------- */
@@ -569,10 +638,163 @@ function salesTotals(list, percent, mode, taxRate) {
   });
   return t;
 }
+
+/* ---------- Excel .xlsx export (v1.9) ----------
+   Minimal OOXML workbook built client-side, no external dependency:
+   a store-method (uncompressed) ZIP with CRC32, one sheet, inline
+   strings, real numeric cells. buildXlsx(rows, sheetName, rtl)
+   returns a Uint8Array; rows are arrays of strings/numbers. */
+var CRC_TABLE = null;
+function crc32(bytes) {
+  if (!CRC_TABLE) {
+    CRC_TABLE = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      CRC_TABLE[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++)
+    crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function utf8Bytes(str) {
+  var out = [];
+  for (var i = 0; i < str.length; i++) {
+    var c = str.charCodeAt(i);
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
+    else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+      var c2 = str.charCodeAt(++i);
+      var cp = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00);
+      out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F),
+               0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+    } else out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+  }
+  return new Uint8Array(out);
+}
+function zipStore(files) { /* files: [{name, data:Uint8Array}] */
+  var chunks = [], central = [], offset = 0;
+  function u16(v) { return [v & 0xFF, (v >> 8) & 0xFF]; }
+  function u32(v) { return [v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+  files.forEach(function (f) {
+    var name = utf8Bytes(f.name), crc = crc32(f.data), size = f.data.length;
+    /* local header: version 20, UTF-8 flag, store, fixed 1980-01-01 */
+    var local = [].concat(u32(0x04034B50), u16(20), u16(0x0800), u16(0),
+      u16(0), u16(0x21), u32(crc), u32(size), u32(size),
+      u16(name.length), u16(0));
+    chunks.push(new Uint8Array(local), name, f.data);
+    central.push([].concat(u32(0x02014B50), u16(20), u16(20), u16(0x0800),
+      u16(0), u16(0), u16(0x21), u32(crc), u32(size), u32(size),
+      u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset)));
+    central.push(name);
+    offset += local.length + name.length + size;
+  });
+  var centralSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+  var end = [].concat(u32(0x06054B50), u16(0), u16(0), u16(files.length),
+    u16(files.length), u32(centralSize), u32(offset), u16(0));
+  var total = offset + centralSize + end.length;
+  var out = new Uint8Array(total), pos = 0;
+  chunks.concat(central.map(function (c) {
+    return c instanceof Uint8Array ? c : new Uint8Array(c);
+  })).concat([new Uint8Array(end)]).forEach(function (c) {
+    out.set(c, pos); pos += c.length;
+  });
+  return out;
+}
+function xmlEsc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c];
+  }).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
+}
+function colName(i) {
+  var name = "";
+  for (i++; i > 0; i = Math.floor((i - 1) / 26))
+    name = String.fromCharCode(65 + (i - 1) % 26) + name;
+  return name;
+}
+function xlsxSheetXml(rows, rtl) {
+  var maxCol = 0;
+  rows.forEach(function (r) { if (r.length > maxCol) maxCol = r.length; });
+  var cols = "";
+  for (var c = 0; c < maxCol; c++)
+    cols += '<col min="' + (c + 1) + '" max="' + (c + 1) + '" width="' +
+            (c === 0 ? 30 : 17) + '" customWidth="1"/>';
+  var body = rows.map(function (r, ri) {
+    var cells = r.map(function (v, ci) {
+      if (v === "" || v == null) return "";
+      var ref = colName(ci) + (ri + 1);
+      if (typeof v === "number" && isFinite(v))
+        return '<c r="' + ref + '" s="2"><v>' + v + "</v></c>";
+      return '<c r="' + ref + '" t="inlineStr"' + (ri === 0 ? ' s="1"' : "") +
+        '><is><t xml:space="preserve">' + xmlEsc(v) + "</t></is></c>";
+    }).join("");
+    return '<row r="' + (ri + 1) + '">' + cells + "</row>";
+  }).join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<sheetViews><sheetView workbookViewId="0"' + (rtl ? ' rightToLeft="1"' : "") + ">" +
+    '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
+    '<selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>' +
+    '<sheetFormatPr defaultRowHeight="15"/><cols>' + cols + "</cols>" +
+    "<sheetData>" + body + "</sheetData></worksheet>";
+}
+function buildXlsx(rows, sheetName, rtl) {
+  var name = String(sheetName || "Report").replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 31) || "Report";
+  var NS = "http://schemas.openxmlformats.org/";
+  var parts = [
+    { name: "[Content_Types].xml", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      "</Types>" },
+    { name: "_rels/.rels", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      "</Relationships>" },
+    { name: "xl/workbook.xml", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="' + xmlEsc(name) + '" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+    { name: "xl/_rels/workbook.xml.rels", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="' + NS + 'officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      "</Relationships>" },
+    { name: "xl/styles.xml", text:
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts>' +
+      '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill>' +
+      '<fill><patternFill patternType="gray125"/></fill></fills>' +
+      '<borders count="1"><border/></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+      "</styleSheet>" },
+    { name: "xl/worksheets/sheet1.xml", text: xlsxSheetXml(rows, rtl) }
+  ];
+  return zipStore(parts.map(function (f) {
+    return { name: f.name, data: utf8Bytes(f.text) };
+  }));
+}
+
 /* ---------- state / backup ---------- */
 function defaultSettings(todayS) {
   return { biweeklyAnchor: todayS, weekStart: 1, hourlyRate: 0, commissionPercent: 0,
-           lang: "fa", taxRate: 13, commissionBase: "preTax" };
+           lang: "en", taxRate: 13, commissionBase: "preTax" };
 }
 function normalizeState(s, todayS) {
   if (!s || !Array.isArray(s.shifts) || !s.settings) return null;
@@ -581,7 +803,7 @@ function normalizeState(s, todayS) {
   Object.keys(d).forEach(function (k) {
     if (s.settings[k] == null) s.settings[k] = d[k];
   });
-  if (s.settings.lang !== "en") s.settings.lang = "fa";
+  if (["fa","en","tr"].indexOf(s.settings.lang) < 0) s.settings.lang = "en";
   if (["preTax","invoiceTotal"].indexOf(s.settings.commissionBase) < 0)
     s.settings.commissionBase = "preTax";
   if (!Array.isArray(s.sales)) {
@@ -612,7 +834,7 @@ function unwrapBackup(obj) {
   return obj; /* old backups were the raw state */
 }
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { STRINGS:STRINGS, WEEKDAYS_FA:WEEKDAYS_FA, WEEKDAYS_EN:WEEKDAYS_EN,
+  module.exports = { STRINGS:STRINGS, WEEKDAYS_FA:WEEKDAYS_FA, WEEKDAYS_EN:WEEKDAYS_EN, WEEKDAYS_TR:WEEKDAYS_TR,
     num:num, startOfDay:startOfDay, addDays:addDays, parseDateStr:parseDateStr,
     dateStr:dateStr, timeStr:timeStr, shiftMinutes:shiftMinutes, manualShift:manualShift,
     periodRange:periodRange, shiftsInRange:shiftsInRange, totalMinutes:totalMinutes,
@@ -627,6 +849,7 @@ if (typeof module !== "undefined" && module.exports) {
     deductionsInRange:deductionsInRange,
     deductionsTotalInRange:deductionsTotalInRange, customRange:customRange,
     salesInRange:salesInRange, salesTotals:salesTotals,
+    crc32:crc32, utf8Bytes:utf8Bytes, zipStore:zipStore, buildXlsx:buildXlsx,
     defaultSettings:defaultSettings, normalizeState:normalizeState,
     makeBackup:makeBackup, unwrapBackup:unwrapBackup };
 }
@@ -693,9 +916,15 @@ if (typeof document !== "undefined") (function () {
     }).catch(function () {});
   }
   function $(id) { return document.getElementById(id); }
-  function lang() { return state.settings.lang === "en" ? "en" : "fa"; }
-  function t(k) { return STRINGS[lang()][k] || STRINGS.fa[k] || k; }
-  function weekdays() { return lang() === "en" ? WEEKDAYS_EN : WEEKDAYS_FA; }
+  function lang() {
+    return ["fa","en","tr"].indexOf(state.settings.lang) >= 0
+      ? state.settings.lang : "en";
+  }
+  function t(k) { return STRINGS[lang()][k] || STRINGS.en[k] || k; }
+  function weekdays() {
+    return lang() === "fa" ? WEEKDAYS_FA
+         : lang() === "tr" ? WEEKDAYS_TR : WEEKDAYS_EN;
+  }
   function rate() { return num(state.settings.hourlyRate); }
   function pct() { return num(state.settings.commissionPercent); }
   function taxRate() {
@@ -723,7 +952,7 @@ if (typeof document !== "undefined") (function () {
     lblSaleDate:"saleDate", lblDelivery:"delivery", lblCash:"cashSale",
     dedTitleH:"deductionsTitle",
     lblDedTitle:"dedTitle", lblDedAmount:"dedAmount", lblRecurring:"recurring",
-    addDedBtn:"addDeduction", csvBtn:"csvBtn", manualHint:"manualHint",
+    addDedBtn:"addDeduction", csvBtn:"csvBtn", xlsxBtn:"xlsxBtn", manualHint:"manualHint",
     lblDate:"dateWord", lblIn:"inTime", lblOut:"outTime", settingsTitle:"settingsTitle",
     lblRate:"hourlyRate", lblPercent:"commissionPercent",
     lblCommissionBase:"commissionBase", optBasePreTax:"basePreTax",
@@ -732,9 +961,9 @@ if (typeof document !== "undefined") (function () {
     optSat:"saturday", optSun:"sunday", optMon:"monday", saveSettingsBtn:"saveSettings"
   };
   function applyLang() {
-    var en = lang() === "en";
-    document.documentElement.lang = en ? "en" : "fa";
-    document.documentElement.dir = en ? "ltr" : "rtl";
+    var l = lang(), rtl = l === "fa";
+    document.documentElement.lang = l;
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
     document.title = t("appTitle");
     Object.keys(STATIC_TEXT).forEach(function (id) {
       var el = $(id); if (el) el.textContent = t(STATIC_TEXT[id]);
@@ -744,10 +973,11 @@ if (typeof document !== "undefined") (function () {
     $("nextPeriod").setAttribute("aria-label", t("nextPeriod"));
     /* In RTL the right-pointing chevron goes to the previous period;
        in LTR the left-pointing one does. Swap glyphs with direction. */
-    $("prevPeriod").textContent = en ? "‹" : "›";
-    $("nextPeriod").textContent = en ? "›" : "‹";
-    $("langFa").className = en ? "" : "on";
-    $("langEn").className = en ? "on" : "";
+    $("prevPeriod").textContent = rtl ? "›" : "‹";
+    $("nextPeriod").textContent = rtl ? "‹" : "›";
+    $("langFa").className = l === "fa" ? "on" : "";
+    $("langEn").className = l === "en" ? "on" : "";
+    $("langTr").className = l === "tr" ? "on" : "";
     $("saleFormTitle").textContent = editingSaleId ? t("editSale") : t("addSale");
     $("lblSaleAmount").textContent = $("saleCash").checked
       ? t("saleAmountCash") : t("saleAmountTaxIncl");
@@ -764,6 +994,7 @@ if (typeof document !== "undefined") (function () {
   }
   $("langFa").onclick = function () { setLang("fa"); };
   $("langEn").onclick = function () { setLang("en"); };
+  $("langTr").onclick = function () { setLang("tr"); };
 
   function render() {
     var now = Date.now(), today = startOfDay(new Date());
@@ -1125,9 +1356,10 @@ if (typeof document !== "undefined") (function () {
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
-  $("csvBtn").onclick = function () {
-    var now = Date.now();
-    var range = currentReportRange();
+  /* One row set for both exports: strings stay text, amounts/hours are
+     numbers (CSV prints them with two decimals, XLSX keeps them numeric). */
+  function buildReportRows(now, range) {
+    function r2(n) { return Math.round(n * 100) / 100; }
     var list = shiftsInRange(state.shifts, range);
     var rows = [[t("colDate"), t("csvDay"), t("colIn"), t("colOut"),
                  t("csvDurationHM"), t("csvDurationH"), t("csvRate"), t("colAmount")]];
@@ -1136,13 +1368,13 @@ if (typeof document !== "undefined") (function () {
       rows.push([dateStr(new Date(sh.in)), weekdays()[new Date(sh.in).getDay()],
         timeStr(sh.in),
         sh.out == null ? "" : dateStr(new Date(sh.out)) + " " + timeStr(sh.out),
-        fmtDuration(m), fmtHoursDecimal(m), rate().toFixed(2),
-        amountForMinutes(m, rate()).toFixed(2)]);
+        fmtDuration(m), r2(m / 60), r2(rate()),
+        r2(amountForMinutes(m, rate()))]);
     });
     var mins = totalMinutes(list, now);
     var gross = amountForMinutes(mins, rate());
     rows.push([t("csvTotalBase"), "", "", "", fmtDuration(mins),
-               fmtHoursDecimal(mins), rate().toFixed(2), gross.toFixed(2)]);
+               r2(mins / 60), r2(rate()), r2(gross)]);
     if (periodType === "month" || periodType === "range") {
       var sales = salesInRange(state.sales, range);
       var totals = salesTotals(sales, pct(), baseMode(), taxRate());
@@ -1152,14 +1384,14 @@ if (typeof document !== "undefined") (function () {
                  t("csvDelivery"), t("csvInvoiceTotal"), t("csvCommission")]);
       sales.forEach(function (s) {
         rows.push([s.invoice || "", s.date, t(s.cash ? "cashTag" : "cardTag"),
-          num(s.amountTaxIncl).toFixed(2),
-          saleTaxPortion(s, taxRate()).toFixed(2),
-          num(s.delivery).toFixed(2), saleTotal(s).toFixed(2),
-          saleCommission(s, pct(), baseMode(), taxRate()).toFixed(2)]);
+          r2(num(s.amountTaxIncl)),
+          r2(saleTaxPortion(s, taxRate())),
+          r2(num(s.delivery)), r2(saleTotal(s)),
+          r2(saleCommission(s, pct(), baseMode(), taxRate()))]);
       });
-      rows.push([t("totalInvoiced"), "", "", totals.saleTaxIncl.toFixed(2),
-                 totals.tax.toFixed(2), totals.delivery.toFixed(2),
-                 totals.invoiced.toFixed(2), totals.commission.toFixed(2)]);
+      rows.push([t("totalInvoiced"), "", "", r2(totals.saleTaxIncl),
+                 r2(totals.tax), r2(totals.delivery),
+                 r2(totals.invoiced), r2(totals.commission)]);
       rows.push([]);
       deductionsInRange(state.deductions, range).forEach(function (r) {
         var x = r.deduction;
@@ -1167,22 +1399,35 @@ if (typeof document !== "undefined") (function () {
                    (x.recurring ? " (" + t("recurringTag") + ")" : "") +
                    (r.times > 1 ? " × " + r.times : ""),
                    "", "", "", "", "", "",
-                   (-num(x.amount) * r.times).toFixed(2)]);
+                   r2(-num(x.amount) * r.times)]);
       });
       var ded = deductionsTotalInRange(state.deductions, range);
-      rows.push([t("totalDeductions"), "", "", "", "", "", "", (-ded).toFixed(2)]);
+      rows.push([t("totalDeductions"), "", "", "", "", "", "", r2(-ded)]);
       rows.push([t("commissionWord") + " (" + pct() + "%)", "", "", "", "", "", "",
-                 totals.commission.toFixed(2)]);
+                 r2(totals.commission)]);
       rows.push([t(periodType === "range" ? "csvNetRange" : "csvNet"),
                  "", "", "", "", "", "",
-                 monthNet(gross, totals.commission, ded).toFixed(2)]);
+                 r2(monthNet(gross, totals.commission, ded))]);
     }
+    return rows;
+  }
+  $("csvBtn").onclick = function () {
+    var range = currentReportRange();
+    var rows = buildReportRows(Date.now(), range);
     var csv = "\uFEFF" + rows.map(function (r) {
       return r.map(function (c) {
-        return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
+        var v = typeof c === "number" ? c.toFixed(2) : String(c);
+        return '"' + v.replace(/"/g, '""') + '"'; }).join(",");
     }).join("\r\n");
     download("workhours-" + periodType + "-" + dateStr(range.start) + ".csv",
              csv, "text/csv;charset=utf-8");
+  };
+  $("xlsxBtn").onclick = function () {
+    var range = currentReportRange();
+    var rows = buildReportRows(Date.now(), range);
+    download("workhours-report-" + dateStr(range.start) + ".xlsx",
+             buildXlsx(rows, t("reportTitle"), lang() === "fa"),
+             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   };
 
   function backupStatus(msg, isErr) {
