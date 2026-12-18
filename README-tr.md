@@ -1,6 +1,6 @@
 # Çalışma Saatleri — Web sürümü (iPhone için)
 
-Sürüm 1.9.5
+Sürüm 1.9.3
 
 Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar, komisyon ve aylık kesintilerle **tarih aralığı**, **hafta**, **iki hafta** ve **ay** raporları (tarih aralığı raporu birincidir ve uygulama açıldığında varsayılan olarak, içinde bulunulan aya ayarlı gösterilir). Yalnızca sizin için, kendi telefonunuzda; hesap yoktur ve hiçbir veri sunucuya gönderilmez. Uygulama **Farsça, İngilizce ve Türkçe**dir; ilk açılışta İngilizce başlar, üstteki düğmelerle dili değiştirin, seçiminiz hatırlanır.
 
@@ -20,8 +20,8 @@ Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar
 
 ## Yedekleme — önemli
 
-- **Yedekleme** kartı sayfanın en altındadır. **Yedek al**, nereye kaydedeceğinizi seçmeniz için klasör ve dosya adı seçme penceresini açar (varsayılan Downloads); iPhone Safari gibi seçicisi olmayan tarayıcılar doğrudan Downloads klasörüne indirir. Yedek dosyasının adı tarih, saat ve sürümü içerir, örneğin `workhours-backup-2026-12-18-0308-v1.9.5.json`. **Yedeği geri yükle** adı ne olursa olsun yalnızca yedek (json) dosyalarını gösterir ve mevcut verilerin yerine koyar
-- **E-postayla da gönder**: işareti açın, e-postanızı girin ve yalnızca **E-postayla gönder** düğmesine basın. **Yedek al** her zaman klasör ve dosya adı seçme penceresini açar (seçicisi olmayan tarayıcıda doğrudan indirir) ve e-posta işareti bunu hiç değiştirmez. Yedek, e-postanın içinde metin olarak değil, ekli dosya olarak gönderilir: paylaşım penceresi doğrudan açılır, e-posta uygulamanızı seçersiniz, dosya zaten eklidir, hiçbir şey indirilmez ve uygulamada hiçbir mesaj gösterilmez (iptal de sessizdir). Tarayıcı .json dosyasını kabul etmezse (Chrome'un paylaşım listesinde .json yoktur), aynı yedek .txt uzantısıyla eklenir; geri yüklemek için uzantıyı .json yapın. Yalnızca paylaşım hiç mümkün değilse yedek dosyası sessizce ve uygulamada mesaj olmadan indirilir ve kısa bir notla e-posta açılır; göndermeden önce indirilen dosyayı Downloads klasöründen kendiniz ekleyin. Yedek metni, tüm ek yolları başarısız olursa e-postanın içine konulur ve bu durumda uygulamada kısa bir not gösterilir. E-posta adresiniz bu telefonda hatırlanır
+- **Yedekleme** kartı sayfanın en altındadır. **Yedek al**, nereye kaydedeceğinizi seçmeniz için klasör ve dosya adı seçme penceresini açar (varsayılan Downloads); iPhone Safari gibi seçicisi olmayan tarayıcılar doğrudan Downloads klasörüne indirir. Yedek dosyasının adı tarih, saat ve sürümü içerir, örneğin `workhours-backup-2026-12-18-0308-v1.9.3.json`. **Yedeği geri yükle** adı ne olursa olsun yalnızca yedek (json) dosyalarını gösterir ve mevcut verilerin yerine koyar
+- **E-postayla da gönder**: işareti açın, e-postanızı girin ve **Yedek al** (veya **E-postayla gönder**) düğmesine basın. Yedek, e-postanın içinde metin olarak değil, ekli dosya olarak gönderilir: paylaşım penceresi açılır, e-posta uygulamanızı seçersiniz ve dosya zaten eklidir. Tarayıcı dosya paylaşamıyorsa (bazı Android tarayıcıları .json dosyalarını kabul etmez), önce yedek dosyası indirilir ve kısa bir notla e-posta açılır; göndermeden önce indirilen dosyayı Downloads klasöründen kendiniz ekleyin. E-posta adresiniz bu telefonda hatırlanır
 - Uygulamanın önceki sürümünün yedek dosyaları hâlâ geri yüklenebilir; eski tek aylık satış tutarı otomatik olarak o ayın 1'i tarihli tek satış kaydına çevrilir ve eski taksit/peşinat alanları yok sayılır
 - Veriler yalnızca bu telefonun tarayıcı depolamasında saklanır, hiçbir sunucuda değil. Safari verilerini temizlerseniz veya telefon değiştirirseniz kayıtlar kaybolur; bu yüzden düzenli yedek alın ve dosyayı güvenli bir yerde saklayın
 

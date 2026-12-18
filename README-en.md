@@ -1,6 +1,6 @@
 # Work Hours — Web version (for iPhone)
 
-Version 1.9.5
+Version 1.9.3
 
 A personal payroll app: clock in/out, **date-range**, **week**, **two-week** and **month** reports (the date-range report is first and opens by default, set to the current month) with itemized daily detail, sales, commission and monthly deductions. For you only, on your own phone; no account, and no data is sent to any server. The app is in **Persian, English and Turkish**; it starts in English the first time, switch language with the buttons at the top and your choice is remembered.
 
@@ -20,8 +20,8 @@ A personal payroll app: clock in/out, **date-range**, **week**, **two-week** and
 
 ## Backup — important
 
-- **Backup** card is at the very bottom of the page. **Take backup** opens a folder and file-name picker so you choose where to save (Downloads by default); browsers without a picker, such as iPhone Safari, download directly to the Downloads folder. The backup file name carries the date, time and version, for example `workhours-backup-2026-12-18-0308-v1.9.5.json`. **Restore backup** shows only backup (json) files, whatever their name, and replaces current data
-- **Also send by email**: tick it, enter your email, then tap **Send by email** only. **Take backup** always opens the folder and file-name picker (or downloads directly in a browser without a picker) and the email tick never changes it. The backup is sent as an attached file, never as text in the email: the share sheet opens directly so you pick your email app with the file already attached, nothing is downloaded, and no message is shown in the app (cancelling is silent too). If the browser refuses the .json file (Chrome's share list excludes .json), the same backup is attached with a .txt extension instead; rename it to .json to restore it. Only if sharing is not possible at all does the backup file download quietly, with no in-app message, and an email opens with a short note; attach the downloaded file from the Downloads folder yourself before sending. The backup text goes into the email body only if every attachment path fails, with a short note in the app saying so. Your email address is remembered on this phone
+- **Backup** card is at the very bottom of the page. **Take backup** opens a folder and file-name picker so you choose where to save (Downloads by default); browsers without a picker, such as iPhone Safari, download directly to the Downloads folder. The backup file name carries the date, time and version, for example `workhours-backup-2026-12-18-0308-v1.9.3.json`. **Restore backup** shows only backup (json) files, whatever their name, and replaces current data
+- **Also send by email**: tick it, enter your email, then tap **Take backup** (or **Send by email**). The backup is sent as an attached file, never as text in the email: the share sheet opens so you pick your email app with the file already attached. If the browser cannot share files (some Android browsers refuse .json files), the backup file downloads first and an email opens with a short note; attach the downloaded file from the Downloads folder yourself before sending. Your email address is remembered on this phone
 - Backup files from the previous version of the app can still be restored; an old single monthly sales amount is converted automatically into one sale record dated the 1st of that month, and legacy installment/down-payment fields are ignored
 - Data is stored only in this phone's browser storage, never on a server. If you clear Safari data or change phones, records are lost, so take a backup regularly and keep the file somewhere safe
 
