@@ -1,6 +1,7 @@
 # Çalışma Saatleri — Web sürümü (iPhone için)
 
-Sürüm 4.4
+Sürüm 4.5
+- **4.5 ile yeni:** 14 dil: İngilizce, Fransızca, Türkçe, Farsça, Azerbaycanca, İspanyolca, Rusça, Arapça, Pencapça, Hintçe, Çince, İtalyanca, Tagalogca, Ukraynaca; Ayarlar açılır listeleri de şık.
 - **4.4 ile yeni:** tam Fransızca, İspanyolca, Rusça, Azerbaycanca ve Arapça; dil seçimi başlığın yanında şık bir açılır listedir.
 - **4.3 ile yeni:** tarih alanına tıklayınca veya odaklanınca takvim otomatik açılır; takvim düğmesi kalır ve elle yazmak da mümkündür.
 - **4.2 ile yeni:** üst düğmelerde ve rapor/fotoğraf dili seçiminde üç dilin adı da seçili dilde yazılır.

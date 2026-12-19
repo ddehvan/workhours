@@ -1,6 +1,7 @@
 # Work Hours — Web version (for iPhone)
 
-Version 4.4
+Version 4.5
+- **New in 4.5:** 14 languages: English, French, Turkish, Persian, Azerbaijani, Spanish, Russian, Arabic, Punjabi, Hindi, Chinese, Italian, Tagalog, Ukrainian; Settings dropdowns are stylish too.
 - **New in 4.4:** full French, Spanish, Russian, Azerbaijani and Arabic; language choice is a stylish combo beside the title.
 - **New in 4.3:** clicking or focusing a date field opens the calendar automatically; the calendar button stays and manual typing still works.
 - **New in 4.2:** all three language names, in the top buttons and the report/photo language combo, are written in the selected language.
