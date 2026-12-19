@@ -1,6 +1,7 @@
 # Çalışma Saatleri — Web sürümü (iPhone için)
 
-Sürüm 4.2
+Sürüm 4.3
+- **4.3 ile yeni:** tarih alanına tıklayınca veya odaklanınca takvim otomatik açılır; takvim düğmesi kalır ve elle yazmak da mümkündür.
 - **4.2 ile yeni:** üst düğmelerde ve rapor/fotoğraf dili seçiminde üç dilin adı da seçili dilde yazılır.
 - **4.1 ile yeni:** beş tarih alanının hepsinde otomatik tireyle elle yazma ve takvimden seçme vardır; kesinti/ek ayı açıkça seçilir; yedek ve Excel/CSV mesajları geçicidir ve seçtiğiniz konuma göre yazılır, son yedek dosya adını da gösterir; kaydedilmemiş Ayar değişiklikleri uyarı verir.
 - **E-posta eki düzeltildi, Excel/CSV de e-postayla gönderilebilir** (4.0 ile yeni): yedek e-postası Android'de dosyayı .txt uzantısıyla ekler (Chrome paylaşımda .json kabul etmez; geri yüklemek için uzantıyı .json yapın), iPhone'da ise gerçek .json eklenir; yedek metni artık e-postanın içine konulmaz, iptal ile ekleyemeyen tarayıcı sayfa içi mesajlarla ayırt edilir. Rapor menüsünde Excel ve CSV dosyaları için de aynı e-postayla gönderme işareti vardır; Excel Android'de .xlsx.txt olarak eklenir (sondaki .txt kısmını silin), iPhone'da gerçek .xlsx olarak. E-posta dosyası geçicidir ve iptal etmek dosya oluşturmaz.

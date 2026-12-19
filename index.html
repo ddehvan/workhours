@@ -210,7 +210,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.2</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.3</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -467,7 +467,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 4.2", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 4.3", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -560,7 +560,7 @@ fa: {
   langNameFa:"فارسی (FA)", langNameEn:"انگلیسی (EN)", langNameTr:"ترکی (TR)"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 4.2", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 4.3", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -653,7 +653,7 @@ en: {
   langNameFa:"Persian (FA)", langNameEn:"English (EN)", langNameTr:"Turkish (TR)"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.2", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.3", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -1358,7 +1358,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "4.2";
+var APP_VERSION = "4.3";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1636,20 +1636,31 @@ if (typeof document !== "undefined") (function () {
         markDateValidity(input);
       });
       input.addEventListener("blur", function () { markDateValidity(input); });
-      picker.addEventListener("change", function () {
-        if (!picker.value) return;
-        input.value = picker.value; markDateValidity(input);
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-      });
-      btn.onclick = function () {
+      /* v4.3: focusing/clicking the field opens the picker too; the
+         calendar button stays. Guard: after choosing, focus returns to
+         the field and must not reopen the picker (no trap), and tapping
+         the already-focused field again leaves manual typing usable. */
+      var suppressOpenUntil = 0;
+      function openPicker() {
         picker.value = isValidDateStr(input.value)
           ? input.value : dateStr(new Date());
         try {
           if (picker.showPicker) picker.showPicker();
           else { picker.focus(); picker.click(); }
-        } catch (e) { picker.focus(); picker.click(); }
-      };
+        } catch (e) { try { picker.focus(); picker.click(); } catch (e2) {} }
+      }
+      picker.addEventListener("change", function () {
+        suppressOpenUntil = Date.now() + 1000;
+        if (!picker.value) return;
+        input.value = picker.value; markDateValidity(input);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      input.addEventListener("focus", function () {
+        if (Date.now() < suppressOpenUntil) return;
+        openPicker();
+      });
+      btn.onclick = function () { openPicker(); };
     });
   }
   function refreshDateFieldLabels() {
