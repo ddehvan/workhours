@@ -1,6 +1,7 @@
 # Work Hours — Web version (for iPhone)
 
-Version 4.0
+Version 4.1
+- **New in 4.1:** all five date fields support manual typing with automatic dashes and calendar selection; deduction/addition month is chosen explicitly; backup and Excel/CSV messages are temporary and refer to your chosen location, and last backup also shows the filename; unsaved Settings changes warn you.
 - **Email attachment fixed, Excel/CSV can be emailed too** (new in 4.0): backup by email attaches the file as .txt on Android (Chrome refuses .json in sharing; rename to .json to restore) and as the real .json on iPhone; the backup text is no longer put in the email body, and cancelling vs a browser that cannot attach are told apart with inline messages. The Report menu has the same send-by-email tick for the Excel and CSV files; Excel attaches as .xlsx.txt on Android (remove the trailing .txt) and as the real .xlsx on iPhone. The email file is temporary and cancelling creates no file.
 
 A personal payroll app: clock in/out, **date-range**, **week**, **two-week** and **month** reports (the date-range report is first and opens by default, set to the current month) with itemized daily detail, sales, commission and monthly deductions. For you only, on your own phone; no account, and no data is sent to any server. The app is in **Persian, English and Turkish**; it starts in English the first time, switch language with the buttons at the top and your choice is remembered.

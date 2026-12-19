@@ -1,6 +1,7 @@
 # Çalışma Saatleri — Web sürümü (iPhone için)
 
-Sürüm 4.0
+Sürüm 4.1
+- **4.1 ile yeni:** beş tarih alanının hepsinde otomatik tireyle elle yazma ve takvimden seçme vardır; kesinti/ek ayı açıkça seçilir; yedek ve Excel/CSV mesajları geçicidir ve seçtiğiniz konuma göre yazılır, son yedek dosya adını da gösterir; kaydedilmemiş Ayar değişiklikleri uyarı verir.
 - **E-posta eki düzeltildi, Excel/CSV de e-postayla gönderilebilir** (4.0 ile yeni): yedek e-postası Android'de dosyayı .txt uzantısıyla ekler (Chrome paylaşımda .json kabul etmez; geri yüklemek için uzantıyı .json yapın), iPhone'da ise gerçek .json eklenir; yedek metni artık e-postanın içine konulmaz, iptal ile ekleyemeyen tarayıcı sayfa içi mesajlarla ayırt edilir. Rapor menüsünde Excel ve CSV dosyaları için de aynı e-postayla gönderme işareti vardır; Excel Android'de .xlsx.txt olarak eklenir (sondaki .txt kısmını silin), iPhone'da gerçek .xlsx olarak. E-posta dosyası geçicidir ve iptal etmek dosya oluşturmaz.
 
 Kişisel bir maaş uygulaması: giriş/çıkış, günlük ayrıntı, satışlar, komisyon ve aylık kesintilerle **tarih aralığı**, **hafta**, **iki hafta** ve **ay** raporları (tarih aralığı raporu birincidir ve uygulama açıldığında varsayılan olarak, içinde bulunulan aya ayarlı gösterilir). Yalnızca sizin için, kendi telefonunuzda; hesap yoktur ve hiçbir veri sunucuya gönderilmez. Uygulama **Farsça, İngilizce ve Türkçe**dir; ilk açılışta İngilizce başlar, üstteki düğmelerle dili değiştirin, seçiminiz hatırlanır.

@@ -93,6 +93,20 @@
   input[type="time"]::-webkit-date-and-time-value { text-align: center; margin: 0; }
   input[type="date"]::-webkit-calendar-picker-indicator { margin: 0; padding: 0; }
   input:disabled { background: #eef3f4; color: #7a97a0; }
+  .dateField { display: flex; gap: 6px; align-items: stretch; width: 100%; min-width: 0; position: relative; }
+  .dateField > input { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 6px; font-size: 15.5px; }
+  .calendarBtn { flex: 0 0 46px; min-height: 52px; cursor: pointer;
+    border: 2px solid #0e7c86; border-radius: 12px; background: #e2f2f4;
+    color: #0b5560; display: flex; align-items: center; justify-content: center; }
+  .calendarBtn svg { width: 27px; height: 27px; fill: none; stroke: currentColor;
+    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nativeDatePicker { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0;
+    pointer-events: none; }
+  input.invalidDate { border-color: #c62828; background: #fff7f7; }
+  .unsavedWarning { display: none; margin-top: 10px; border-radius: 12px;
+    padding: 10px 12px; background: #fff3cd; color: #6b4e00; font-size: 15px;
+    font-weight: bold; }
+  .unsavedWarning.on { display: block; }
   .btn {
     display: block; width: 100%; font-family: inherit; font-size: 18px; font-weight: bold;
     cursor: pointer; border: 0; border-radius: 14px; padding: 15px 10px; margin-top: 12px;
@@ -193,7 +207,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.0</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.1</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -250,6 +264,8 @@
 <div class="card" id="dedAddCard">
     <h2 id="dedAddTitle">افزودن کسر</h2>
     <div class="hint" id="dedAddHint"></div>
+    <label for="dedMonth" id="lblDedMonth">ماه کسر</label>
+    <input type="text" id="dedMonth" inputmode="numeric" placeholder="YYYY-MM-DD" dir="ltr" autocomplete="off">
     <div class="two">
       <div><label for="dedTitle" id="lblDedTitle">عنوان کسر</label><input type="text" id="dedTitle"></div>
       <div><label for="dedAmount" id="lblDedAmount">مبلغ (دلار)</label><input type="number" id="dedAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
@@ -264,6 +280,8 @@
 <div class="card" id="addAddCard">
     <h2 id="addAddTitle">افزودن اضافات</h2>
     <div class="hint" id="addAddHint"></div>
+    <label for="addMonth" id="lblAddMonth">اضافات برای ماه</label>
+    <input type="text" id="addMonth" inputmode="numeric" placeholder="YYYY-MM-DD" dir="ltr" autocomplete="off">
     <div class="two">
       <div><label for="addTitle" id="lblAddTitle">عنوان اضافات</label><input type="text" id="addTitle"></div>
       <div><label for="addAmount" id="lblAddAmount">مبلغ (دلار)</label><input type="number" id="addAmount" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
@@ -395,6 +413,7 @@
       <option value="tr">Türkçe</option>
     </select>
     <div class="hint" id="punchCaptureHint"></div>
+    <div class="unsavedWarning" id="settingsUnsaved" role="alert"></div>
     <button type="button" class="btn" id="saveSettingsBtn">ذخیره تنظیمات</button>
     <div class="hint" id="photoStorageLabel" style="margin-top:14px"></div>
     <button type="button" class="btn danger" id="deleteAllPhotosBtn">Delete all photos</button>
@@ -445,12 +464,12 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 4.0", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 4.1", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
   backupTitle:"پشتیبان‌گیری",
-  backupHint:"همه‌ی اطلاعات (ساعت‌ها، فروش، کسورات، اضافات و تنظیمات) در یک فایل ذخیره می‌شود و نام فایل تاریخ، ساعت و نسخه را دارد. «گرفتن پشتیبان» پنجره‌ی انتخاب پوشه و نام فایل را باز می‌کند؛ اگر مرورگر این پنجره را نداشته باشد، فایل در پوشه‌ی Downloads دانلود می‌شود. «گرفتن پشتیبان» همیشه همین ذخیره‌ی معمولی است و تیک ایمیل آن را تغییر نمی‌دهد. ارسال ایمیلی فقط با دکمه‌ی «ارسال با ایمیل» انجام می‌شود: مستقیم پنجره‌ی اشتراک باز می‌شود تا برنامه‌ی ایمیل را انتخاب کنید و فایل پشتیبان پیوست شود و هیچ پیغامی در برنامه نشان داده نمی‌شود؛ در اندروید فایل با پسوند txt پیوست می‌شود چون کروم فایل json را در اشتراک قبول نمی‌کند (برای برگرداندن پسوندش را json کنید) و در آیفون همان json پیوست می‌شود. فایل ایمیلی موقت و فقط در حافظه است؛ اگر لغو کنید یا نفرستید هیچ فایلی ساخته یا دانلود نمی‌شود و با هزار بار لغو هم فایل جمع نمی‌شود. اگر مرورگر پیوست را قبول نکند، متن داخل ایمیل گذاشته نمی‌شود و برنامه می‌گوید برنامه را در کروم یا سافاری باز کنید. فایل‌های اکسل و CSV گزارش هم در منوی گزارش همین امکان ارسال با ایمیل را دارند. موقعیت‌ها همیشه در پشتیبان می‌آیند و عکس‌ها هم با حجم کم‌شده داخل فایل پشتیبان ذخیره می‌شوند؛ اگر حجم کل پشتیبان از حدود ۸ مگابایت بیشتر شود، عکس‌ها در آن فایل نمی‌آیند تا فایل خیلی بزرگ نشود و بقیه اطلاعات و موقعیت‌ها ذخیره می‌شوند.",
+  backupHint:"همه‌ی ساعت‌ها، فروش‌ها، کسورات، اضافات، عکس‌ها، موقعیت‌ها و تنظیمات در یک فایل ذخیره می‌شود و محل ذخیره را خودتان انتخاب می‌کنید. برگرداندن پشتیبان اطلاعات فعلی را جایگزین می‌کند. ارسال ایمیلی فایل موقت پیوست می‌کند؛ در اندروید پسوند txt است و برای برگرداندن باید json شود، در آیفون همان json است. اگر حجم عکس‌ها فایل را از حدود ۸ مگابایت بزرگ‌تر کند، عکس‌ها در آن پشتیبان نمی‌آیند ولی بقیه‌ی اطلاعات ذخیره می‌شود.",
   backupBtn:"گرفتن پشتیبان", emailBackupTick:"ارسال با ایمیل هم انجام شود", backupEmail:"ایمیل", emailBackupBtn:"ارسال با ایمیل", enterEmail:"ایمیل را درست وارد کنید", emailBackupSubject:"پشتیبان ساعت کاری",
   emailBackupShareText:"فایل پشتیبان ساعت کاری پیوست است:",
   emailBackupTxtNote:"فایل پشتیبان ساعت کاری پیوست است؛ برای برگرداندن، پسوند فایل را از txt به json تغییر دهید:",
@@ -461,7 +480,7 @@ fa: {
   backupSaved:"پشتیبان ذخیره شد:", backupDownloadStarted:"دانلود پشتیبان شروع شد؛ در پوشه‌ی Downloads نگاه کنید تا مطمئن شوید فایل آمده است:",
   backupFailed:"ذخیره‌ی پشتیبان انجام نشد و فایلی ذخیره نشد. خطای مرورگر این است:",
   backupTryDownload:"دوباره دکمه‌ی «گرفتن پشتیبان» را بزنید.", backupCancelled:"ذخیره‌ی پشتیبان لغو شد و فایلی ذخیره نشد.",
-  lastBackup:"آخرین پشتیبان:", neverBackup:"هنوز پشتیبانی گرفته نشده است",
+  lastBackup:"آخرین پشتیبان:", neverBackup:"هنوز پشتیبانی گرفته نشده است", savedSelectedAndroid:"در محل انتخابی شما در اندروید ذخیره شد:", savedSelectedApple:"در محل انتخابی شما در آیفون ذخیره شد:", savedSelected:"در محل انتخابی شما ذخیره شد:", invalidDate:"تاریخ درست نیست؛ تاریخ واقعی را به شکل سال-ماه-روز وارد کنید یا از تقویم انتخاب کنید.", calendar:"انتخاب از تقویم", unsavedSettings:"تغییرات تنظیمات هنوز ذخیره نشده است.", unsavedSettingsLeave:"تغییرات تنظیمات ذخیره نشده است. بدون ذخیره از تنظیمات بیرون می‌روید؟",
   reportTitle:"گزارش", tabWeek:"هفته", tabBiweek:"دو هفته", tabMonth:"ماه",
   tabRange:"از تاریخ تا تاریخ", fromDate:"از تاریخ", toDate:"تا تاریخ",
   prevPeriod:"دوره قبل", nextPeriod:"دوره بعد", toWord:"تا", totalWord:"مجموع",
@@ -533,17 +552,17 @@ fa: {
   clearAllDataDone:"کل دیتا پاک شد؛ تنظیمات و زبان برنامه سر جایش ماند.",
   resetSettings:"برگشت به تنظیمات اولیه",
   confirmResetSettings:"تنظیمات به حالت اولیه برگردد؟ زبان برنامه و زبان گزارش اکسل و عکس انگلیسی می‌شود، نرخ ساعتی و درصد پورسانت صفر، نرخ تکس ۱۳٪، شروع هفته دوشنبه و شروع دوره دو هفته‌ای امروز می‌شود؛ عکس، موقعیت و ذخیره در گالری روشن و ذخیره عکس در خود برنامه خاموش می‌شود. رکوردها (ساعت‌ها، فروش‌ها، کسورات، اضافات و عکس‌های داخل برنامه) حذف نمی‌شوند و سر جایشان می‌مانند.",
-  resetSettingsDone:"Settings were reset to defaults; your records were kept.",
+  resetSettingsDone:"تنظیمات به حالت اولیه برگشت؛ رکوردهای شما سر جایش ماند.",
   exportSaved:"فایل ذخیره شد:", exportCancelled:"ذخیره فایل لغو شد و فایلی ذخیره نشد.", exportFailed:"فایل ذخیره نشد. خطای مرورگر:",
   langNameFa:"فارسی", langNameEn:"انگلیسی", langNameTr:"ترکی"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 3.9", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 4.1", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
   backupTitle:"Backup",
-  backupHint:"All data (shifts, sales, deductions, additions and settings) is saved in one file, and the file name carries the date, time and version. Take backup opens a folder and file-name picker; if the browser has no picker, it downloads to the Downloads folder. Take backup always does this normal save and the email tick never changes it. Email sending happens only with the Send by email button: it opens the share sheet directly so you can pick your email app with the backup file attached, and no message is shown in the app; on Android the file is attached with a .txt extension because Chrome refuses .json files in sharing (rename it to .json to restore), and on iPhone the .json file itself is attached. The email file is temporary and in memory only; cancelling or not sending creates and downloads no file, so cancelling a thousand times leaves no files behind. If the browser cannot attach the file, the backup text is NOT put in the email body; the app tells you to open it in Chrome or Safari. The Excel and CSV report files have the same send-by-email option in the Report menu. Locations are always included in the backup and photos are included too, compressed; if the whole backup would be larger than about 8 MB, the photos are left out of that file so it does not get too large, and everything else, including locations, is saved.",
+  backupHint:"All hours, sales, deductions, additions, photos, locations and settings are saved in one file, and you choose where to save it. Restoring replaces the current data. Email attaches a temporary file: .txt on Android (rename it to .json to restore) and the real .json on iPhone. If photos would make the file larger than about 8 MB, they are left out and everything else is still saved.",
   backupBtn:"Take backup", emailBackupTick:"Also send by email", backupEmail:"Email", emailBackupBtn:"Send by email", enterEmail:"Enter a valid email address", emailBackupSubject:"Work Hours backup",
   emailBackupShareText:"Work Hours backup file attached:",
   emailBackupTxtNote:"Work Hours backup file attached; to restore it, rename the file extension from .txt to .json:",
@@ -554,7 +573,7 @@ en: {
   backupSaved:"Backup saved:", backupDownloadStarted:"Backup download started; check the Downloads folder to make sure the file arrived:",
   backupFailed:"The backup was not saved. The browser error is:",
   backupTryDownload:"Tap Take backup again.", backupCancelled:"Backup save cancelled; no file was saved.",
-  lastBackup:"Last backup:", neverBackup:"No backup taken yet",
+  lastBackup:"Last backup:", neverBackup:"No backup taken yet", savedSelectedAndroid:"Saved in the location you chose on Android:", savedSelectedApple:"Saved in the location you chose on iPhone:", savedSelected:"Saved in the location you chose:", invalidDate:"That date is not valid. Enter a real date as year-month-day or choose it from the calendar.", calendar:"Choose from calendar", unsavedSettings:"Settings changes have not been saved yet.", unsavedSettingsLeave:"Settings changes have not been saved. Leave Settings without saving?",
   reportTitle:"Report", tabWeek:"Week", tabBiweek:"Two weeks", tabMonth:"Month",
   tabRange:"Date range", fromDate:"From date", toDate:"To date",
   prevPeriod:"Previous period", nextPeriod:"Next period", toWord:"to", totalWord:"Total",
@@ -631,12 +650,12 @@ en: {
   langNameFa:"Persian", langNameEn:"English", langNameTr:"Turkish"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.0", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.1", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
   backupTitle:"Yedekleme",
-  backupHint:"Tüm veriler (saatler, satışlar, kesintiler, ekler ve ayarlar) tek dosyada saklanır ve dosya adı tarih, saat ve sürümü içerir. Yedek al, klasör ve dosya adı seçme penceresini açar; tarayıcıda bu pencere yoksa dosya Downloads klasörüne indirilir. Yedek al her zaman bu normal kaydetmeyi yapar ve e-posta işareti bunu hiç değiştirmez. E-postayla gönderme yalnızca E-postayla gönder düğmesiyle olur: yedek dosyası ekli olarak e-posta uygulamanızı seçmeniz için paylaşım penceresini doğrudan açar ve uygulamada hiçbir mesaj gösterilmez; Android'de dosya .txt uzantısıyla eklenir çünkü Chrome paylaşımda .json dosyasını kabul etmez (geri yüklemek için uzantıyı .json yapın), iPhone'da ise .json dosyasının kendisi eklenir. E-posta dosyası geçicidir ve yalnızca bellektedir; iptal etmek veya göndermemek hiçbir dosya oluşturmaz veya indirmez, bin kez iptal etseniz bile dosya birikmez. Tarayıcı dosyayı ekleyemezse yedek metni e-postanın içine konulmaz; uygulama Chrome veya Safari içinde açmanızı söyler. Excel ve CSV rapor dosyalarının da Rapor menüsünde aynı e-postayla gönderme seçeneği vardır. Konumlar yedeğe her zaman konulur, fotoğraflar da sıkıştırılmış olarak konulur; yedeğin tamamı yaklaşık 8 MB'den büyük olacaksa dosyanın çok büyümemesi için fotoğraflar o dosyaya konulmaz, konumlar dahil diğer her şey kaydedilir.",
+  backupHint:"Tüm saatler, satışlar, kesintiler, ekler, fotoğraflar, konumlar ve ayarlar tek dosyada saklanır ve nereye kaydedeceğinizi siz seçersiniz. Geri yükleme mevcut verilerin yerine geçer. E-posta geçici bir dosya ekler: Android’de .txt (geri yüklemek için .json yapın), iPhone’da gerçek .json. Fotoğraflar dosyayı yaklaşık 8 MB’den büyük yapacaksa fotoğraflar eklenmez, diğer her şey yine kaydedilir.",
   backupBtn:"Yedek al", emailBackupTick:"E-postayla da gönder", backupEmail:"E-posta", emailBackupBtn:"E-postayla gönder", enterEmail:"Geçerli bir e-posta adresi girin", emailBackupSubject:"Çalışma Saatleri yedeği",
   emailBackupShareText:"Çalışma Saatleri yedek dosyası ektedir:",
   emailBackupTxtNote:"Çalışma Saatleri yedek dosyası ektedir; geri yüklemek için dosya uzantısını .txt yerine .json yapın:",
@@ -647,7 +666,7 @@ tr: {
   backupSaved:"Yedek kaydedildi:", backupDownloadStarted:"Yedek indirme başladı; dosyanın geldiğinden emin olmak için Downloads klasörüne bakın:",
   backupFailed:"Yedek kaydedilmedi. Tarayıcı hatası:",
   backupTryDownload:"Yedek al düğmesine tekrar basın.", backupCancelled:"Yedek kaydetme iptal edildi; dosya kaydedilmedi.",
-  lastBackup:"Son yedek:", neverBackup:"Henüz yedek alınmadı",
+  lastBackup:"Son yedek:", neverBackup:"Henüz yedek alınmadı", savedSelectedAndroid:"Android’de seçtiğiniz konuma kaydedildi:", savedSelectedApple:"iPhone’da seçtiğiniz konuma kaydedildi:", savedSelected:"Seçtiğiniz konuma kaydedildi:", invalidDate:"Bu tarih geçerli değil. Gerçek bir tarihi yıl-ay-gün biçiminde girin veya takvimden seçin.", calendar:"Takvimden seç", unsavedSettings:"Ayar değişiklikleri henüz kaydedilmedi.", unsavedSettingsLeave:"Ayar değişiklikleri kaydedilmedi. Kaydetmeden Ayarlar’dan çıkılsın mı?",
   reportTitle:"Rapor", tabWeek:"Hafta", tabBiweek:"İki hafta", tabMonth:"Ay",
   tabRange:"Tarih aralığı", fromDate:"Başlangıç tarihi", toDate:"Bitiş tarihi",
   prevPeriod:"Önceki dönem", nextPeriod:"Sonraki dönem", toWord:"–", totalWord:"Toplam",
@@ -719,7 +738,7 @@ tr: {
   clearAllDataDone:"Tüm veriler temizlendi; ayarlarınız ve uygulama dili korundu.",
   resetSettings:"Varsayılan ayarlara dön",
   confirmResetSettings:"Ayarlar varsayılanlara dönsün mü? Uygulama dili ile Excel raporu ve fotoğraf dili İngilizce olur, saat ücreti ve komisyon yüzdesi 0, vergi oranı %13 olur, hafta Pazartesi başlar ve iki haftalık dönem bugün başlar; fotoğraf, konum ve galeriye kaydetme açılır, fotoğrafı uygulama içinde kaydetme kapanır. Kayıtlarınız (saatler, satışlar, kesintiler, ekler ve uygulama içi fotoğraflar) silinmez ve aynen kalır.",
-  resetSettingsDone:"Settings were reset to defaults; your records were kept.",
+  resetSettingsDone:"Ayarlar varsayılanlara döndü; kayıtlarınız aynen kaldı.",
   exportSaved:"Dosya kaydedildi:", exportCancelled:"Dosya kaydetme iptal edildi; dosya kaydedilmedi.", exportFailed:"Dosya kaydedilemedi. Tarayıcı hatası:",
   langNameFa:"Farsça", langNameEn:"İngilizce", langNameTr:"Türkçe"
 }};
@@ -824,6 +843,12 @@ function deductionsTotalInRange(list, range) {
   return deductionsInRange(list, range).reduce(function (sum, r) {
     return sum + num(r.deduction.amount) * r.times;
   }, 0);
+}
+function formatDateInput(v) {
+  var d = String(v || "").replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 4) return d;
+  if (d.length <= 6) return d.slice(0, 4) + "-" + d.slice(4);
+  return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
 }
 function isValidDateStr(s) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ""))) return false;
@@ -1330,7 +1355,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "4.0";
+var APP_VERSION = "4.1";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1361,7 +1386,7 @@ if (typeof module !== "undefined" && module.exports) {
     saleType:saleType, monthKeysInRange:monthKeysInRange,
     deductionsInRange:deductionsInRange,
     deductionsTotalInRange:deductionsTotalInRange, customRange:customRange,
-    isValidDateStr:isValidDateStr, additionsInRange:additionsInRange,
+    isValidDateStr:isValidDateStr, formatDateInput:formatDateInput, additionsInRange:additionsInRange,
     additionsTotalInRange:additionsTotalInRange,
     salesInRange:salesInRange, salesTotals:salesTotals,
     crc32:crc32, utf8Bytes:utf8Bytes, zipStore:zipStore, buildXlsx:buildXlsx,
@@ -1547,6 +1572,88 @@ if (typeof document !== "undefined") (function () {
     return lang() === "fa" ? WEEKDAYS_FA
          : lang() === "tr" ? WEEKDAYS_TR : WEEKDAYS_EN;
   }
+  function isAppleDevice() {
+    var ua = navigator.userAgent || "";
+    return /iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && /Safari/.test(ua) &&
+       !/Chrome|Chromium|Edg\//.test(ua));
+  }
+  function isAndroidDevice() { return /Android/i.test(navigator.userAgent || ""); }
+  function savedSelectedMessage(name) {
+    var key = isAppleDevice() ? "savedSelectedApple"
+      : isAndroidDevice() ? "savedSelectedAndroid" : "savedSelected";
+    return t(key) + " " + name;
+  }
+  var statusTimers = {};
+  function showTemporaryStatus(id, msg, isErr, serious) {
+    var el = $(id); if (!el) return;
+    if (statusTimers[id]) clearTimeout(statusTimers[id]);
+    el.textContent = msg;
+    el.className = "backupStatus " + (isErr ? "err" : "ok");
+    statusTimers[id] = setTimeout(function () { clearStatus(id); }, 6000);
+    if (serious) alert(msg);
+  }
+  function clearStatus(id) {
+    var el = $(id);
+    if (statusTimers[id]) { clearTimeout(statusTimers[id]); delete statusTimers[id]; }
+    if (el) { el.textContent = ""; el.className = "backupStatus"; }
+  }
+  function clearTransientStatuses() {
+    clearStatus("backupStatus"); clearStatus("exportStatus");
+  }
+  var DATE_FIELD_IDS = ["saleDate","fDate","dedMonth","addMonth",
+                        "rangeFrom","rangeTo","anchorInput"];
+  function markDateValidity(input) {
+    var bad = !!input.value && !isValidDateStr(input.value);
+    input.classList.toggle("invalidDate", bad);
+    input.setAttribute("aria-invalid", bad ? "true" : "false");
+    input.title = bad ? t("invalidDate") : "";
+    return !bad;
+  }
+  function initDateFields() {
+    DATE_FIELD_IDS.forEach(function (id) {
+      var input = $(id); if (!input || input.dataset.dateReady) return;
+      input.dataset.dateReady = "1";
+      var wrap = document.createElement("div"); wrap.className = "dateField";
+      input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+      var picker = document.createElement("input");
+      picker.type = "date"; picker.className = "nativeDatePicker";
+      picker.tabIndex = -1; picker.setAttribute("aria-hidden", "true");
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "calendarBtn";
+      btn.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'>" +
+        "<rect x='3.5' y='5' width='17' height='16' rx='2'/>" +
+        "<path d='M3.5 10h17M8 3v4M16 3v4'/></svg>";
+      btn.setAttribute("aria-label", t("calendar"));
+      btn.title = t("calendar");
+      wrap.appendChild(btn); wrap.appendChild(picker);
+      input.addEventListener("input", function () {
+        var formatted = formatDateInput(input.value);
+        if (input.value !== formatted) input.value = formatted;
+        markDateValidity(input);
+      });
+      input.addEventListener("blur", function () { markDateValidity(input); });
+      picker.addEventListener("change", function () {
+        if (!picker.value) return;
+        input.value = picker.value; markDateValidity(input);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      btn.onclick = function () {
+        picker.value = isValidDateStr(input.value)
+          ? input.value : dateStr(new Date());
+        try {
+          if (picker.showPicker) picker.showPicker();
+          else { picker.focus(); picker.click(); }
+        } catch (e) { picker.focus(); picker.click(); }
+      };
+    });
+  }
+  function refreshDateFieldLabels() {
+    Array.prototype.forEach.call(document.querySelectorAll(".calendarBtn"),
+      function (b) { b.setAttribute("aria-label", t("calendar")); b.title = t("calendar"); });
+    DATE_FIELD_IDS.forEach(function (id) { if ($(id)) markDateValidity($(id)); });
+  }
   function rate() { return num(state.settings.hourlyRate); }
   function pct() { return num(state.settings.commissionPercent); }
   function taxRate() {
@@ -1575,8 +1682,8 @@ if (typeof document !== "undefined") (function () {
     salesHint:"salesHint", saleFormHint:"salesHint", lblInvoice:"invoice",
     lblSaleDate:"saleDate", lblCash:"cashSale",
     dedTitleH:"deductionsTitle", addTitleH:"additionsTitle", addAddTitle:"addAddition",
-    lblAddTitle:"addTitle", lblAddAmount:"addAmount", lblAddRecurring:"addRecurring", addAddBtn:"addAddition",
-    lblDedTitle:"dedTitle", lblDedAmount:"dedAmount", lblRecurring:"recurring",
+    lblAddMonth:"addForMonth", lblAddTitle:"addTitle", lblAddAmount:"addAmount", lblAddRecurring:"addRecurring", addAddBtn:"addAddition",
+    lblDedMonth:"dedForMonth", lblDedTitle:"dedTitle", lblDedAmount:"dedAmount", lblRecurring:"recurring",
     addDedBtn:"addDeduction", csvBtn:"csvBtn", xlsxBtn:"xlsxBtn", lblEmailExport:"emailExportTick", lblExportEmail:"exportEmail", emailXlsxBtn:"emailXlsxBtn", emailCsvBtn:"emailCsvBtn", manualHint:"manualHint",
     lblDate:"dateWord", lblIn:"inTime", lblOut:"outTime", settingsTitle:"settingsTitle",
     lblRate:"hourlyRate", lblPercent:"commissionPercent",
@@ -1617,7 +1724,10 @@ if (typeof document !== "undefined") (function () {
     $("saveBtn").textContent = editingId ? t("saveEdit") : t("saveWord");
     $("cancelEditBtn").textContent = t("cancelEdit");
     $("lastBackupLabel").textContent = state.meta.lastBackupAt
-      ? t("lastBackup") + " " + state.meta.lastBackupAt : t("neverBackup");
+      ? t("lastBackup") + " " + state.meta.lastBackupAt +
+        (state.meta.lastBackupName ? " — " + state.meta.lastBackupName : "")
+      : t("neverBackup");
+    refreshDateFieldLabels(); updateSettingsUnsaved();
     renderPunchNotes();
     renderPhotoStorage();
   }
@@ -1640,9 +1750,31 @@ if (typeof document !== "undefined") (function () {
      deduction forms, Report = breakdown, lists and exports,
      Backup and Settings on their own. Switching only shows/hides
      sections; all state and rendering stay as before. */
+  var settingsSnapshot = null;
+  function settingsFormValues() {
+    return [$("rateInput").value, $("percentInput").value,
+      $("taxRateInput").value, $("anchorInput").value,
+      $("weekStartSelect").value].join("|");
+  }
+  function settingsDirty() {
+    return settingsSnapshot !== null &&
+      settingsFormValues() !== settingsSnapshot;
+  }
+  function updateSettingsUnsaved() {
+    var el = $("settingsUnsaved"); if (!el) return;
+    var dirty = settingsDirty();
+    el.textContent = dirty ? t("unsavedSettings") : "";
+    el.className = "unsavedWarning" + (dirty ? " on" : "");
+  }
+  function resetSettingsSnapshot() {
+    settingsSnapshot = settingsFormValues(); updateSettingsUnsaved();
+  }
   var VIEWS = ["home", "add", "report", "backup", "settings"];
   function showView(name, targetId) {
     if (VIEWS.indexOf(name) < 0) name = "home";
+    if (currentView === "settings" && name !== "settings" && settingsDirty() &&
+        !confirm(t("unsavedSettingsLeave"))) return;
+    clearTransientStatuses();
     currentView = name;
     VIEWS.forEach(function (v) {
       $("view-" + v).className = "view" + (v === name ? " on" : "");
@@ -1699,6 +1831,12 @@ if (typeof document !== "undefined") (function () {
          : periodType === "biweek" ? t("tabBiweek")
          : periodType === "range" ? t("tabRange") : t("tabMonth");
   }
+  var lastValidRange = null;
+  function reportRangeValid() {
+    return periodType !== "range" ||
+      (isValidDateStr($("rangeFrom").value) &&
+       isValidDateStr($("rangeTo").value));
+  }
   function currentReportRange() {
     if (periodType === "range") {
       if (!$("rangeFrom").value || !$("rangeTo").value) {
@@ -1706,12 +1844,14 @@ if (typeof document !== "undefined") (function () {
         $("rangeFrom").value = dateStr(new Date(nowD.getFullYear(), nowD.getMonth(), 1));
         $("rangeTo").value = dateStr(new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0));
       }
-      if (!isValidDateStr($("rangeFrom").value) || !isValidDateStr($("rangeTo").value)) {
+      if (!reportRangeValid()) {
+        if (lastValidRange) return lastValidRange;
         var nowD2 = new Date();
         return customRange(dateStr(new Date(nowD2.getFullYear(), nowD2.getMonth(), 1)),
                            dateStr(new Date(nowD2.getFullYear(), nowD2.getMonth() + 1, 0)));
       }
-      return customRange($("rangeFrom").value, $("rangeTo").value);
+      lastValidRange = customRange($("rangeFrom").value, $("rangeTo").value);
+      return lastValidRange;
     }
     return periodRange(periodType, periodOffset, state.settings, new Date());
   }
@@ -1764,9 +1904,11 @@ if (typeof document !== "undefined") (function () {
     $("rangeRow").style.display = periodType === "range" ? "flex" : "none";
     $("prevPeriod").style.display = periodType === "range" ? "none" : "";
     $("nextPeriod").style.display = periodType === "range" ? "none" : "";
-    $("periodLabel").innerHTML = esc(periodName()) + ": <span class='ltr'>" +
-      dateStr(range.start) + "</span> " + esc(t("toWord")) +
-      " <span class='ltr'>" + dateStr(addDays(range.end, -1)) + "</span>";
+    $("periodLabel").innerHTML = reportRangeValid()
+      ? esc(periodName()) + ": <span class='ltr'>" + dateStr(range.start) +
+        "</span> " + esc(t("toWord")) + " <span class='ltr'>" +
+        dateStr(addDays(range.end, -1)) + "</span>"
+      : esc(t("invalidDate"));
     var list = shiftsInRange(state.shifts, range);
     var mins = totalMinutes(list, now);
     var gross = amountForMinutes(mins, rate());
@@ -1995,7 +2137,7 @@ if (typeof document !== "undefined") (function () {
     currentMonthKey = monthKey(range.start);
     $("dedTitleH").textContent = periodType === "range"
       ? t("deductionsTitleRange") : t("deductionsTitle");
-    $("dedAddHint").textContent = t("dedForMonth") + ": " + currentMonthKey;
+    $("dedAddHint").textContent = "";
     var dedRows = deductionsInRange(state.deductions, range);
     if (!dedRows.length) {
       $("dedList").innerHTML = "<div class='empty'>" + esc(t("noDeductions")) + "</div>";
@@ -2016,6 +2158,7 @@ if (typeof document !== "undefined") (function () {
           state.deductions.forEach(function (x) { if (x.id === id) row = x; });
           if (!row) return;
           editingDedId = id;
+          $("dedMonth").value = row.month + "-01";
           $("dedTitle").value = row.title; $("dedAmount").value = row.amount;
           $("dedRecurring").checked = !!row.recurring;
           showView("add", "dedAddCard");
@@ -2039,7 +2182,7 @@ if (typeof document !== "undefined") (function () {
     currentMonthKey = monthKey(range.start);
     $("addTitleH").textContent = periodType === "range"
       ? t("additionsTitleRange") : t("additionsTitle");
-    $("addAddHint").textContent = t("addForMonth") + ": " + currentMonthKey;
+    $("addAddHint").textContent = "";
     var rows = additionsInRange(state.additions, range);
     if (!rows.length) {
       $("addList").innerHTML = "<div class='empty'>" + esc(t("noAdditions")) + "</div>";
@@ -2061,6 +2204,7 @@ if (typeof document !== "undefined") (function () {
         state.additions.forEach(function (x) { if (x.id === id) row = x; });
         if (!row) return;
         editingAddId = id;
+        $("addMonth").value = row.month + "-01";
         $("addTitle").value = row.title; $("addAmount").value = row.amount;
         $("addRecurring").checked = !!row.recurring;
         showView("add", "addAddCard");
@@ -2123,7 +2267,7 @@ if (typeof document !== "undefined") (function () {
   $("cancelSaleBtn").onclick = resetSaleForm;
   $("saveSaleBtn").onclick = function () {
     var s = readSaleForm();
-    if (!isValidDateStr(s.date)) { alert(t("enterSaleDate")); return; }
+    if (!isValidDateStr(s.date)) { markDateValidity($("saleDate")); alert(t("invalidDate")); return; }
     if (!isFinite(s.amountTaxIncl) || s.amountTaxIncl <= 0) {
       alert(t("enterSaleAmount")); return; }
     s.amountTaxIncl = Math.round(s.amountTaxIncl * 100) / 100;
@@ -2140,7 +2284,9 @@ if (typeof document !== "undefined") (function () {
     save(); resetSaleForm(); render();
   };
   $("addDedBtn").onclick = function () {
-    if (!currentMonthKey) return;
+    if (!isValidDateStr($("dedMonth").value)) {
+      markDateValidity($("dedMonth")); alert(t("invalidDate")); return; }
+    var dedMonth = $("dedMonth").value.slice(0, 7);
     var title = $("dedTitle").value.trim();
     var amount = parseFloat($("dedAmount").value);
     if (!title) { alert(t("enterDedTitle")); return; }
@@ -2148,12 +2294,12 @@ if (typeof document !== "undefined") (function () {
     amount = Math.round(amount * 100) / 100;
     if (editingDedId) {
       state.deductions.forEach(function (x) {
-        if (x.id === editingDedId) { x.title = title; x.amount = amount;
+        if (x.id === editingDedId) { x.month = dedMonth; x.title = title; x.amount = amount;
           x.recurring = $("dedRecurring").checked; }
       });
       editingDedId = null;
     } else {
-      state.deductions.push({ id: newId("d"), month: currentMonthKey, title: title,
+      state.deductions.push({ id: newId("d"), month: dedMonth, title: title,
         amount: amount, recurring: $("dedRecurring").checked });
     }
     $("dedTitle").value = ""; $("dedAmount").value = ""; $("dedRecurring").checked = false;
@@ -2161,7 +2307,9 @@ if (typeof document !== "undefined") (function () {
   };
 
   $("addAddBtn").onclick = function () {
-    if (!currentMonthKey) return;
+    if (!isValidDateStr($("addMonth").value)) {
+      markDateValidity($("addMonth")); alert(t("invalidDate")); return; }
+    var addMonth = $("addMonth").value.slice(0, 7);
     var title = $("addTitle").value.trim();
     var amount = parseFloat($("addAmount").value);
     if (!title) { alert(t("enterAddTitle")); return; }
@@ -2169,12 +2317,12 @@ if (typeof document !== "undefined") (function () {
     amount = Math.round(amount * 100) / 100;
     if (editingAddId) {
       state.additions.forEach(function (x) {
-        if (x.id === editingAddId) { x.title = title; x.amount = amount;
+        if (x.id === editingAddId) { x.month = addMonth; x.title = title; x.amount = amount;
           x.recurring = $("addRecurring").checked; }
       });
       editingAddId = null;
     } else {
-      state.additions.push({ id: newId("a"), month: currentMonthKey, title: title,
+      state.additions.push({ id: newId("a"), month: addMonth, title: title,
         amount: amount, recurring: $("addRecurring").checked });
     }
     $("addTitle").value = ""; $("addAmount").value = ""; $("addRecurring").checked = false;
@@ -2485,7 +2633,8 @@ if (typeof document !== "undefined") (function () {
   $("cancelEditBtn").onclick = resetForm;
   $("saveBtn").onclick = function () {
     var d = $("fDate").value, i = $("fIn").value, o = $("fOut").value;
-    if (!isValidDateStr(d) || !i) { alert(t("enterDateIn")); return; }
+    if (!isValidDateStr(d)) { markDateValidity($("fDate")); alert(t("invalidDate")); return; }
+    if (!i) { alert(t("enterDateIn")); return; }
     if (editingId) {
       state.shifts.forEach(function (s) {
         if (s.id !== editingId) return;
@@ -2515,18 +2664,15 @@ if (typeof document !== "undefined") (function () {
      v3.8 (Davoud: «پیغام ذخیره نشد رو میگم»): saved / cancelled /
      failed messages are inline under the export buttons, exactly
      like the backup message, never a browser alert needing OK. */
-  function exportStatus(msg, isErr) {
-    var el = $("exportStatus");
-    el.textContent = msg;
-    el.className = "backupStatus " + (isErr ? "err" : "ok");
+  function exportStatus(msg, isErr, serious) {
+    showTemporaryStatus("exportStatus", msg, isErr, serious);
   }
   function saveExportWithPicker(name, mime, ext, description, makeBlob) {
-    $("exportStatus").textContent = "";
-    $("exportStatus").className = "backupStatus";
+    clearStatus("exportStatus");
     function fallbackDownload() {
       var blob = makeBlob();
       downloadBlob(blob, name);
-      exportStatus(t("exportSaved") + " " + name, false);
+      exportStatus(savedSelectedMessage(name), false);
     }
     if (window.isSecureContext && window.self === window.top &&
         typeof window.showSaveFilePicker === "function") {
@@ -2539,7 +2685,7 @@ if (typeof document !== "undefined") (function () {
         });
       } catch (e) {
         try { fallbackDownload(); }
-        catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true); }
+        catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true, true); }
         return;
       }
       pickerPromise.then(async function (handle) {
@@ -2547,21 +2693,21 @@ if (typeof document !== "undefined") (function () {
           var writable = await handle.createWritable();
           await writable.write(makeBlob());
           await writable.close();
-          exportStatus(t("exportSaved") + " " + (handle.name || name), false);
+          exportStatus(savedSelectedMessage(handle.name || name), false);
         } catch (e) {
           if (e && e.name === "AbortError") { exportStatus(t("exportCancelled"), true); return; }
           try { fallbackDownload(); }
-          catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true); }
+          catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true, true); }
         }
       }, function (e) {
         if (e && e.name === "AbortError") { exportStatus(t("exportCancelled"), true); return; }
         try { fallbackDownload(); }
-        catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true); }
+        catch (e2) { exportStatus(t("exportFailed") + " " + (e2 && e2.message || e2), true, true); }
       });
       return;
     }
     try { fallbackDownload(); }
-    catch (e) { exportStatus(t("exportFailed") + " " + (e && e.message || e), true); }
+    catch (e) { exportStatus(t("exportFailed") + " " + (e && e.message || e), true, true); }
   }
   function download(name, text, type) {
     var blob = new Blob([text], { type: type });
@@ -2672,11 +2818,13 @@ if (typeof document !== "undefined") (function () {
                { type: mime }) };
   }
   $("csvBtn").onclick = function () {
+    if (!reportRangeValid()) { alert(t("invalidDate")); return; }
     var ex = buildCsvExport();
     saveExportWithPicker(ex.name, ex.mime, ex.ext, ex.description,
       function () { return ex.blob; });
   };
   $("xlsxBtn").onclick = function () {
+    if (!reportRangeValid()) { alert(t("invalidDate")); return; }
     var ex = buildXlsxExport();
     saveExportWithPicker(ex.name, ex.mime, ex.ext, ex.description,
       function () { return ex.blob; });
@@ -2710,21 +2858,21 @@ if (typeof document !== "undefined") (function () {
   /* Returns "ok" | "cancel" | "unsupported" | "fail"; onOk optional.
      Must be called synchronously from the tap handler. */
   function shareFileByEmail(file, title, text, statusFn, onOk) {
-    if (!navigator.share) { statusFn(t("emailBackupUnsupported"), true); return; }
+    if (!navigator.share) { statusFn(t("emailBackupUnsupported"), true, true); return; }
     if (navigator.canShare) {
       var can = false;
       try { can = navigator.canShare({ files: [file] }); } catch (e) { can = false; }
-      if (!can) { statusFn(t("emailBackupUnsupported"), true); return; }
+      if (!can) { statusFn(t("emailBackupUnsupported"), true, true); return; }
     }
     var promise;
     try {
       promise = navigator.share({ files: [file], title: title, text: text });
-    } catch (e) { statusFn(t("emailBackupFailed"), true); return; }
+    } catch (e) { statusFn(t("emailBackupFailed"), true, true); return; }
     promise.then(function () { if (onOk) onOk(); }, function (e) {
       if (e && e.name === "AbortError")
         statusFn(t("emailBackupCancelled"), true);
       else
-        statusFn(t("emailBackupFailed"), true);
+        statusFn(t("emailBackupFailed"), true, true);
     });
   }
   function validEmail(v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v); }
@@ -2739,10 +2887,10 @@ if (typeof document !== "undefined") (function () {
     $("backupEmail").value = this.value;
   });
   function emailExport(kind) {
+    if (!reportRangeValid()) { alert(t("invalidDate")); return; }
     var email = $("exportEmail").value.trim();
     if (!validEmail(email)) { exportStatus(t("enterEmail"), true); return; }
-    $("exportStatus").textContent = "";
-    $("exportStatus").className = "backupStatus";
+    clearStatus("exportStatus");
     var ex = kind === "xlsx" ? buildXlsxExport() : buildCsvExport();
     var name = ex.name, type = ex.mime, note = t("emailExportShareText");
     if (kind === "xlsx" && !isAppleWebKit()) {
@@ -2757,16 +2905,10 @@ if (typeof document !== "undefined") (function () {
   $("emailXlsxBtn").onclick = function () { emailExport("xlsx"); };
   $("emailCsvBtn").onclick = function () { emailExport("csv"); };
 
-  function backupStatus(msg, isErr) {
-    var el = $("backupStatus");
-    el.textContent = msg;
-    el.className = "backupStatus " + (isErr ? "err" : "ok");
+  function backupStatus(msg, isErr, serious) {
+    showTemporaryStatus("backupStatus", msg, isErr, serious);
   }
-  function clearBackupStatus() {
-    var el = $("backupStatus");
-    el.textContent = "";
-    el.className = "backupStatus";
-  }
+  function clearBackupStatus() { clearStatus("backupStatus"); }
   function backupPayload() {
     var now = new Date();
     var stamp = dateStr(now) + " " + timeStr(now.getTime());
@@ -2777,13 +2919,14 @@ if (typeof document !== "undefined") (function () {
              photosExcluded: built.photosExcluded };
   }
   function markBackupSaved(p) {
-    state.meta.lastBackupAt = p.stamp; save(); applyLang();
-    backupStatus(t("backupSaved") + " " + p.name +
+    state.meta.lastBackupAt = p.stamp; state.meta.lastBackupName = p.name;
+    save(); applyLang();
+    backupStatus(savedSelectedMessage(p.name) +
       (p.photosExcluded ? " " + t("backupPhotosExcluded") : ""), false);
   }
   function backupError(e) {
     var detail = e ? ((e.name || "Error") + ": " + (e.message || e)) : "unknown";
-    backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true);
+    backupStatus(t("backupFailed") + " " + detail + " — " + t("backupTryDownload"), true, true);
   }
   /* Take backup (v1.8, option A verified by Davoud on Android Chrome):
      system save picker first when available in a top-level secure
@@ -2795,8 +2938,9 @@ if (typeof document !== "undefined") (function () {
      write or the download dispatch. */
   function directBackupDownload(p) {
     download(p.name, p.text, "application/json");
-    state.meta.lastBackupAt = p.stamp; save(); applyLang();
-    backupStatus(t("backupDownloadStarted") + " " + p.name +
+    state.meta.lastBackupAt = p.stamp; state.meta.lastBackupName = p.name;
+    save(); applyLang();
+    backupStatus(savedSelectedMessage(p.name) +
       (p.photosExcluded ? " " + t("backupPhotosExcluded") : ""), false);
   }
   $("backupBtn").onclick = function () {
@@ -2879,7 +3023,8 @@ if (typeof document !== "undefined") (function () {
     var file = new File([p.text], name, { type: type });
     shareFileByEmail(file, t("emailBackupSubject") + " " + name,
       note + " " + name, backupStatus, function () {
-        state.meta.lastBackupAt = p.stamp; save(); applyLang();
+        state.meta.lastBackupAt = p.stamp; state.meta.lastBackupName = name;
+        save(); applyLang();
       });
   }
   $("emailBackupBtn").onclick = function () { emailBackup(); };
@@ -2900,12 +3045,12 @@ if (typeof document !== "undefined") (function () {
         photoClearAll = true; photoQueue = {}; queueAllPhotos();
         save(); syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
         backupStatus(t("importDone"), false);
-      } catch (e) { backupStatus(t("importBad"), true); }
+      } catch (e) { backupStatus(t("importBad"), true, true); }
       $("importFile").value = "";
     };
     reader.onerror = function () {
       backupStatus(t("backupFailed") + " " +
-        (reader.error ? reader.error.name + ": " + reader.error.message : "read error"), true);
+        (reader.error ? reader.error.name + ": " + reader.error.message : "read error"), true, true);
       $("importFile").value = "";
     };
     reader.readAsText(f);
@@ -2925,6 +3070,7 @@ if (typeof document !== "undefined") (function () {
     $("savePhotoInAppInput").checked =
       state.settings.savePhotoInApp === true;
     $("photoLangSelect").value = resolvePhotoLang(state.settings);
+    resetSettingsSnapshot();
   }
   function readNonNegative(id, errKey) {
     var v = $(id).value;
@@ -2937,8 +3083,9 @@ if (typeof document !== "undefined") (function () {
     var r = readNonNegative("rateInput", "enterRate"); if (r === null) return;
     var p = readNonNegative("percentInput", "enterPercent"); if (p === null) return;
     var tx = readNonNegative("taxRateInput", "enterTaxRate"); if (tx === null) return;
-    if ($("anchorInput").value && isValidDateStr($("anchorInput").value))
-      state.settings.biweeklyAnchor = $("anchorInput").value;
+    if (!isValidDateStr($("anchorInput").value)) {
+      markDateValidity($("anchorInput")); alert(t("invalidDate")); return; }
+    state.settings.biweeklyAnchor = $("anchorInput").value;
     state.settings.weekStart = parseInt($("weekStartSelect").value, 10);
     state.settings.hourlyRate = Math.round(r * 100) / 100;
     state.settings.commissionPercent = p;
@@ -2948,7 +3095,7 @@ if (typeof document !== "undefined") (function () {
     state.settings.savePhotoToGallery = $("savePhotoToGalleryInput").checked;
     state.settings.savePhotoInApp = $("savePhotoInAppInput").checked;
     state.settings.photoLang = $("photoLangSelect").value;
-    save(); periodOffset = 0; render(); updateSalePreview();
+    save(); periodOffset = 0; resetSettingsSnapshot(); render(); updateSalePreview();
     alert(t("settingsSaved"));
   };
 
@@ -3013,6 +3160,16 @@ if (typeof document !== "undefined") (function () {
     this.className = "";
     $("photoOverlayImg").removeAttribute("src");
   };
+  ["rateInput","percentInput","taxRateInput","anchorInput","weekStartSelect"]
+    .forEach(function (id) {
+      $(id).addEventListener("input", updateSettingsUnsaved);
+      $(id).addEventListener("change", updateSettingsUnsaved);
+    });
+  initDateFields();
+  var firstOfMonth = dateStr(new Date(new Date().getFullYear(),
+                                      new Date().getMonth(), 1));
+  if (!$("dedMonth").value) $("dedMonth").value = firstOfMonth;
+  if (!$("addMonth").value) $("addMonth").value = firstOfMonth;
   syncSettings(); applyLang(); resetForm(); resetSaleForm(); render();
   showView("home");
   /* Photos held inline (localStorage fallback / restored backup)
