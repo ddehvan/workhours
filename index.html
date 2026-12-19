@@ -195,7 +195,10 @@
                        border: 0; border-radius: 12px; padding: 10px 22px; background: #fff; color: #0b5560; }
   @media (max-width: 420px) {
     h1 { font-size: 23px; }
-    .langToggle button { font-size: 14px; padding: 7px 10px; }
+    /* v4.2: language names with (FA)/(EN)/(TR) need their own row. */
+    .topRow { flex-wrap: wrap; }
+    .langToggle { flex: 1 1 100%; justify-content: flex-start; margin-top: 0; }
+    .langToggle button { font-size: 13.5px; padding: 7px 9px; white-space: nowrap; }
     .tabs button { font-size: 14.5px; padding: 11px 2px; }
     .bottomNav button { font-size: 12.5px; }
   }
@@ -207,7 +210,7 @@
   <div>
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.1</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.2</div>
   </div>
   <div class="langToggle">
     <button type="button" id="langFa">فارسی</button>
@@ -408,9 +411,9 @@
     </label>
     <label for="photoLangSelect" id="lblPhotoLang">Excel report and photo language</label>
     <select id="photoLangSelect">
-      <option value="fa">فارسی</option>
-      <option value="en">English</option>
-      <option value="tr">Türkçe</option>
+      <option value="fa" id="optPhotoFa">فارسی</option>
+      <option value="en" id="optPhotoEn">English</option>
+      <option value="tr" id="optPhotoTr">Türkçe</option>
     </select>
     <div class="hint" id="punchCaptureHint"></div>
     <div class="unsavedWarning" id="settingsUnsaved" role="alert"></div>
@@ -464,7 +467,7 @@ var WEEKDAYS_EN = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","
 var WEEKDAYS_TR = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 4.1", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 4.2", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -554,10 +557,10 @@ fa: {
   confirmResetSettings:"تنظیمات به حالت اولیه برگردد؟ زبان برنامه و زبان گزارش اکسل و عکس انگلیسی می‌شود، نرخ ساعتی و درصد پورسانت صفر، نرخ تکس ۱۳٪، شروع هفته دوشنبه و شروع دوره دو هفته‌ای امروز می‌شود؛ عکس، موقعیت و ذخیره در گالری روشن و ذخیره عکس در خود برنامه خاموش می‌شود. رکوردها (ساعت‌ها، فروش‌ها، کسورات، اضافات و عکس‌های داخل برنامه) حذف نمی‌شوند و سر جایشان می‌مانند.",
   resetSettingsDone:"تنظیمات به حالت اولیه برگشت؛ رکوردهای شما سر جایش ماند.",
   exportSaved:"فایل ذخیره شد:", exportCancelled:"ذخیره فایل لغو شد و فایلی ذخیره نشد.", exportFailed:"فایل ذخیره نشد. خطای مرورگر:",
-  langNameFa:"فارسی", langNameEn:"انگلیسی", langNameTr:"ترکی"
+  langNameFa:"فارسی (FA)", langNameEn:"انگلیسی (EN)", langNameTr:"ترکی (TR)"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 4.1", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 4.2", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -647,10 +650,10 @@ en: {
   confirmResetSettings:"Reset settings to defaults? App language and Excel report and photo language become English, hourly rate and commission percent become 0, tax rate becomes 13%, the week starts on Monday and the two-week period starts today; photo, location and save-to-gallery turn on and save-photo-inside-the-app turns off. Your records (times, sales, deductions, additions and in-app photos) are NOT deleted and stay as they are.",
   resetSettingsDone:"Settings were reset to defaults; your records were kept.",
   exportSaved:"File saved:", exportCancelled:"File save cancelled; no file was saved.", exportFailed:"The file was not saved. The browser error is:",
-  langNameFa:"Persian", langNameEn:"English", langNameTr:"Turkish"
+  langNameFa:"Persian (FA)", langNameEn:"English (EN)", langNameTr:"Turkish (TR)"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.1", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.2", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -740,7 +743,7 @@ tr: {
   confirmResetSettings:"Ayarlar varsayılanlara dönsün mü? Uygulama dili ile Excel raporu ve fotoğraf dili İngilizce olur, saat ücreti ve komisyon yüzdesi 0, vergi oranı %13 olur, hafta Pazartesi başlar ve iki haftalık dönem bugün başlar; fotoğraf, konum ve galeriye kaydetme açılır, fotoğrafı uygulama içinde kaydetme kapanır. Kayıtlarınız (saatler, satışlar, kesintiler, ekler ve uygulama içi fotoğraflar) silinmez ve aynen kalır.",
   resetSettingsDone:"Ayarlar varsayılanlara döndü; kayıtlarınız aynen kaldı.",
   exportSaved:"Dosya kaydedildi:", exportCancelled:"Dosya kaydetme iptal edildi; dosya kaydedilmedi.", exportFailed:"Dosya kaydedilemedi. Tarayıcı hatası:",
-  langNameFa:"Farsça", langNameEn:"İngilizce", langNameTr:"Türkçe"
+  langNameFa:"Farsça (FA)", langNameEn:"İngilizce (EN)", langNameTr:"Türkçe (TR)"
 }};
 
 /* ---------- pure logic (also tested under node) ---------- */
@@ -1355,7 +1358,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "4.1";
+var APP_VERSION = "4.2";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -1715,6 +1718,14 @@ if (typeof document !== "undefined") (function () {
     $("langFa").className = l === "fa" ? "on" : "";
     $("langEn").className = l === "en" ? "on" : "";
     $("langTr").className = l === "tr" ? "on" : "";
+    /* v4.2: every language name is written in the selected language,
+       both in the top buttons and the report/photo language combo. */
+    $("langFa").textContent = t("langNameFa");
+    $("langEn").textContent = t("langNameEn");
+    $("langTr").textContent = t("langNameTr");
+    $("optPhotoFa").textContent = t("langNameFa");
+    $("optPhotoEn").textContent = t("langNameEn");
+    $("optPhotoTr").textContent = t("langNameTr");
     $("saleFormTitle").textContent = editingSaleId ? t("editSale") : t("addSale");
     $("lblSaleAmount").textContent = $("saleCash").checked
       ? t("saleAmountCash") : t("saleAmountTaxIncl");
