@@ -1,6 +1,7 @@
 # Work Hours — Web version (for iPhone)
 
-Version 4.3
+Version 4.4
+- **New in 4.4:** full French, Spanish, Russian, Azerbaijani and Arabic; language choice is a stylish combo beside the title.
 - **New in 4.3:** clicking or focusing a date field opens the calendar automatically; the calendar button stays and manual typing still works.
 - **New in 4.2:** all three language names, in the top buttons and the report/photo language combo, are written in the selected language.
 - **New in 4.1:** all five date fields support manual typing with automatic dashes and calendar selection; deduction/addition month is chosen explicitly; backup and Excel/CSV messages are temporary and refer to your chosen location, and last backup also shows the filename; unsaved Settings changes warn you.
