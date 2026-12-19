@@ -110,6 +110,30 @@
     padding: 12px 16px 12px 44px; background-position: left 16px center;
   }
   select:focus { outline: 3px solid #bfe6ea; border-color: #0b5560; }
+  /* v4.6: Settings dropdowns use the same bright custom list as the
+     top language combo; native select list is dark on Android. */
+  .customCombo { position: relative; }
+  .customComboBtn {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; cursor: pointer; font-family: inherit; font-size: 17px; font-weight: bold;
+    border: 2px solid #0e7c86; background: #fff; color: #0b5560;
+    border-radius: 999px; padding: 12px 18px; min-height: 54px;
+    box-shadow: 0 2px 8px rgba(11,85,96,.12); text-align: start;
+  }
+  .customComboMenu {
+    position: absolute; top: calc(100% + 6px); inset-inline: 0; z-index: 70;
+    background: #fff; border: 1px solid #cfe4e8; border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(11,85,96,.22); padding: 6px;
+    max-height: 55vh; overflow-y: auto;
+  }
+  .customComboMenu button {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; cursor: pointer; font-family: inherit; font-size: 16px;
+    border: 0; background: transparent; color: #123c44; text-align: start;
+    border-radius: 11px; padding: 11px 13px; min-height: 48px;
+  }
+  .customComboMenu button:hover, .customComboMenu button:focus { background: #e2f2f4; }
+  .customComboMenu button.on { background: #0e7c86; color: #fff; font-weight: bold; }
   /* iOS Safari/Chrome render date/time fields wider than other inputs;
      pin them inside their frame like every other field. */
   input[type="date"], input[type="time"] {
@@ -241,7 +265,7 @@
   <div class="titleBlock">
     <h1 id="appTitle">ساعت کاری</h1>
     <div class="sub" id="todayLabel"></div>
-    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.5</div>
+    <div class="sub" id="versionLabel" style="margin-top:-12px">Version 4.6</div>
   </div>
   <div class="langCombo">
     <button type="button" id="langComboBtn" aria-haspopup="listbox" aria-expanded="false">
@@ -540,7 +564,7 @@ var WEEKDAYS_TL = ["Linggo","Lunes","Martes","Miyerkules","Huwebes","Biyernes","
 var WEEKDAYS_UK = ["Неділя","Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота"];
 var STRINGS = {
 fa: {
-  appTitle:"ساعت کاری", versionLabel:"نسخه 4.5", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
+  appTitle:"ساعت کاری", versionLabel:"نسخه 4.6", clockIn:"ورود", clockOut:"خروج", workingSince:"در حال کار، ورود ساعت",
   notWorking:"الان سر کار نیستید", todayTotal:"مجموع امروز", hoursWord:"ساعت", amountWord:"مبلغ",
   noToday:"امروز هنوز ثبتی نیست",
   navHome:"اصلی", navAdd:"افزودن", navReport:"گزارش", navBackup:"پشتیبان", navSettings:"تنظیمات", mainMenu:"منوی اصلی", dedForMonth:"کسر برای ماه",
@@ -633,7 +657,7 @@ fa: {
   langNameFa:"فارسی (FA)", langNameEn:"انگلیسی (EN)", langNameTr:"ترکی (TR)", langNameFr:"فرانسه (FR)", langNameEs:"اسپانیایی (ES)", langNameRu:"روسی (RU)", langNameAz:"آذربایجانی (AZ)", langNameAr:"عربی (AR)", langNamePa:"پنجابی (PA)", langNameHi:"هندی (HI)", langNameZh:"چینی (ZH)", langNameIt:"ایتالیایی (IT)", langNameTl:"تاگالوگ (TL)", langNameUk:"اوکراینی (UK)", appLanguage:"زبان برنامه"
 },
 en: {
-  appTitle:"Work Hours", versionLabel:"Version 4.5", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
+  appTitle:"Work Hours", versionLabel:"Version 4.6", clockIn:"Clock In", clockOut:"Clock Out", workingSince:"Working, clocked in at",
   notWorking:"You are not clocked in", todayTotal:"Today's total", hoursWord:"hours", amountWord:"Amount",
   noToday:"Nothing recorded today yet",
   navHome:"Home", navAdd:"Add", navReport:"Report", navBackup:"Backup", navSettings:"Settings", mainMenu:"Main menu", dedForMonth:"Deduction for month",
@@ -726,7 +750,7 @@ en: {
   langNameFa:"Persian (FA)", langNameEn:"English (EN)", langNameTr:"Turkish (TR)", langNameFr:"French (FR)", langNameEs:"Spanish (ES)", langNameRu:"Russian (RU)", langNameAz:"Azerbaijani (AZ)", langNameAr:"Arabic (AR)", langNamePa:"Punjabi (PA)", langNameHi:"Hindi (HI)", langNameZh:"Chinese (ZH)", langNameIt:"Italian (IT)", langNameTl:"Tagalog (TL)", langNameUk:"Ukrainian (UK)", appLanguage:"App language"
 },
 tr: {
-  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.5", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
+  appTitle:"Çalışma Saatleri", versionLabel:"Sürüm 4.6", clockIn:"Giriş", clockOut:"Çıkış", workingSince:"Çalışıyorsunuz, giriş saati",
   notWorking:"Şu an girişte değilsiniz", todayTotal:"Bugünün toplamı", hoursWord:"saat", amountWord:"Tutar",
   noToday:"Bugün henüz kayıt yok",
   navHome:"Ana sayfa", navAdd:"Ekle", navReport:"Rapor", navBackup:"Yedek", navSettings:"Ayarlar", mainMenu:"Ana menü", dedForMonth:"Kesinti ayı",
@@ -820,7 +844,7 @@ tr: {
 },
 fr: {
   appTitle:"Heures de travail",
-  versionLabel:"Version 4.5",
+  versionLabel:"Version 4.6",
   clockIn:"Pointer l'entrée",
   clockOut:"Pointer la sortie",
   workingSince:"Au travail, entrée à",
@@ -1062,7 +1086,7 @@ fr: {
 },
 es: {
   appTitle:"Horas de trabajo",
-  versionLabel:"Versión 4.5",
+  versionLabel:"Versión 4.6",
   clockIn:"Marcar entrada",
   clockOut:"Marcar salida",
   workingSince:"Trabajando, entrada a las",
@@ -1304,7 +1328,7 @@ es: {
 },
 ru: {
   appTitle:"Рабочие часы",
-  versionLabel:"Версия 4.5",
+  versionLabel:"Версия 4.6",
   clockIn:"Приход",
   clockOut:"Уход",
   workingSince:"Работаете, приход в",
@@ -1546,7 +1570,7 @@ ru: {
 },
 az: {
   appTitle:"İş Saatları",
-  versionLabel:"Versiya 4.5",
+  versionLabel:"Versiya 4.6",
   clockIn:"İşə giriş",
   clockOut:"İşdən çıxış",
   workingSince:"İşdəsiniz, giriş saatı",
@@ -1788,7 +1812,7 @@ az: {
 },
 ar: {
   appTitle:"ساعات العمل",
-  versionLabel:"الإصدار 4.5",
+  versionLabel:"الإصدار 4.6",
   clockIn:"تسجيل الدخول",
   clockOut:"تسجيل الخروج",
   workingSince:"تعمل الآن، سجلت الدخول في",
@@ -2030,7 +2054,7 @@ ar: {
 },
 pa: {
   appTitle:"ਕੰਮ ਦੇ ਘੰਟੇ",
-  versionLabel:"ਵਰਜਨ 4.5",
+  versionLabel:"ਵਰਜਨ 4.6",
   clockIn:"ਇਨ ਕਰੋ",
   clockOut:"ਆਊਟ ਕਰੋ",
   workingSince:"ਕੰਮ ਕਰ ਰਹੇ ਹੋ, ਇਨ ਦਾ ਸਮਾਂ",
@@ -2278,7 +2302,7 @@ pa: {
 },
 hi: {
   appTitle:"काम के घंटे",
-  versionLabel:"संस्करण 4.5",
+  versionLabel:"संस्करण 4.6",
   clockIn:"क्लॉक इन",
   clockOut:"क्लॉक आउट",
   workingSince:"काम चल रहा है, क्लॉक इन समय",
@@ -2526,7 +2550,7 @@ hi: {
 },
 zh: {
   appTitle:"工作时间",
-  versionLabel:"版本 4.5",
+  versionLabel:"版本 4.6",
   clockIn:"上班打卡",
   clockOut:"下班打卡",
   workingSince:"正在工作，上班打卡时间",
@@ -2774,7 +2798,7 @@ zh: {
 },
 it: {
   appTitle:"Ore di Lavoro",
-  versionLabel:"Version 4.5",
+  versionLabel:"Version 4.6",
   clockIn:"Timbra l'entrata",
   clockOut:"Timbra l'uscita",
   workingSince:"Al lavoro, entrata registrata alle",
@@ -3022,7 +3046,7 @@ it: {
 },
 tl: {
   appTitle:"Oras ng Trabaho",
-  versionLabel:"Bersyon 4.5",
+  versionLabel:"Bersyon 4.6",
   clockIn:"Mag-time in",
   clockOut:"Mag-time out",
   workingSince:"Nagtatrabaho, nag-time in ng",
@@ -3270,7 +3294,7 @@ tl: {
 },
 uk: {
   appTitle:"Робочі години",
-  versionLabel:"Версія 4.5",
+  versionLabel:"Версія 4.6",
   clockIn:"Початок роботи",
   clockOut:"Кінець роботи",
   workingSince:"Працюєте, початок о",
@@ -4129,7 +4153,7 @@ function normalizeState(s, todayS) {
   if (!s.meta || typeof s.meta !== "object") s.meta = {};
   return s;
 }
-var APP_VERSION = "4.5";
+var APP_VERSION = "4.6";
 /* Backup file name: date + time + version, used everywhere the
    backup file is named (save picker, download, share/email attachment):
    workhours-backup-YYYY-MM-DD-HHMM-v3.0.json */
@@ -4548,6 +4572,7 @@ if (typeof document !== "undefined") (function () {
         (state.meta.lastBackupName ? " — " + state.meta.lastBackupName : "")
       : t("neverBackup");
     refreshDateFieldLabels(); updateSettingsUnsaved();
+    if (typeof refreshCustomCombos === "function") refreshCustomCombos();
     renderPunchNotes();
     renderPhotoStorage();
   }
@@ -4614,6 +4639,83 @@ if (typeof document !== "undefined") (function () {
     document.querySelectorAll(".bottomNav button"), function (b) {
       b.onclick = function () { showView(b.getAttribute("data-view")); };
     });
+
+  /* v4.6 custom Settings dropdowns (bright list, teal selected). */
+  var customCombos = [];
+  function refreshCustomCombos() {
+    customCombos.forEach(function (c) {
+      var sel = c.select, opt = sel.options[sel.selectedIndex];
+      c.label.textContent = opt ? opt.textContent : "";
+      c.menu.innerHTML = "";
+      Array.prototype.forEach.call(sel.options, function (o) {
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("role", "option");
+        var on = o.value === sel.value;
+        b.className = on ? "on" : "";
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        var name = document.createElement("span"); name.textContent = o.textContent;
+        var check = document.createElement("span");
+        check.textContent = on ? "✓" : ""; check.setAttribute("aria-hidden", "true");
+        b.appendChild(name); b.appendChild(check);
+        b.onclick = function () {
+          c.menu.hidden = true;
+          c.btn.setAttribute("aria-expanded", "false");
+          if (sel.value !== o.value) {
+            sel.value = o.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          refreshCustomCombos();
+        };
+        c.menu.appendChild(b);
+      });
+    });
+  }
+  function enhanceSelect(id) {
+    var sel = $(id); if (!sel || sel.dataset.enhanced) return;
+    sel.dataset.enhanced = "1";
+    var wrap = document.createElement("div"); wrap.className = "customCombo";
+    sel.parentNode.insertBefore(wrap, sel);
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "customComboBtn";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    var label = document.createElement("span");
+    var chev = document.createElement("span");
+    chev.textContent = "▾"; chev.setAttribute("aria-hidden", "true");
+    btn.appendChild(label); btn.appendChild(chev);
+    var menu = document.createElement("div");
+    menu.className = "customComboMenu"; menu.setAttribute("role", "listbox");
+    menu.hidden = true;
+    wrap.appendChild(btn); wrap.appendChild(menu); wrap.appendChild(sel);
+    sel.style.display = "none"; sel.setAttribute("aria-hidden", "true");
+    sel.tabIndex = -1;
+    var combo = { select: sel, btn: btn, label: label, menu: menu };
+    customCombos.push(combo);
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      var open = menu.hidden;
+      customCombos.forEach(function (c) {
+        c.menu.hidden = true; c.btn.setAttribute("aria-expanded", "false");
+      });
+      closeLangMenu();
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) refreshCustomCombos();
+    };
+    sel.addEventListener("change", refreshCustomCombos);
+  }
+  document.addEventListener("click", function (e) {
+    customCombos.forEach(function (c) {
+      if (!c.menu.hidden && !c.menu.contains(e.target)) {
+        c.menu.hidden = true; c.btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") customCombos.forEach(function (c) {
+      c.menu.hidden = true; c.btn.setAttribute("aria-expanded", "false");
+    });
+  });
   function closeLangMenu() {
     $("langMenu").hidden = true;
     $("langComboBtn").setAttribute("aria-expanded", "false");
@@ -5916,6 +6018,7 @@ if (typeof document !== "undefined") (function () {
       state.settings.savePhotoInApp === true;
     $("photoLangSelect").value = resolvePhotoLang(state.settings);
     resetSettingsSnapshot();
+    if (typeof refreshCustomCombos === "function") refreshCustomCombos();
   }
   function readNonNegative(id, errKey) {
     var v = $(id).value;
@@ -6010,6 +6113,7 @@ if (typeof document !== "undefined") (function () {
       $(id).addEventListener("input", updateSettingsUnsaved);
       $(id).addEventListener("change", updateSettingsUnsaved);
     });
+  ["weekStartSelect","appLangSelect","photoLangSelect"].forEach(enhanceSelect);
   initDateFields();
   var firstOfMonth = dateStr(new Date(new Date().getFullYear(),
                                       new Date().getMonth(), 1));
